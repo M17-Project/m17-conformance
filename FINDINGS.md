@@ -183,7 +183,12 @@ Found while reading; these areas get vectors in Phase 2.
   encoder. That is a reasonable policy for user input, but it means the
   library cannot encode addresses the spec defines, including `ECHO`. The spec
   reading looks right. Suggest exposing an unvalidated encoder and validating
-  separately.
+  separately. A.2 also says that strings which don't look like callsigns "can
+  be used by applications for triggering events and features", which supports
+  this.
+- **Next step (N1ADJ, 2026-12-03):** fix it in the library, moving
+  callsign-shape checks to the gateway and apps where they belong. Prompt:
+  `investigations/F-101-callsign.md`.
 
 ## F-102: go-m17 `HardDecode24` does not correct single errors in data bits
 
