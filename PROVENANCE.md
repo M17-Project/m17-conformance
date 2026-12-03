@@ -61,6 +61,13 @@ No listing text was copied or transliterated into this repository.
   changed. The harness was run against the unreleased fix for information
   only; it is not in `crosscheck/`.
 
+- **F-102 (2026-12-03).** A separate session working in the
+  `github.com/jancona/m17` repository fixed a Golay pre-check bug (branch
+  `golay-decode-fix`, `cb1f041`), under the same rule not to read other
+  implementations. No generator or vector change followed. The harness was run
+  against the unreleased fix, and against it combined with the F-103 fix in a
+  scratch copy, for information only.
+
 ## Notes for reviewers
 
 - `github.com/jancona/m17` mentions libm17 in source comments (for example

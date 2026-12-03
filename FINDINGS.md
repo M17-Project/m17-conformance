@@ -27,7 +27,7 @@ entry), **noted** (no action proposed).
 | F-010 | Spec editorial | Copy-paste slips in the Packet and BERT sections | open |
 | F-011 | Spec licensing | Code listings in the spec are GPLv2 | open |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
-| F-102 | go-m17 vs spec | `HardDecode24` does not correct single-bit errors in the data bits | open |
+| F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed on library branch, unreleased |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed on library branch, unreleased |
 
 ---
@@ -195,11 +195,41 @@ Found while reading; these areas get vectors in Phase 2.
   at any of positions 12-23 (the data bits) is reported uncorrectable; flips
   at positions 0-11 are corrected. Every 24-bit word within 3 bits of a
   codeword is correctable (minimum distance 8).
-- **Next step (N1ADJ, 2026-12-03):** investigate in the library
-  (`investigations/F-102-golay.md`).
-- **Reading:** a library bug in `HardDecode24`. The stream decoder uses
-  `DecodeLICH` → `SoftDecode24` instead, which the Phase 1 vectors (error-free
-  frames) do not exercise; Layer 4 will.
+- **Cause (library investigation, 2026-12-03):** before decoding,
+  `HardDecode24` gave up if the received word was more than 6 bits from the
+  codeword built from its own data bits. That distance is not the number of
+  errors: every row of the encode matrix has weight 7, so one flipped data bit
+  puts the word 8 bits from its own re-encoding but 1 bit from the codeword
+  sent. Flipped check bits only move the check bits, which is why bits 0-11
+  were corrected. The decoder behind the check (`SoftDecode24`) was already
+  correct.
+- **Scale, measured over every data word:** before the fix `HardDecode24`
+  failed 49,212 of 98,424 single-bit errors (every data-bit flip), 270,666 of
+  1,131,876 two-bit errors and 4,150,212 of 8,300,424 three-bit errors. After:
+  none. Four-bit errors were always reported, before and after.
+- **Effect in practice: none on air.** Nothing in the library's production
+  code calls `HardDecode24`. Stream LICH decoding (`DecodeLICH` →
+  `SoftDecode24`) corrected every 0-3 error pattern before and after the fix,
+  so late-entry LSF reassembly was never affected. The library's own test
+  missed it because `TestHardDecode24` only flipped a check bit.
+- **Fix:** branch `golay-decode-fix`, commit `cb1f041`, from `master`
+  (local, unreleased). The pre-check is removed. Tests added include the 9
+  failing conformance rows and exhaustive checks of every 1-3 bit error
+  pattern for both decoders. One existing library test was wrong (it expected
+  a word 3 bits from a codeword to fail) and was corrected.
+- **Harness against `cb1f041`:** all 42 Golay decode vectors pass. 612 pass,
+  12 fail (F-101 and F-103), 12 skip, 11 info. With the F-103 fix also
+  applied: 613 pass, and the only failures left are the 11 F-101 vectors.
+  Not recorded in `crosscheck/` until a release is tagged.
+- **Noted for Layer 4 (Phase 2), no finding yet:**
+  - When a LICH block cannot be decoded, `DecodeLICH` silently returns the
+    uncorrected data bits instead of reporting a failure. Layer 4 vectors with
+    uncorrectable LICH blocks will show what that does to LSF reassembly.
+  - `SoftDecode24` turns every soft value into a hard bit before decoding, so
+    erasures count as either correct bits or errors. With 4 erasures it
+    decodes 41,444 of 53,130 patterns, where a true erasure decoder decodes
+    all of them. The spec doesn't require soft decoding, so this is
+    performance, not conformance.
 
 ## F-103: go-m17 `DecodePunctured` ignored the zero start state
 
