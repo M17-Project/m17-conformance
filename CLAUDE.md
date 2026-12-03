@@ -1,0 +1,113 @@
+# m17-conformance
+
+Reference test vectors, generator and harness for M17 RF-layer conformance.
+`REQUIREMENTS.md` is the brief. Read it before starting a phase. This file
+covers how to work here.
+
+## Clean-room rules (these come first)
+
+- **The spec is the only source.** Target: M17 spec **2.1.1**, `M17_spec`
+  `main` at commit `9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3`, recorded in
+  `spec/PIN`. Cite it as https://spec.m17project.org (built from `main`). The
+  local copy is `~/projects/M17SpecWorkspace/M17_spec/M17_spec.tex`. Read the
+  pinned commit (`git show <commit>:M17_spec.tex`) and don't change that repo.
+  Read `dev` or draft branches only for the V2.x profile.
+- **New spec releases:** if `main` moves past the pin, stop and tell N1ADJ.
+  Don't re-pin by yourself. The plan for versioning the vectors against spec
+  versions will be decided the first time it happens.
+- **Never open, grep, read or search these**, even for "just checking":
+  `~/projects/libm17`, `~/projects/openrtx`, `~/projects/M17_Implementations`,
+  `~/projects/codec2`, `~/projects/m17-fme`, `~/projects/mvoice`,
+  `~/projects/mrefd`, or any other M17/Codec2 implementation. Don't run
+  repo-wide `grep`/`find` from `~/projects`. Don't web-search for or fetch
+  implementation source (GitHub code, gists, blog posts with code).
+- **The spec's prose is GFDL 1.3. Its code listings are GPLv2.** The listings
+  are: the address encoder and decoder examples (Address Encoding appendix),
+  the MATLAB Golay G/H snippet (Golay Encoder appendix), and the `PRBS9` C++
+  class (BERT Details appendix, three listings). Read them to understand the
+  algorithm, but don't paste or transliterate them into this repo. Write the
+  code from the prose, tables and equations. Data tables (puncture patterns,
+  Golay matrices, sync words) are facts you may encode, with a section cite.
+- **The one exception, for the libm17 adapter only:** you may read libm17's
+  README and its public API header(s), meaning the ones a user of the library
+  includes. Read them only to learn function signatures and data layouts. Never
+  read `.c` files, internal headers, tests or examples. Never use the header to
+  settle a disagreement. Record in `PROVENANCE.md` which files were read and
+  when.
+- **Other implementations are black boxes.** Run them only as separate programs
+  through an adapter. When outputs disagree, don't read their source to find
+  out why. Record it in `FINDINGS.md` and ask N1ADJ.
+- **Never make outputs agree by changing them.** Don't change the generator to
+  match an implementation, or an expected value to match the generator. A
+  disagreement becomes a `FINDINGS.md` entry: the vector, both outputs, the spec
+  text with section, and which reading looks right.
+- **REQUIREMENTS.md numbers are hints.** When one disagrees with the spec, the
+  spec wins. Add a finding.
+- **Provenance:** every constant, table and algorithm in the generator carries
+  a comment `// spec <version> §<section>`. Every vector carries
+  `spec_version` and `spec_sections`. Append to `PROVENANCE.md` (feeds the
+  README section) whenever you use a new source or run a new implementation.
+
+## Privacy of findings
+
+`FINDINGS.md` is not public until N1ADJ has reviewed it. Don't open issues,
+PRs or comments on other projects, and don't post findings anywhere, without
+N1ADJ's approval.
+
+Work stays local for now. Commit to local branches, but never `git push`,
+add remotes, or open PRs until N1ADJ says otherwise.
+
+## Layout
+
+```
+spec/            PIN file; notes on spec sections used
+schema/          JSON Schema for vectors (MIT)
+gen/             generator: Go, written from the spec (MIT)
+  internal/m17/  clean-room algorithms: crc, callsign, golay, conv, viterbi,
+                 puncture, interleave, randomize, frames
+harness/         CLI that runs adapters against vectors (MIT)
+adapters/
+  go-m17/        adapter for github.com/jancona/m17
+  libm17/        adapter for libm17. It links libm17, so it is GPL-2.0-or-later
+                 and has its own LICENSE. Nothing outside this dir links it.
+vectors/         generated data (CC0); manifest.json at top
+FINDINGS.md  PROVENANCE.md  README.md  LICENSE (MIT)  vectors/LICENSE (CC0)
+```
+
+## Generator
+
+- Go module path `github.com/jancona/m17-conformance`. The repo will move to
+  the M17-Project org. Keep the owner in `go.mod` and a single README constant.
+  Don't hard-code it elsewhere.
+- The generator has its own clean-room implementation and does not import
+  `github.com/jancona/m17`. That library is tested only through its adapter.
+  Sharing code would make its pass prove nothing.
+- Adapters are separate executables. The harness only starts them as
+  processes (JSON on stdin, JSON on stdout) and never links or imports
+  implementation code. That keeps the harness MIT whatever an adapter's licence.
+- Deterministic output: sorted map keys, stable ids, fixed seeds recorded in the
+  vector. `make vectors` regenerates everything; `make check` fails if
+  `vectors/` differs from a fresh generation.
+- Bit arrays are lowercase hex, MSB first, with `bits` length when not a
+  multiple of 8. Symbols are integer arrays of −3/−1/+1/+3.
+
+## Commands
+
+```
+make vectors     # regenerate vectors/
+make check       # go vet, go test, schema validation, regeneration diff
+make harness     # build harness and adapters
+./bin/harness run --adapter ./bin/adapter-go-m17 --layer 1
+```
+
+## Working practice
+
+- Work in phases (REQUIREMENTS.md §10). Stop for N1ADJ's review at the end of
+  each phase. Don't start the next one.
+- Before writing an algorithm, quote the spec section in the commit or PR
+  description. Test it first against the spec's own published examples (e.g. CRC
+  check values). A published example that fails is a finding, not something to
+  tune toward.
+- When the spec is silent or ambiguous about decoder behaviour, set
+  `decoder_expectation: "unspecified"`, write a finding, and keep going.
+- Commit in small steps on local branches and merge to `main` locally.
