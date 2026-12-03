@@ -56,6 +56,17 @@ const Erased = 2
 // deterministic. Vectors only require exact output where the error pattern
 // is well inside the code's correcting power.
 func ViterbiDecode(type2 []byte) (info []byte, distance int) {
+	return viterbi(type2, false)
+}
+
+// ViterbiDecodeAltTies is ViterbiDecode with ties broken toward the higher
+// predecessor state. The generator uses it to confirm that an expected
+// correction does not depend on tie-breaking.
+func ViterbiDecodeAltTies(type2 []byte) (info []byte, distance int) {
+	return viterbi(type2, true)
+}
+
+func viterbi(type2 []byte, preferHigh bool) (info []byte, distance int) {
 	steps := len(type2) / 2
 	const inf = 1 << 30
 	metric := make([]int, 16)
@@ -80,7 +91,7 @@ func ViterbiDecode(type2 []byte) (info []byte, distance int) {
 				if r2 != Erased && r2 != g2 {
 					m++
 				}
-				if m < next[ns] {
+				if m < next[ns] || (preferHigh && m == next[ns]) {
 					next[ns] = m
 					prev[t][ns] = int8(s)
 					bitIn[t][ns] = u

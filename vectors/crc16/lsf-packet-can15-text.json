@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "crc16/lsf-packet-can15-text",
+  "layer": 1,
+  "mode": "encode",
+  "op": "crc16",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.6 CRC",
+    "2.5.2 Link Setup Frame"
+  ],
+  "description": "CRC over the 28-byte LSD of Layer 2 vector lsf/encode/packet-can15-text.",
+  "tags": [
+    "crc",
+    "lsf"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "00004b13d10600004b13d12e07801148454c4c4f2020202020202020",
+      "bits": 224
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "049d",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "crc"
+  ],
+  "required": [
+    "crc"
+  ],
+  "cross_checked_with": []
+}

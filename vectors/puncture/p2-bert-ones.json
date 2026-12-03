@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "puncture/p2-bert-ones",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "P2 puncturing of 402 bert-frame Type 2 bits (ones) to 369 Type 3 bits. For BERT frames the spec then discards the last bit to leave 368; that step is not part of this vector.",
+  "tags": [
+    "bert",
+    "puncture"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type2": {
+      "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "bits": 402
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80",
+      "bits": 369
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "cross_checked_with": []
+}

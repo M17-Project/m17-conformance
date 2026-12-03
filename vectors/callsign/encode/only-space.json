@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "callsign/encode/only-space",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "A callsign of only spaces encodes to address 0, which is reserved (Appendix A.2).",
+  "tags": [
+    "boundary",
+    "callsign",
+    "spaces"
+  ],
+  "inputs": {
+    "callsign": " "
+  },
+  "expected": {
+    "address": {
+      "hex": "000000000000",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "0"
+  },
+  "cross_checked_with": []
+}

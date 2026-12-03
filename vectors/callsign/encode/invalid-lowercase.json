@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/encode/invalid-lowercase",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Lowercase letters are not in the alphabet and map to value 0, leaving only the digit: \" 0\". See FINDINGS.md F-001.",
+  "tags": [
+    "callsign",
+    "invalid",
+    "spec-literal"
+  ],
+  "inputs": {
+    "callsign": "n0call"
+  },
+  "expected": {
+    "address": {
+      "hex": "000000000438",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "1080"
+  },
+  "cross_checked_with": []
+}

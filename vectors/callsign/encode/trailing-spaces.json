@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/trailing-spaces",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Trailing spaces do not change the address: same as \"ABC\" (Appendix A.2).",
+  "tags": [
+    "callsign",
+    "spaces"
+  ],
+  "inputs": {
+    "callsign": "ABC      "
+  },
+  "expected": {
+    "address": {
+      "hex": "000000001311",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "4881"
+  },
+  "cross_checked_with": []
+}

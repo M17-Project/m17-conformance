@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "viterbi/stream-random-5pct",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "stream-frame Type 3 bits with 18 errors (random-5pct). This is at or past the correction limit, so the decoded bits are not specified: outputs are recorded for information. Frame-level CRCs (Layer 4) decide whether a frame is accepted.",
+  "tags": [
+    "fec",
+    "past-limit",
+    "stream",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type1_bits": 144,
+    "type3": {
+      "hex": "2ee022b7aad04bb9c5829c7f9ee283332b6ae3e181edb735eaf6ed7869d634e4c2b8",
+      "bits": 272
+    }
+  },
+  "expected": {},
+  "stages": [],
+  "required": [],
+  "decoder_expectation": "unspecified",
+  "seed": 4105,
+  "annotations": {
+    "error_count": 18,
+    "error_positions": "[2 14 20 37 45 55 64 82 94 111 127 164 171 185 210 229 246 268] (Type 3 bit indexes, 0 = first)",
+    "generator_corrected": true,
+    "original_type1": {
+      "hex": "38953f1e889c2c0df1fd45b2a84294540a44",
+      "bits": 144
+    }
+  },
+  "cross_checked_with": []
+}

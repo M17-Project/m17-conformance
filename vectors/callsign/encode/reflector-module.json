@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/reflector-module",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Reflector module designation with an embedded space (Appendix A.1 example).",
+  "tags": [
+    "callsign",
+    "special"
+  ],
+  "inputs": {
+    "callsign": "M17-M17 C"
+  },
+  "expected": {
+    "address": {
+      "hex": "1202bccecaed",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "19802966903533"
+  },
+  "cross_checked_with": []
+}

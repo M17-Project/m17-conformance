@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/suffix-p",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Portable suffix.",
+  "tags": [
+    "callsign",
+    "suffix"
+  ],
+  "inputs": {
+    "callsign": "N0CALL/P"
+  },
+  "expected": {
+    "address": {
+      "hex": "0286e26bd106",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "2778347589894"
+  },
+  "cross_checked_with": []
+}

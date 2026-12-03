@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "callsign/decode/standard-max",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Largest standard address. Decoders report the address category; the spec leaves text decoding of non-standard addresses to the developer.",
+  "tags": [
+    "address-space",
+    "callsign"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "ee6b27ffffff",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": ".........",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "category"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

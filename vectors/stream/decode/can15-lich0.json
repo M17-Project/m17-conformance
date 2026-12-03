@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "stream/decode/can15-lich0",
+  "layer": 2,
+  "mode": "decode",
+  "op": "stream_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.8.1 Stream Frames",
+    "D Golay Encoder",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "LICH chunk 0 of LSF voice-can15. Error-free 384-bit frame (sync burst included) back to LICH and contents.",
+  "tags": [
+    "stream"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "ff5df0a9f29884eec4703f4dd41753bb5efc015c96a2214cf96f490f5eb959ee947365e9bfda83f1f7804916737a26c5",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "combined": {
+      "hex": "0000000000000ed734800c75000000000000006b435e07372b60dbd9cdc370f5b06a9bd75b63bf170e057b867647",
+      "bits": 368
+    },
+    "fn": {
+      "hex": "0000",
+      "bits": 16
+    },
+    "lich": {
+      "hex": "0000000ed800",
+      "bits": 48
+    },
+    "lich_chunk": {
+      "hex": "0000000ed8",
+      "bits": 40
+    },
+    "lich_cnt": 0,
+    "payload": {
+      "hex": "000102030405060708090a0b0c0d0e0f",
+      "bits": 128
+    },
+    "type1": {
+      "hex": "0000000102030405060708090a0b0c0d0e0f",
+      "bits": 144
+    },
+    "type4": {
+      "hex": "261c10a806114012850342878b2383a10d94c4e1b051010121206b634d0459057c646a5a52c270931e0e5e535e06",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "combined",
+    "lich",
+    "lich_cnt",
+    "lich_chunk",
+    "type1",
+    "fn",
+    "payload"
+  ],
+  "required": [
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "end_of_stream": false,
+    "frame_number": 0,
+    "lsf_vector": "lsf/encode/voice-can15",
+    "payload": "counting"
+  },
+  "cross_checked_with": []
+}

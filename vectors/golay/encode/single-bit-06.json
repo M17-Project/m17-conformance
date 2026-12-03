@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "golay/encode/single-bit-06",
+  "layer": 1,
+  "mode": "encode",
+  "op": "golay24_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Single data bit 6 set (row 6 of the printed G matrix).",
+  "tags": [
+    "golay",
+    "single-bit"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "0400",
+      "bits": 12
+    }
+  },
+  "expected": {
+    "codeword": {
+      "hex": "040d99",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "codeword"
+  ],
+  "required": [
+    "codeword"
+  ],
+  "cross_checked_with": []
+}

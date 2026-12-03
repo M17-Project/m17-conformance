@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/decode/published-ab1cd",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Decode of: Worked example from Appendix A.2 (0x9FDD51). Trailing spaces are not part of the expected text.",
+  "tags": [
+    "callsign",
+    "published"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "0000009fdd51",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": "AB1CD",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "callsign"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "callsign/decode/shortest-a",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Decode of: Shortest callsign: one character, address 0x000000000001. Trailing spaces are not part of the expected text.",
+  "tags": [
+    "boundary",
+    "callsign"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "000000000001",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": "A",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "callsign"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

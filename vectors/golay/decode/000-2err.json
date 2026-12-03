@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "golay/decode/000-2err",
+  "layer": 1,
+  "mode": "decode",
+  "op": "golay24_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Codeword for 0x000 with 2 bit errors; within the code's correcting power of 3.",
+  "tags": [
+    "fec",
+    "golay"
+  ],
+  "inputs": {
+    "codeword": {
+      "hex": "100400",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "data": {
+      "hex": "0000",
+      "bits": 12
+    },
+    "uncorrectable": false
+  },
+  "stages": [
+    "data",
+    "uncorrectable"
+  ],
+  "required": [
+    "data"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 1020,
+  "annotations": {
+    "error_positions": "[10 20] (bit numbers, 0 = LSB)",
+    "transmitted_codeword": {
+      "hex": "000000",
+      "bits": 24
+    }
+  },
+  "cross_checked_with": []
+}

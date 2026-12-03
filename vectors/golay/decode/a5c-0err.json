@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "golay/decode/a5c-0err",
+  "layer": 1,
+  "mode": "decode",
+  "op": "golay24_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Codeword for 0xA5C with 0 bit errors; within the code's correcting power of 3.",
+  "tags": [
+    "fec",
+    "golay"
+  ],
+  "inputs": {
+    "codeword": {
+      "hex": "a5cab2",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "data": {
+      "hex": "a5c0",
+      "bits": 12
+    },
+    "uncorrectable": false
+  },
+  "stages": [
+    "data",
+    "uncorrectable"
+  ],
+  "required": [
+    "data"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 1200,
+  "annotations": {
+    "error_positions": "[] (bit numbers, 0 = LSB)",
+    "transmitted_codeword": {
+      "hex": "a5cab2",
+      "bits": 24
+    }
+  },
+  "cross_checked_with": []
+}

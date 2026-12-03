@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/ssid-style",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Hyphenated suffix.",
+  "tags": [
+    "callsign",
+    "suffix"
+  ],
+  "inputs": {
+    "callsign": "N0CALL-7"
+  },
+  "expected": {
+    "address": {
+      "hex": "05349387d106",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "5723371589894"
+  },
+  "cross_checked_with": []
+}

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "conv/encode/bert-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 197 bert-frame Type 1 bits (random). The encoder appends the 4 zero flush bits itself, giving 402 Type 2 bits.",
+  "tags": [
+    "bert",
+    "conv"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "45d00b4e2f362f341ddad4d4d347df396780365c2cd7aa2650",
+      "bits": 197
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "35860b2b00d8c25e1181490fd1814902b3bbcbf04c1e501e5025028b67c649e2a3e751c00e0fea087d8f90105c77a154eaeb00",
+      "bits": 402
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "seed": 2033,
+  "cross_checked_with": []
+}

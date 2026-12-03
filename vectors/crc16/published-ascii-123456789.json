@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "crc16/published-ascii-123456789",
+  "layer": 1,
+  "mode": "encode",
+  "op": "crc16",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.6 CRC"
+  ],
+  "description": "Spec CRC test vector: ASCII \"123456789\".",
+  "tags": [
+    "crc",
+    "published"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "313233343536373839",
+      "bits": 72
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "772b",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "crc"
+  ],
+  "required": [
+    "crc"
+  ],
+  "cross_checked_with": []
+}

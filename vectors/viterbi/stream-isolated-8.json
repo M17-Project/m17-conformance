@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "viterbi/stream-isolated-8",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "stream-frame Type 3 bits with 8 isolated single-bit errors, each in its own 34-bit slot. A hard-decision maximum-likelihood decoder corrects them: the generator's decoder recovers the input with two different tie-breaking rules.",
+  "tags": [
+    "fec",
+    "stream",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type1_bits": 144,
+    "type3": {
+      "hex": "e32a870a4743e479ac4291eb2ad0bf5299d5216f8799fe2a7384520a9e2955fd39b0",
+      "bits": 272
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "c9b4659b75e504bb4cf3436ed338afef27f4",
+      "bits": 144
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 4103,
+  "annotations": {
+    "error_count": 8,
+    "error_positions": "[8 43 85 121 151 182 212 250] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "c9b4659b75e504bb4cf3436ed338afef27f4",
+      "bits": 144
+    }
+  },
+  "cross_checked_with": []
+}

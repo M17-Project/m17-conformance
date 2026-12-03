@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "golay/decode/a5c-4err-1",
+  "layer": 1,
+  "mode": "decode",
+  "op": "golay24_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Codeword for 0xA5C with 4 bit errors: detectable, not correctable (minimum distance 8). The spec does not define decoder behaviour; this vector expects the error to be reported. See FINDINGS.md F-004.",
+  "tags": [
+    "fec",
+    "golay",
+    "spec-silent"
+  ],
+  "inputs": {
+    "codeword": {
+      "hex": "274a92",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "uncorrectable": true
+  },
+  "stages": [
+    "uncorrectable"
+  ],
+  "required": [
+    "uncorrectable"
+  ],
+  "decoder_expectation": "flag_error",
+  "seed": 1240,
+  "annotations": {
+    "error_positions": "[15 17 5 23] (bit numbers, 0 = LSB)",
+    "transmitted_codeword": {
+      "hex": "a5cab2",
+      "bits": 24
+    }
+  },
+  "cross_checked_with": []
+}

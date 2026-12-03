@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "conv/encode/bert-ones",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 197 bert-frame Type 1 bits (ones). The encoder appends the 4 zero flush bits itself, giving 402 Type 2 bits.",
+  "tags": [
+    "bert",
+    "conv"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "fffffffffffffffffffffffffffffffffffffffffffffffff8",
+      "bits": 197
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "edaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa91c0",
+      "bits": 402
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "cross_checked_with": []
+}

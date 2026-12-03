@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/unlink",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Unit command UNLINK (Appendix A.1 example).",
+  "tags": [
+    "callsign",
+    "special"
+  ],
+  "inputs": {
+    "callsign": "UNLINK"
+  },
+  "expected": {
+    "address": {
+      "hex": "0000454f7745",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "1162835781"
+  },
+  "cross_checked_with": []
+}

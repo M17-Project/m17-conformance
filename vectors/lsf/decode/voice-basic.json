@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "id": "lsf/decode/voice-basic",
+  "layer": 2,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.5.1 Link Setup Data",
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC",
+    "2.7 LSF Contents ECC/FEC",
+    "3.1.2 TYPE",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Voice stream, no encryption, CAN 0, META all zero. Error-free 384-bit frame (sync burst included) back to fields.",
+  "tags": [
+    "lsf",
+    "stream",
+    "voice"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f7963d8b918bd7a44b9b0eeed09aa8e57d16c05c1d830fec6a6c2139d816f858f09d09d082f1368297f318eda9f822",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "9212",
+      "bits": 16
+    },
+    "crc_ok": true,
+    "dst": {
+      "hex": "1202bccecaed",
+      "bits": 48
+    },
+    "meta": {
+      "hex": "0000000000000000000000000000",
+      "bits": 112
+    },
+    "src": {
+      "hex": "00004b13d106",
+      "bits": 48
+    },
+    "type": {
+      "hex": "0005",
+      "bits": 16
+    },
+    "type1": {
+      "hex": "1202bccecaed00004b13d106000500000000000000000000000000009212",
+      "bits": 240
+    },
+    "type3": {
+      "hex": "05a587a8aa6ffed47e3400003b8796de856e58000d6e000000000000000000000000000000000000000029a97294",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "408869a10928202921407840423038201a080e5e12121404040e0c02021295868484050220050584a400c08080e1",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc",
+    "crc_ok"
+  ],
+  "required": [
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc_ok"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "dst": "M17-M17 C",
+    "src": "N0CALL",
+    "type": {
+      "can": 0,
+      "data_type": "10",
+      "encryption_subtype": "00",
+      "encryption_type": "00",
+      "packet_stream": "1 (stream)",
+      "signed_stream": false
+    }
+  },
+  "cross_checked_with": []
+}

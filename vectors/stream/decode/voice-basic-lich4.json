@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "stream/decode/voice-basic-lich4",
+  "layer": 2,
+  "mode": "decode",
+  "op": "stream_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.8.1 Stream Frames",
+    "D Golay Encoder",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Superframe of LSF voice-basic: LICH chunk 4 (LSF bits 160:199), FN 4. Error-free 384-bit frame (sync burst included) back to LICH and contents.",
+  "tags": [
+    "stream"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "ff5dd6b5a23082ffc462ba4e9698d880dd5d0cd85043911dfa6c6c2f35da14ea4df6198dd500d133871356182d2978c3",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "combined": {
+      "hex": "0000000000000000000803da000000d6800000000000000000000000000000000000000000000000000000000000",
+      "bits": 368
+    },
+    "fn": {
+      "hex": "0004",
+      "bits": 16
+    },
+    "lich": {
+      "hex": "000000000080",
+      "bits": 48
+    },
+    "lich_chunk": {
+      "hex": "0000000000",
+      "bits": 40
+    },
+    "lich_cnt": 4,
+    "payload": {
+      "hex": "00000000000000000000000000000000",
+      "bits": 128
+    },
+    "type1": {
+      "hex": "000400000000000000000000000000000000",
+      "bits": 144
+    },
+    "type4": {
+      "hex": "00004000000040000000000800180000001002000000020204000000000080800000008000000000010000000000",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "combined",
+    "lich",
+    "lich_cnt",
+    "lich_chunk",
+    "type1",
+    "fn",
+    "payload"
+  ],
+  "required": [
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "end_of_stream": false,
+    "frame_number": 4,
+    "lsf_vector": "lsf/encode/voice-basic",
+    "payload": "zeros"
+  },
+  "cross_checked_with": []
+}

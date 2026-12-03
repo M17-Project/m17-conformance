@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "interleave/single-bit-287",
+  "layer": 1,
+  "mode": "encode",
+  "op": "interleave",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "F Interleaving"
+  ],
+  "description": "Identity check: only input bit 287 set; it must appear at output bit 127 = (45*287 + 92*287^2) mod 368.",
+  "tags": [
+    "interleave",
+    "single-bit"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "00000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "interleaved": {
+      "hex": "00000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "interleaved"
+  ],
+  "required": [
+    "interleaved"
+  ],
+  "cross_checked_with": []
+}

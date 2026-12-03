@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/decode/longest-9-chars",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Decode of: A nine-character callsign. Trailing spaces are not part of the expected text.",
+  "tags": [
+    "boundary",
+    "callsign"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "b12a2ec7d106",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": "N0CALL-12",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "callsign"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

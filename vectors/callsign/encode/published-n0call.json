@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/encode/published-n0call",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "3.2.4 Digital Signatures"
+  ],
+  "description": "Signer callsign from the stream signature test vector (spec 3.2.4, Table \"Stream Signature Test Vector -- Hash Input\"): 0x00004B13D106.",
+  "tags": [
+    "callsign",
+    "published"
+  ],
+  "inputs": {
+    "callsign": "N0CALL"
+  },
+  "expected": {
+    "address": {
+      "hex": "00004b13d106",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "1259589894"
+  },
+  "cross_checked_with": []
+}

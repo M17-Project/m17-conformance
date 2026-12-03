@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "symbols/encode/sync-stream",
+  "layer": 1,
+  "mode": "encode",
+  "op": "bits_to_symbols",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.2 Dibit, Symbol, and Frequency-shift",
+    "2.4 Synchronization Burst"
+  ],
+  "description": "Stream sync burst 0xFF5D.",
+  "tags": [
+    "published",
+    "symbols",
+    "sync"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "ff5d",
+      "bits": 16
+    }
+  },
+  "expected": {
+    "symbols": [
+      -3,
+      -3,
+      -3,
+      -3,
+      3,
+      3,
+      -3,
+      3
+    ]
+  },
+  "stages": [
+    "symbols"
+  ],
+  "required": [
+    "symbols"
+  ],
+  "cross_checked_with": []
+}

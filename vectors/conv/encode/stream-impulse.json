@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "conv/encode/stream-impulse",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 144 stream-frame Type 1 bits (impulse). The encoder appends the 4 zero flush bits itself, giving 296 Type 2 bits.",
+  "tags": [
+    "conv",
+    "stream"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "800000000000000000000000000000000000",
+      "bits": 144
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "d6c00000000000000000000000000000000000000000000000000000000000000000000000",
+      "bits": 296
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "cross_checked_with": []
+}

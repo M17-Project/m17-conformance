@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "symbols/decode/published-b4",
+  "layer": 1,
+  "mode": "decode",
+  "op": "symbols_to_bits",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.2 Dibit, Symbol, and Frequency-shift"
+  ],
+  "description": "Spec example: byte 0xB4 is sent as -1, -3, +3, +1.",
+  "tags": [
+    "published",
+    "symbols"
+  ],
+  "inputs": {
+    "symbols": [
+      -1,
+      -3,
+      3,
+      1
+    ]
+  },
+  "expected": {
+    "bits": {
+      "hex": "b4",
+      "bits": 8
+    }
+  },
+  "stages": [
+    "bits"
+  ],
+  "required": [
+    "bits"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

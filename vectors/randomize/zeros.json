@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "randomize/zeros",
+  "layer": 1,
+  "mode": "encode",
+  "op": "randomize",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.4.4 Randomizer",
+    "B Randomizer Sequence"
+  ],
+  "description": "All-zero input: the output is the randomizer sequence itself (Appendix B).",
+  "tags": [
+    "randomize"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "randomized": {
+      "hex": "d6b5e23082ff8462ba4e9690d898dd5d0cc85243911df86e682f35da14eacd76198dd580d133871357182d2978c3",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "randomized"
+  ],
+  "required": [
+    "randomized"
+  ],
+  "cross_checked_with": []
+}

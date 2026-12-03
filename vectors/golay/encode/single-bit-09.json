@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "golay/encode/single-bit-09",
+  "layer": 1,
+  "mode": "encode",
+  "op": "golay24_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Single data bit 9 set (row 3 of the printed G matrix).",
+  "tags": [
+    "golay",
+    "single-bit"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "2000",
+      "bits": 12
+    }
+  },
+  "expected": {
+    "codeword": {
+      "hex": "200f68",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "codeword"
+  ],
+  "required": [
+    "codeword"
+  ],
+  "cross_checked_with": []
+}

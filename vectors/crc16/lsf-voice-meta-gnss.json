@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "crc16/lsf-voice-meta-gnss",
+  "layer": 1,
+  "mode": "encode",
+  "op": "crc16",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.6 CRC",
+    "2.5.2 Link Setup Frame"
+  ],
+  "description": "CRC over the 28-byte LSD of Layer 2 vector lsf/encode/voice-meta-gnss.",
+  "tags": [
+    "crc",
+    "lsf"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "1202bccecaed00004b13d106002501f65a3c71c7cd555604b0064000",
+      "bits": 224
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "83d6",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "crc"
+  ],
+  "required": [
+    "crc"
+  ],
+  "cross_checked_with": []
+}

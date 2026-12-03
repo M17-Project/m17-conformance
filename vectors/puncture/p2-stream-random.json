@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "puncture/p2-stream-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "P2 puncturing of 296 stream-frame Type 2 bits (random) to 272 Type 3 bits.",
+  "tags": [
+    "puncture",
+    "stream"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type2": {
+      "hex": "6c72a9b9bce5316a1217728afcb2d82883753056717c63db4311b0e0a883884bb2b249c14d",
+      "bits": 296
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "6c6552e6e723174245d945fca5b0a21ba304ce1f19ed43036382c41885766c94e04d",
+      "bits": 272
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "seed": 3012,
+  "cross_checked_with": []
+}

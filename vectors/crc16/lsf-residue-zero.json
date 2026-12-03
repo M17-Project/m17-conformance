@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "crc16/lsf-residue-zero",
+  "layer": 1,
+  "mode": "encode",
+  "op": "crc16",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.6 CRC",
+    "2.5.2 Link Setup Frame"
+  ],
+  "description": "CRC over a whole 30-byte LSF, CRC included, is zero (spec 2.6).",
+  "tags": [
+    "crc",
+    "lsf",
+    "residue"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "1202bccecaed00004b13d106000500000000000000000000000000009212",
+      "bits": 240
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "0000",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "crc"
+  ],
+  "required": [
+    "crc"
+  ],
+  "cross_checked_with": []
+}

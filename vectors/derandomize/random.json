@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "derandomize/random",
+  "layer": 1,
+  "mode": "decode",
+  "op": "derandomize",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.4.4 Randomizer",
+    "B Randomizer Sequence"
+  ],
+  "description": "Derandomize 368 received bits (the same XOR as randomizing).",
+  "tags": [
+    "randomize"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "f06ed5c34e45721e3ede7019bc5bbbf182304e751e25f670a21988ae721ff7a786aedbcb828de91f1ad844351369",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "derandomized": {
+      "hex": "26db37f3ccbaf67c8490e68964c366ac8ef81c368f380e1eca36bd7466f53ad19f230e4b53be6e0c4dc0691c6baa",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "derandomized"
+  ],
+  "required": [
+    "derandomized"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 6010,
+  "cross_checked_with": []
+}

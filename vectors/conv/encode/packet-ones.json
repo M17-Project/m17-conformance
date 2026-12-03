@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "conv/encode/packet-ones",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 206 packet-frame Type 1 bits (ones). The encoder appends the 4 zero flush bits itself, giving 420 Type 2 bits.",
+  "tags": [
+    "conv",
+    "packet"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "fffffffffffffffffffffffffffffffffffffffffffffffffffc",
+      "bits": 206
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "edaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa470",
+      "bits": 420
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "cross_checked_with": []
+}

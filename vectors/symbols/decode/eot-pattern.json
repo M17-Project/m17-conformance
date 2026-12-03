@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "symbols/decode/eot-pattern",
+  "layer": 1,
+  "mode": "decode",
+  "op": "symbols_to_bits",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.2 Dibit, Symbol, and Frequency-shift",
+    "1.4.5 End of Transmission Marker"
+  ],
+  "description": "End of Transmission pattern 0x555D.",
+  "tags": [
+    "eot",
+    "published",
+    "symbols"
+  ],
+  "inputs": {
+    "symbols": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      -3,
+      3
+    ]
+  },
+  "expected": {
+    "bits": {
+      "hex": "555d",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "bits"
+  ],
+  "required": [
+    "bits"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

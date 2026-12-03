@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/decode/echo",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Decode of: Unit command ECHO (Appendix A.1 example). Trailing spaces are not part of the expected text.",
+  "tags": [
+    "callsign",
+    "special"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "0000000ed87d",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": "ECHO",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "callsign"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

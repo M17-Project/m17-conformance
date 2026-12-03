@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "viterbi/packet-isolated-2",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "packet-frame Type 3 bits with 2 isolated single-bit errors, each in its own 184-bit slot. A hard-decision maximum-likelihood decoder corrects them: the generator's decoder recovers the input with two different tie-breaking rules.",
+  "tags": [
+    "fec",
+    "packet",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P3",
+    "type1_bits": 206,
+    "type3": {
+      "hex": "01b30aff0f975754071595a75a090d6578ee0576d6036dcc2bd71e49731b0b1dec7446c5f8c44d55087abe1fa9ec",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "0b4ef7a1344107e374e0d0a01f4429cc1816162ded73cb843658",
+      "bits": 206
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 4201,
+  "annotations": {
+    "error_count": 2,
+    "error_positions": "[71 296] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "0b4ef7a1344107e374e0d0a01f4429cc1816162ded73cb843658",
+      "bits": 206
+    }
+  },
+  "cross_checked_with": []
+}

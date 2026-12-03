@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": "lsf/decode/voice-aes-192",
+  "layer": 2,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.5.1 Link Setup Data",
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC",
+    "2.7 LSF Contents ECC/FEC",
+    "3.1.2 TYPE",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame",
+    "3.2.2 Encryption Types"
+  ],
+  "description": "Voice stream, AES-192 (subtype 01), with a nonce in META. Error-free 384-bit frame (sync burst included) back to fields.",
+  "tags": [
+    "aes",
+    "encryption",
+    "lsf",
+    "voice"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f79ebc322098fd176fd889cec05ee045ddb544bd9812beb8fbeccbd0d3177155929d78f486aff0de838b94617260fd",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "5ec2",
+      "bits": 16
+    },
+    "crc_ok": true,
+    "dst": {
+      "hex": "00004b13d106",
+      "bits": 48
+    },
+    "meta": {
+      "hex": "0cf109818119559e26465180b5dc",
+      "bits": 112
+    },
+    "src": {
+      "hex": "00004b13d12e",
+      "bits": 48
+    },
+    "type": {
+      "hex": "0035",
+      "bits": 16
+    },
+    "type1": {
+      "hex": "00004b13d10600004b13d12e00350cf109818119559e26465180b5dc5ec2",
+      "bits": 240
+    },
+    "type3": {
+      "hex": "0000002d4e9accc54cd800003b8796de85d11800c0ef9de93bdaf8cf8a93ddb1ed00931032c0582884790207f754",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "4809d0101a02930d62c7585086789880b98cefdb83a3409584e4e509039b98e484f521067ec35990dc8c4c5b183e",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc",
+    "crc_ok"
+  ],
+  "required": [
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc_ok"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "dst": "N0CALL",
+    "meta": "AES nonce",
+    "src": "N1CALL",
+    "type": {
+      "can": 0,
+      "data_type": "10",
+      "encryption_subtype": "01",
+      "encryption_type": "10",
+      "packet_stream": "1 (stream)",
+      "signed_stream": false
+    }
+  },
+  "cross_checked_with": []
+}

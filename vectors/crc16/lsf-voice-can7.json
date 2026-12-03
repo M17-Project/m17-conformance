@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "crc16/lsf-voice-can7",
+  "layer": 1,
+  "mode": "encode",
+  "op": "crc16",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.6 CRC",
+    "2.5.2 Link Setup Frame"
+  ],
+  "description": "CRC over the 28-byte LSD of Layer 2 vector lsf/encode/voice-can7.",
+  "tags": [
+    "crc",
+    "lsf"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "0000000ed87d00004b13d10603850000000000000000000000000000",
+      "bits": 224
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "d598",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "crc"
+  ],
+  "required": [
+    "crc"
+  ],
+  "cross_checked_with": []
+}

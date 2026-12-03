@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "viterbi/packet-clean",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "Error-free packet-frame Type 3 bits (P3 punctured). The decoder depunctures, decodes and drops the 4 flush bits.",
+  "tags": [
+    "fec",
+    "packet",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P3",
+    "type1_bits": 206,
+    "type3": {
+      "hex": "3abc8ca34b162aed423148c432e210b2f87e77a21a82291281f154a095a43357e7b2557a33343d9ef60da83b54d0",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "7b931113a2d18dde24367731bc4d479a637f6dca8b70b0bfe090",
+      "bits": 206
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 4200,
+  "annotations": {
+    "error_count": 0,
+    "error_positions": "[] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "7b931113a2d18dde24367731bc4d479a637f6dca8b70b0bfe090",
+      "bits": 206
+    }
+  },
+  "cross_checked_with": []
+}

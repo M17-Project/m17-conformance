@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": "lsf/decode/voice-meta-gnss",
+  "layer": 2,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.5.1 Link Setup Data",
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC",
+    "2.7 LSF Contents ECC/FEC",
+    "3.1.2 TYPE",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame",
+    "3.1.3 META"
+  ],
+  "description": "Voice stream with GNSS Position Data META. Error-free 384-bit frame (sync burst included) back to fields.",
+  "tags": [
+    "lsf",
+    "meta",
+    "meta-gnss",
+    "voice"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f78e3b17918dd3b24a9a8aec573aae417c92653d5da22f6d234d21f9b957e838a89d29d89afb04d2dfb312f5a9e228",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "83d6",
+      "bits": 16
+    },
+    "crc_ok": true,
+    "dst": {
+      "hex": "1202bccecaed",
+      "bits": 48
+    },
+    "meta": {
+      "hex": "01f65a3c71c7cd555604b0064000",
+      "bits": 112
+    },
+    "src": {
+      "hex": "00004b13d106",
+      "bits": 48
+    },
+    "type": {
+      "hex": "0025",
+      "bits": 16
+    },
+    "type1": {
+      "hex": "1202bccecaed00004b13d106002501f65a3c71c7cd555604b006400083d6",
+      "bits": 240
+    },
+    "type3": {
+      "hex": "05a587a8aa6ffed47e3400003b8796de856e5800a76e1f4fe8441d2b158ab500db6d8ec770fc063160002a9ab2ec",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "588ef5a10f2c362820c47ac7e2369c219ead6f1e3332954d250ecc634302f5de84a40d1a2a3755cce40ad8809aeb",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc",
+    "crc_ok"
+  ],
+  "required": [
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc_ok"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "dst": "M17-M17 C",
+    "meta": "GNSS: source 0 (M17 client), station 1 (mobile), all valid, radius code 3 (8 m), bearing 90, lat 42.5, lon -71.25, alt 100 m, speed 50 km/h",
+    "src": "N0CALL",
+    "type": {
+      "can": 0,
+      "data_type": "10",
+      "encryption_subtype": "01",
+      "encryption_type": "00",
+      "packet_stream": "1 (stream)",
+      "signed_stream": false
+    }
+  },
+  "cross_checked_with": []
+}

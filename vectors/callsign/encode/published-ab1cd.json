@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/published-ab1cd",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Worked example from Appendix A.2 (0x9FDD51).",
+  "tags": [
+    "callsign",
+    "published"
+  ],
+  "inputs": {
+    "callsign": "AB1CD"
+  },
+  "expected": {
+    "address": {
+      "hex": "0000009fdd51",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "10476881"
+  },
+  "cross_checked_with": []
+}

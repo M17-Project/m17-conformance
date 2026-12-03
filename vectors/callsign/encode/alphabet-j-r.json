@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/alphabet-j-r",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Alphabet coverage: J to R.",
+  "tags": [
+    "alphabet",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "JKLMNOPQR"
+  },
+  "expected": {
+    "address": {
+      "hex": "6de1f19d5ec2",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "120817188691650"
+  },
+  "cross_checked_with": []
+}

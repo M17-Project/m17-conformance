@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jancona/m17-conformance/schema/vector.schema.json",
+  "title": "M17 conformance test vector",
+  "description": "One test vector. See README.md, 'Vector format'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "id", "layer", "mode", "op", "spec_version", "spec_sections",
+    "description", "tags", "inputs", "expected", "stages", "required",
+    "cross_checked_with"
+  ],
+  "properties": {
+    "format": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)+$"
+    },
+    "layer": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "mode": { "enum": ["encode", "decode"] },
+    "op": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "spec_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "spec_sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^([0-9]+(\\.[0-9]+)*|[A-Z](\\.[0-9]+)*) .+" }
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "uniqueItems": true
+    },
+    "profile": { "type": "string" },
+    "inputs": { "$ref": "#/$defs/values" },
+    "expected": { "$ref": "#/$defs/values" },
+    "stages": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "decoder_expectation": {
+      "enum": ["exact", "corrected", "flag_error", "reject", "unspecified"]
+    },
+    "seed": { "type": "integer" },
+    "annotations": { "type": "object" },
+    "cross_checked_with": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["implementation", "version"],
+        "properties": {
+          "implementation": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "mode": { "const": "decode" } } },
+      "then": { "required": ["decoder_expectation"] }
+    }
+  ],
+  "$defs": {
+    "bits": {
+      "description": "A bit sequence: lowercase hex, most significant bit first, zero-padded on the right to whole bytes; 'bits' is the number of meaningful bits.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hex", "bits"],
+      "properties": {
+        "hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$" },
+        "bits": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "symbols": {
+      "type": "array",
+      "items": { "enum": [-3, -1, 1, 3] }
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "#/$defs/bits" },
+          { "$ref": "#/$defs/symbols" },
+          { "type": "string" },
+          { "type": "integer" },
+          { "type": "boolean" }
+        ]
+      }
+    }
+  }
+}

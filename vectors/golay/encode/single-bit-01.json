@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "golay/encode/single-bit-01",
+  "layer": 1,
+  "mode": "encode",
+  "op": "golay24_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Single data bit 1 set (row 11 of the printed G matrix).",
+  "tags": [
+    "golay",
+    "single-bit"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "0020",
+      "bits": 12
+    }
+  },
+  "expected": {
+    "codeword": {
+      "hex": "00293e",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "codeword"
+  ],
+  "required": [
+    "codeword"
+  ],
+  "cross_checked_with": []
+}

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/encode/longest-dots",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Nine dots: the largest standard address, 0xEE6B27FFFFFF.",
+  "tags": [
+    "boundary",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "........."
+  },
+  "expected": {
+    "address": {
+      "hex": "ee6b27ffffff",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "262143999999999"
+  },
+  "cross_checked_with": []
+}

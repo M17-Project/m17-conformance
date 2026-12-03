@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "viterbi/lsf-isolated-4",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "lsf-frame Type 3 bits with 4 isolated single-bit errors, each in its own 92-bit slot. A hard-decision maximum-likelihood decoder corrects them: the generator's decoder recovers the input with two different tie-breaking rules.",
+  "tags": [
+    "fec",
+    "lsf",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P1",
+    "type1_bits": 240,
+    "type3": {
+      "hex": "2b5ee71242f874d9ac0795d32d77ff649db1c5d9861e1c10d986c16999afa83b6ff77c2e2ccc83a8056b4131f95b",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "5095cbda8cfe39994ec3961b411101a280e6532119f676860cd4de55e073",
+      "bits": 240
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 4002,
+  "annotations": {
+    "error_count": 4,
+    "error_positions": "[57 137 247 320] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "5095cbda8cfe39994ec3961b411101a280e6532119f676860cd4de55e073",
+      "bits": 240
+    }
+  },
+  "cross_checked_with": []
+}

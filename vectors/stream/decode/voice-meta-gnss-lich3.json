@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "stream/decode/voice-meta-gnss-lich3",
+  "layer": 2,
+  "mode": "decode",
+  "op": "stream_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.8.1 Stream Frames",
+    "D Golay Encoder",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Second superframe, LSF voice-meta-gnss (non-zero META in chunks 2-5): LICH chunk 3, FN 9. Error-free 384-bit frame (sync burst included) back to LICH and contents.",
+  "tags": [
+    "stream"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "ff5d71e892b984ceac705f2dd4770beb5ef4491c94b02954eb6f4f0f4eab4fee927563efbb5a827177844896f2fba7c5",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "combined": {
+      "hex": "f65bbaa3c1e671cad17605b3000003565800006b435e07372b60dbd9cdc370f5b06a9bd75b63bf170e057b867647",
+      "bits": 368
+    },
+    "fn": {
+      "hex": "0009",
+      "bits": 16
+    },
+    "lich": {
+      "hex": "f65a3c71c760",
+      "bits": 48
+    },
+    "lich_chunk": {
+      "hex": "f65a3c71c7",
+      "bits": 40
+    },
+    "lich_cnt": 3,
+    "payload": {
+      "hex": "000102030405060708090a0b0c0d0e0f",
+      "bits": 128
+    },
+    "type1": {
+      "hex": "0009000102030405060708090a0b0c0d0e0f",
+      "bits": 144
+    },
+    "type4": {
+      "hex": "a75d708906312812e56342e7d37383a945d4c6f3b849130127207b715b045f037a626eda5342f0971f8edfd2df06",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "combined",
+    "lich",
+    "lich_cnt",
+    "lich_chunk",
+    "type1",
+    "fn",
+    "payload"
+  ],
+  "required": [
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "end_of_stream": false,
+    "frame_number": 9,
+    "lsf_vector": "lsf/encode/voice-meta-gnss",
+    "payload": "counting"
+  },
+  "cross_checked_with": []
+}

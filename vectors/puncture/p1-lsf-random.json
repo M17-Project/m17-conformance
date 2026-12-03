@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "puncture/p1-lsf-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "P1 puncturing of 488 lsf-frame Type 2 bits (random) to 368 Type 3 bits.",
+  "tags": [
+    "lsf",
+    "puncture"
+  ],
+  "inputs": {
+    "pattern": "P1",
+    "type2": {
+      "hex": "517e74b9d04589697b7fb39f4f0396d4a666a0f2e01739d33ed1a403f1622c8fa73cc0968aa0c6460f5d1722ee53319fefa3b22e9c2c38b90f658b508f",
+      "bits": 488
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "65e6ade1395475fa675c18f62db21d607b35bd4e01f292d3c676154906698eb064fe8d93f74da58c51cf47467227",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "seed": 3002,
+  "cross_checked_with": []
+}
