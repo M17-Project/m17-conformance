@@ -195,6 +195,8 @@ Found while reading; these areas get vectors in Phase 2.
   at any of positions 12-23 (the data bits) is reported uncorrectable; flips
   at positions 0-11 are corrected. Every 24-bit word within 3 bits of a
   codeword is correctable (minimum distance 8).
+- **Next step (N1ADJ, 2026-12-03):** investigate in the library
+  (`investigations/F-102-golay.md`).
 - **Reading:** a library bug in `HardDecode24`. The stream decoder uses
   `DecodeLICH` → `SoftDecode24` instead, which the Phase 1 vectors (error-free
   frames) do not exercise; Layer 4 will.
