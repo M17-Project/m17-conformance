@@ -33,5 +33,10 @@
   "annotations": {
     "address_decimal": "1474743"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.3"
+    }
+  ]
 }

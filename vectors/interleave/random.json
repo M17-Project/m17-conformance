@@ -31,5 +31,10 @@
     "interleaved"
   ],
   "seed": 5000,
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.3"
+    }
+  ]
 }

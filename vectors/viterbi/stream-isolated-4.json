@@ -46,5 +46,10 @@
       "bits": 144
     }
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.3"
+    }
+  ]
 }
