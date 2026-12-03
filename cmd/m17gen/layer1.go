@@ -415,11 +415,14 @@ func (g *generator) viterbi() {
 				rx[p] ^= 1
 			}
 			t2 := m17.Depuncture(rx, punct, n2)
-			got1, dist := m17.ViterbiDecode(t2)
-			got2, _ := m17.ViterbiDecodeAltTies(t2)
-			// Corrected: both tie-breaking rules recover the input, and the
-			// transmitted path is at the minimum distance (it is an ML path).
-			corrected := reflect.DeepEqual(got1, info) && reflect.DeepEqual(got2, info) && dist == len(positions)
+			got, dist := m17.ViterbiDecode(t2)
+			closest := m17.ViterbiClosestPaths(t2)
+			// Corrected: the transmitted path is the only path at the minimum
+			// distance, so every hard-decision ML decoder that starts and ends
+			// in state 0 must return it, whatever its tie-breaking.
+			// (Until 2026-12-03 this checked two tie-breaking rules instead,
+			// which does not prove uniqueness; see FINDINGS.md F-103.)
+			corrected := reflect.DeepEqual(got, info) && dist == len(positions) && closest == 1
 			v := &vector.Vector{
 				ID: fmt.Sprintf("viterbi/%s-%s", k.name, lv.name), Layer: 1, Mode: "decode", Op: "viterbi_decode",
 				SpecSections: append([]string{secConv, secPuncture}, k.sections...),
@@ -438,7 +441,7 @@ func (g *generator) viterbi() {
 				v.Expected = map[string]any{"type1": bits(info)}
 				v.DecoderExpectation = "exact"
 			case lv.count > 0 && corrected:
-				v.Description = fmt.Sprintf("%s-frame Type 3 bits with %d isolated single-bit errors, each in its own %d-bit slot. A hard-decision maximum-likelihood decoder corrects them: the generator's decoder recovers the input with two different tie-breaking rules.", k.name, lv.count, len(rx)/lv.count)
+				v.Description = fmt.Sprintf("%s-frame Type 3 bits with %d isolated single-bit errors, each in its own %d-bit slot. The transmitted path is the only path at the minimum distance, so a hard-decision maximum-likelihood decoder that starts and ends in state 0 must recover it.", k.name, lv.count, len(rx)/lv.count)
 				v.Expected = map[string]any{"type1": bits(info)}
 				v.DecoderExpectation = "corrected"
 			default:
@@ -447,6 +450,7 @@ func (g *generator) viterbi() {
 				v.DecoderExpectation = "unspecified"
 				v.Tags = append(v.Tags, "past-limit")
 				v.Annotations["generator_corrected"] = corrected
+				v.Annotations["closest_paths"] = closest
 			}
 			for key := range v.Expected {
 				v.Stages = append(v.Stages, key)

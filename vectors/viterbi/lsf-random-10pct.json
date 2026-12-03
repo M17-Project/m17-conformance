@@ -31,6 +31,7 @@
   "decoder_expectation": "unspecified",
   "seed": 4006,
   "annotations": {
+    "closest_paths": 4,
     "error_count": 34,
     "error_positions": "[3 18 25 71 81 82 85 92 112 120 126 172 176 197 201 202 212 228 233 234 237 247 260 262 272 289 305 307 316 329 334 345 350 354] (Type 3 bit indexes, 0 = first)",
     "generator_corrected": false,

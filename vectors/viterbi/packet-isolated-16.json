@@ -10,7 +10,7 @@
     "E Code Puncturing",
     "2.9.1 Packet Frames"
   ],
-  "description": "packet-frame Type 3 bits with 16 isolated single-bit errors, each in its own 23-bit slot. A hard-decision maximum-likelihood decoder corrects them: the generator's decoder recovers the input with two different tie-breaking rules.",
+  "description": "packet-frame Type 3 bits with 16 isolated single-bit errors, each in its own 23-bit slot. The transmitted path is the only path at the minimum distance, so a hard-decision maximum-likelihood decoder that starts and ends in state 0 must recover it.",
   "tags": [
     "fec",
     "packet",

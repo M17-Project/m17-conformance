@@ -49,6 +49,18 @@ No listing text was copied or transliterated into this repository.
 | `github.com/jancona/m17` | v0.10.3 | `adapters/go-m17` (separate executable, JSON over stdin/stdout) | 604 pass, 24 fail, 12 skip, 9 info of 649 | First run; disagreements in `FINDINGS.md` |
 | `github.com/jancona/m17` | v0.10.3 | same | 603 pass, 21 fail, 12 skip, 11 info of 647 | After N1ADJ's decisions on F-001, F-004, F-007 (generator changes made on spec grounds and recorded in `FINDINGS.md`, not to make the library pass). `crosscheck/go-m17.json` |
 
+## Later changes
+
+- **F-103 (2026-12-03).** A separate session working in the
+  `github.com/jancona/m17` repository found and fixed a Viterbi start-state
+  bug (branch `viterbi-ml-fix`, `e776ace`). It was told not to read libm17,
+  OpenRTX or other implementations. Its report, about the code's distance
+  properties, led to one generator change: "corrected" Viterbi vectors now
+  require a unique closest path, counted by `ViterbiClosestPaths` and checked
+  against brute force in unit tests. No vector's expected value or label
+  changed. The harness was run against the unreleased fix for information
+  only; it is not in `crosscheck/`.
+
 ## Notes for reviewers
 
 - `github.com/jancona/m17` mentions libm17 in source comments (for example

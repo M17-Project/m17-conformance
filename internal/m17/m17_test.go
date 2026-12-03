@@ -274,3 +274,74 @@ func TestTypePackRoundTrip(t *testing.T) {
 		t.Errorf("CAN 15 = %04X", v)
 	}
 }
+
+func TestViterbiClosestPaths(t *testing.T) {
+	r := rand.New(rand.NewSource(3))
+	info := make([]byte, 240)
+	for i := range info {
+		info[i] = byte(r.Intn(2))
+	}
+	t2 := ConvEncode(info)
+	// Error-free: exactly one path at distance 0.
+	if n := ViterbiClosestPaths(Depuncture(Puncture(t2, P1), P1, 488)); n != 1 {
+		t.Errorf("clean input: %d closest paths, want 1", n)
+	}
+	// Erase everything: every one of the 2^240 inputs is at distance 0,
+	// so the count saturates.
+	all := make([]byte, 488)
+	for i := range all {
+		all[i] = Erased
+	}
+	if n := ViterbiClosestPaths(all); n < 1<<20 {
+		t.Errorf("all erased: %d closest paths, want a saturated count", n)
+	}
+}
+
+// Brute force on short inputs: count every input whose codeword is at the
+// minimum distance, and compare with the trellis count.
+func TestViterbiClosestPathsBruteForce(t *testing.T) {
+	r := rand.New(rand.NewSource(4))
+	const n = 10
+	ties := 0
+	for trial := 0; trial < 300; trial++ {
+		info := make([]byte, n)
+		for i := range info {
+			info[i] = byte(r.Intn(2))
+		}
+		rx := ConvEncode(info)
+		for k := 0; k < 1+r.Intn(5); k++ {
+			rx[r.Intn(len(rx))] ^= 1
+		}
+		if r.Intn(2) == 0 {
+			rx = Depuncture(Puncture(rx, P2), P2, len(rx))
+		}
+		best, count := 1<<30, 0
+		for v := 0; v < 1<<n; v++ {
+			cw := ConvEncode(UintToBits(uint64(v), n))
+			d := 0
+			for i := range cw {
+				if rx[i] != Erased && rx[i] != cw[i] {
+					d++
+				}
+			}
+			switch {
+			case d < best:
+				best, count = d, 1
+			case d == best:
+				count++
+			}
+		}
+		got := ViterbiClosestPaths(rx)
+		_, dist := ViterbiDecode(rx)
+		if got != count || dist != best {
+			t.Fatalf("trial %d: trellis %d paths at %d, brute force %d at %d", trial, got, dist, count, best)
+		}
+		if count > 1 {
+			ties++
+		}
+	}
+	if ties == 0 {
+		t.Error("no ties exercised; the test is too weak")
+	}
+	t.Logf("%d of 300 trials had more than one closest path", ties)
+}

@@ -28,7 +28,7 @@ entry), **noted** (no action proposed).
 | F-011 | Spec licensing | Code listings in the spec are GPLv2 | open |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-102 | go-m17 vs spec | `HardDecode24` does not correct single-bit errors in the data bits | open |
-| F-103 | go-m17 vs vectors | `DecodePunctured` misdecodes one bit of `viterbi/lsf-isolated-16` | open |
+| F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed on library branch, unreleased |
 
 ---
 
@@ -64,6 +64,12 @@ entry), **noted** (no action proposed).
 - **go-m17:** agrees (all 81 Layer 2 vectors and every `conv/` vector match).
 - **Reading:** zero for both is the only sensible reading, but it should be
   written down. **Candidate spec issue.**
+- **Why it matters (from F-103):** a decoder that does not assume the zero
+  start state can face exact ties that a zero-start decoder does not.
+  `viterbi/lsf-isolated-16` is one: with an unknown start, two paths are
+  equally close. So the "corrected" Viterbi vectors, and the library fix in
+  F-103, both depend on this unstated rule. That makes the spec issue more
+  pressing than it first looked.
 
 ## F-003: Callsigns longer than 9 characters
 
@@ -193,27 +199,53 @@ Found while reading; these areas get vectors in Phase 2.
   `DecodeLICH` → `SoftDecode24` instead, which the Phase 1 vectors (error-free
   frames) do not exercise; Layer 4 will.
 
-## F-103: go-m17 `DecodePunctured` on `viterbi/lsf-isolated-16`
+## F-103: go-m17 `DecodePunctured` ignored the zero start state
 
-- **Vector:** LSF Type 3 bits (P1) with 16 isolated single-bit errors at
-  Type 3 indexes 6, 34, 61, 74, 101, 126, 149, 178, 190, 218, 235, 269, 284,
-  314, 334, 356.
+- **Vector:** `viterbi/lsf-isolated-16`: LSF Type 3 bits (P1) with 16 isolated
+  single-bit errors at Type 3 indexes 6, 34, 61, 74, 101, 126, 149, 178, 190,
+  218, 235, 269, 284, 314, 334, 356.
 - **Expected** (`type1`):
   `136829d3fa944277562dd66f604e6710f408d29be08ab5ac77c19af55833`
-- **go-m17:**
+- **go-m17 v0.10.3:**
   `536829d3fa944277562dd66f604e6710f408d29be08ab5ac77c19af55833`
   (bit 1 differs).
-- **Generator check:** a hard-decision Viterbi decoder recovers the input with
-  both tie-breaking rules, and the transmitted path is at distance 16, the
-  number of injected errors. The generator's decoder also recovers it when the
-  start state is treated as unknown, so assuming a zero start state is not the
-  explanation.
-- **Reading:** either the library decoder loses the path near the start of the
-  frame, or "corrected" is too strong a claim for this vector (it is the
-  densest isolated level, one error per 23 bits).
-- **Next step (N1ADJ, 2026-12-03):** investigate the library first
-  (`investigations/F-103-viterbi.md`). Relabel the 16-error level only if the
-  library turns out to be right.
+- **Cause (library investigation, 2026-12-03):** the decoder started every
+  state at metric 0, so it treated the encoder's start state as unknown. The
+  encoder always starts in state 0. With an unknown start, this input has two
+  equally close paths (both 4,980,669 under the library's metric), and the
+  tie-break chose one starting in state 0011. With the start fixed at state 0,
+  that path is 19 bits from the input against 16 for the transmitted path, so
+  the vector's answer is unique.
+- **Correction to the first version of this entry:** it said the generator
+  also decodes this input correctly with an unknown start state, "so assuming
+  a zero start state is not the explanation". That was wrong. Under an unknown
+  start the input is an exact tie, and the generator's probe happened to break
+  it the right way.
+- **Fix:** branch `viterbi-ml-fix`, commit `e776ace`, in `~/projects/m17`
+  (local, unreleased). Non-zero start states get a large starting metric, and
+  the reported cost is state 0's final metric. Tests:
+  `TestViterbiLSFIsolated16`, and `TestViterbiMatchesReference`, which
+  compares against a reference decoder on random frames. The library's
+  reported cost and `channelBitErrors` now both give 16 for this vector
+  (before: 16 and 19), so its logged BER was overstated in such cases.
+- **Harness against `e776ace`:** `viterbi/lsf-isolated-16` passes. 604 pass,
+  20 fail (all F-101 and F-102), 12 skip, 11 info. Not recorded in
+  `crosscheck/` because the version is unreleased; re-record when it is
+  tagged.
+- **Before the fix**, 21.5% of random LSF frames at this error density decoded
+  differently from a reference decoder, and 1,005 of 10,000 decoded to a path
+  farther from the input than the closest one. Stream (P2) and packet (P3)
+  frames were unaffected.
+- **Effect on the generator:** the investigation found that about a quarter
+  of random P1 frames at one error per 23 bits have more than one closest
+  path. P1 leaves error patterns of weight 4 where it punctures G1, so two
+  errors can land midway between codewords. The generator's test for
+  "corrected" used to be that two tie-breaking rules both recovered the input,
+  which does not prove uniqueness. It now counts the closest paths
+  (`ViterbiClosestPaths`, checked against brute force) and labels a vector
+  "corrected" only when there is exactly one. All 12 existing "corrected"
+  vectors pass the stricter test, so no expected values or labels changed.
+  The count is recorded in each `unspecified` Viterbi vector's annotations.
 
 ---
 

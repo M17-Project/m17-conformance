@@ -1,5 +1,9 @@
 # Prompt: investigate F-103 (jancona/m17 Viterbi decoder)
 
+**Done 2026-12-03.** Result in FINDINGS.md F-103. Note: the claim below that
+an unknown start state is "probably not the explanation" was wrong; it was
+the cause.
+
 Paste everything below the line into a Claude Code session started in
 `~/projects/m17`.
 

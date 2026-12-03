@@ -52,32 +52,48 @@ const Erased = 2
 // removed, and the Hamming distance between the input and the re-encoded
 // path (the number of bits the decoder changed).
 //
-// Ties are broken toward the lower predecessor state, so results are
-// deterministic. Vectors only require exact output where the error pattern
-// is well inside the code's correcting power.
+// The decoder starts in state 0 and ends in state 0 (zero start state and
+// zero flush bits; see FINDINGS.md F-002). Ties are broken toward the lower
+// predecessor state, so results are deterministic. Vectors only require an
+// exact output when ViterbiClosestPaths shows the closest path is unique.
 func ViterbiDecode(type2 []byte) (info []byte, distance int) {
-	return viterbi(type2, false)
+	info, distance, _ = viterbi(type2, false)
+	return
+}
+
+// ViterbiClosestPaths returns the number of code paths (start and end in
+// state 0) at the minimum Hamming distance from type2, ignoring Erased
+// positions. When it is 1, every maximum-likelihood hard-decision decoder
+// that knows the start and end states must return the same bits; when it is
+// larger, the result depends on tie-breaking. Counts saturate at 1<<30.
+func ViterbiClosestPaths(type2 []byte) int {
+	_, _, n := viterbi(type2, false)
+	return n
 }
 
 // ViterbiDecodeAltTies is ViterbiDecode with ties broken toward the higher
 // predecessor state. The generator uses it to confirm that an expected
 // correction does not depend on tie-breaking.
 func ViterbiDecodeAltTies(type2 []byte) (info []byte, distance int) {
-	return viterbi(type2, true)
+	info, distance, _ = viterbi(type2, true)
+	return
 }
 
-func viterbi(type2 []byte, preferHigh bool) (info []byte, distance int) {
+func viterbi(type2 []byte, preferHigh bool) (info []byte, distance, closest int) {
 	steps := len(type2) / 2
 	const inf = 1 << 30
 	metric := make([]int, 16)
+	count := make([]int, 16) // number of paths reaching each state at its metric
 	for i := 1; i < 16; i++ {
 		metric[i] = inf
 	}
+	count[0] = 1
 	prev := make([][16]int8, steps)
 	bitIn := make([][16]byte, steps)
 	for t := 0; t < steps; t++ {
 		r1, r2 := type2[2*t], type2[2*t+1]
 		next := []int{inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf}
+		nextCount := make([]int, 16)
 		for s := 0; s < 16; s++ {
 			if metric[s] >= inf {
 				continue
@@ -91,6 +107,12 @@ func viterbi(type2 []byte, preferHigh bool) (info []byte, distance int) {
 				if r2 != Erased && r2 != g2 {
 					m++
 				}
+				switch {
+				case m < next[ns]:
+					nextCount[ns] = count[s]
+				case m == next[ns]:
+					nextCount[ns] = min(nextCount[ns]+count[s], inf)
+				}
 				if m < next[ns] || (preferHigh && m == next[ns]) {
 					next[ns] = m
 					prev[t][ns] = int8(s)
@@ -98,7 +120,7 @@ func viterbi(type2 []byte, preferHigh bool) (info []byte, distance int) {
 				}
 			}
 		}
-		metric = next
+		metric, count = next, nextCount
 	}
 	// Flush bits are zero, so the path ends in state 0.
 	s := 0
@@ -108,5 +130,5 @@ func viterbi(type2 []byte, preferHigh bool) (info []byte, distance int) {
 		all[t] = bitIn[t][s]
 		s = int(prev[t][s])
 	}
-	return all[:steps-FlushBits], distance
+	return all[:steps-FlushBits], distance, count[0]
 }
