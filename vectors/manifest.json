@@ -2,7 +2,7 @@
   "format": 1,
   "spec_version": "2.1.1",
   "spec_commit": "9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3",
-  "count": 649,
+  "count": 647,
   "vectors": [
     {
       "id": "callsign/decode/alphabet-1-9",
@@ -332,30 +332,6 @@
       "tags": [
         "callsign",
         "spaces"
-      ]
-    },
-    {
-      "id": "callsign/encode/invalid-char-bang",
-      "path": "callsign/encode/invalid-char-bang.json",
-      "layer": 1,
-      "mode": "encode",
-      "op": "callsign_encode",
-      "tags": [
-        "callsign",
-        "invalid",
-        "spec-literal"
-      ]
-    },
-    {
-      "id": "callsign/encode/invalid-lowercase",
-      "path": "callsign/encode/invalid-lowercase.json",
-      "layer": 1,
-      "mode": "encode",
-      "op": "callsign_encode",
-      "tags": [
-        "callsign",
-        "invalid",
-        "spec-literal"
       ]
     },
     {

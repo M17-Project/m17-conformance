@@ -10,17 +10,18 @@ Each entry gives the vectors involved, what each side produced, the spec
 text, and which reading looks right. Nothing here was resolved by changing
 the generator or an implementation to agree.
 
-Status values: **open** (needs N1ADJ), **noted** (no action proposed).
+Status values: **open** (needs N1ADJ), **decided** (N1ADJ decided; see the
+entry), **noted** (no action proposed).
 
 | ID | Kind | Summary | Status |
 | --- | --- | --- | --- |
-| F-001 | Spec / requirements | Invalid callsign characters encode as space; requirements expected rejection | open |
+| F-001 | Spec / requirements | Invalid callsign characters encode as space; requirements expected rejection | decided: vectors dropped; raise with spec |
 | F-002 | Spec ambiguity | Convolutional encoder initial state and flush bit values not stated | open |
 | F-003 | Spec ambiguity | Encoder behaviour for callsigns over 9 characters not stated | open |
-| F-004 | Spec ambiguity | Golay decoder behaviour for uncorrectable words not stated | open |
+| F-004 | Spec ambiguity | Golay decoder behaviour for uncorrectable words not stated | decided: keep flag_error |
 | F-005 | Spec ambiguity | Golay parity bit sense (even/odd) not stated in text | noted |
 | F-006 | Spec wording | "Reserved addresses can be used by applications" contradicts the address table | open |
-| F-007 | Spec / vector design | Decoding of extended-range addresses is left to developers; vectors require a category | open |
+| F-007 | Spec / vector design | Decoding of extended-range addresses is left to developers; vectors required a category | decided: not judged |
 | F-008 | Spec ambiguity | Order of the four 12-bit LICH parts not stated | noted |
 | F-009 | Spec ambiguity | Whether a callsign decoder strips trailing spaces | noted |
 | F-010 | Spec editorial | Copy-paste slips in the Packet and BERT sections | open |
@@ -49,8 +50,9 @@ Status values: **open** (needs N1ADJ), **noted** (no action proposed).
   expect uppercases or rejects. **Candidate spec issue:** say whether encoders
   must uppercase, reject, or map to space, and whether "invalid character" is
   meant for decoders only.
-- **Decision needed:** keep these two vectors as they are, or drop them until
-  the spec is clarified?
+- **Decision (N1ADJ, 2026-12-03):** dropped both vectors until the spec says
+  what encoders do with characters outside the alphabet. The vector set now
+  has no invalid-character cases.
 
 ## F-002: Convolutional encoder start state and flush bits
 
@@ -82,7 +84,9 @@ Status values: **open** (needs N1ADJ), **noted** (no action proposed).
   distance 8). A soft or complete decoder may instead return a codeword 4 bits
   away, which these vectors would fail.
 - **go-m17:** passes all 12.
-- **Decision needed:** keep `flag_error`, or mark these `unspecified`?
+- **Decision (N1ADJ, 2026-12-03):** keep `flag_error`. A guess 4 bits from
+  the received word is not safe to use, so a receiver should know. This is a
+  project requirement, not a spec one; the vectors stay tagged `spec-silent`.
 
 ## F-005: Golay parity bit sense
 
@@ -111,9 +115,12 @@ Status values: **open** (needs N1ADJ), **noted** (no action proposed).
 - **go-m17:** decodes `0xEE6B28000000` as a `#` room name (category mapped to
   extended by the adapter, pass), but rejects `0xFFFFFFFFFFFE` with "encoded
   callsign value (fffffffffffe) is not valid".
-- **Reading:** the library is within its rights; the vector asks for more than
-  the spec defines. **Decision needed:** keep requiring a category, or make
-  these vectors `unspecified`?
+- **Reading:** the library is within its rights; the vector asked for more
+  than the spec defines.
+- **Decision (N1ADJ, 2026-12-03):** both vectors are now
+  `decoder_expectation: unspecified`. The harness records the output and does
+  not judge it. `reserved-zero`, `broadcast` and `standard-max` still require
+  their category.
 
 ## F-008: Order of the LICH Golay parts
 
@@ -157,7 +164,7 @@ Found while reading; these areas get vectors in Phase 2.
 
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 
-- **Vectors failing:** `callsign/encode/` `shortest-a` (`A`), `longest-dots`
+- **Vectors failing (11):** `callsign/encode/` `shortest-a` (`A`), `longest-dots`
   (`.........`), `alphabet-a-i`, `alphabet-j-r`, `alphabet-s-z-0`,
   `alphabet-1-9`, `alphabet-punct` (`A-/.`), `echo` (`ECHO`), `embedded-space`
   (`A B`), `trailing-spaces` (`ABC      `), `only-space` (` `).
@@ -203,8 +210,10 @@ Found while reading; these areas get vectors in Phase 2.
   explanation.
 - **Reading:** either the library decoder loses the path near the start of the
   frame, or "corrected" is too strong a claim for this vector (it is the
-  densest isolated level, one error per 23 bits). **Decision needed:** look at
-  the library, or relabel the 16-error vectors `unspecified`.
+  densest isolated level, one error per 23 bits).
+- **Next step (N1ADJ, 2026-12-03):** investigate the library first
+  (`investigations/F-103-viterbi.md`). Relabel the 16-error level only if the
+  library turns out to be right.
 
 ---
 
@@ -213,5 +222,6 @@ Found while reading; these areas get vectors in Phase 2.
 - `puncture/*` (12 vectors) are skipped for go-m17: the library punctures only
   inside `ConvolutionalEncode`, so there is nothing to call. Its puncturing is
   covered by the `lsf/` and `stream/` vectors, which pass.
-- `viterbi/*-random-*` (9 vectors) are past the correction limit and are
-  recorded, not judged.
+- `viterbi/*-random-*` (9 vectors) are past the correction limit, and
+  `callsign/decode/extended-*` (2) are left to the developer by the spec;
+  all 11 are recorded, not judged.

@@ -114,8 +114,6 @@ func (g *generator) callsigns() {
 		{"trailing-spaces", "ABC      ", "Trailing spaces do not change the address: same as \"ABC\" (Appendix A.2).", []string{"spaces"}, nil},
 		{"embedded-space", "A B", "Embedded space encodes as value 0.", []string{"spaces"}, nil},
 		{"only-space", " ", "A callsign of only spaces encodes to address 0, which is reserved (Appendix A.2).", []string{"spaces", "boundary"}, []string{secAddrSpace}},
-		{"invalid-char-bang", "N0CALL!", "'!' is not in the alphabet. The alphabet table maps any invalid character to value 0 (space), so this equals \"N0CALL\". See FINDINGS.md F-001.", []string{"invalid", "spec-literal"}, nil},
-		{"invalid-lowercase", "n0call", "Lowercase letters are not in the alphabet and map to value 0, leaving only the digit: \" 0\". See FINDINGS.md F-001.", []string{"invalid", "spec-literal"}, nil},
 	}
 	for _, c := range cases {
 		addr, err := m17.EncodeCallsign(c.callsign)
@@ -138,7 +136,10 @@ func (g *generator) callsigns() {
 		})
 		// Decode vectors for the cases that round-trip to a standard address.
 		cat := m17.AddressCategory(addr)
-		if cat != "standard" || c.id == "invalid-char-bang" || c.id == "invalid-lowercase" || c.id == "trailing-spaces" {
+		// Characters outside the alphabet get no vectors until the spec says
+		// whether encoders map them to space, reject or uppercase them
+		// (FINDINGS.md F-001, decided 2026-12-03).
+		if cat != "standard" || c.id == "trailing-spaces" {
 			continue
 		}
 		cs, _ := m17.DecodeCallsign(addr)
@@ -174,15 +175,25 @@ func (g *generator) callsigns() {
 			exp["callsign"] = cs
 			stages = append(stages, "callsign")
 		}
-		g.add(&vector.Vector{
+		v := &vector.Vector{
 			ID: "callsign/decode/" + s.id, Layer: 1, Mode: "decode", Op: "callsign_decode",
 			SpecSections: []string{secAddrSpace},
-			Description:  s.desc + " Decoders report the address category; the spec leaves text decoding of non-standard addresses to the developer.",
+			Description:  s.desc + " Decoders report the address category.",
 			Tags:         []string{"callsign", "address-space"},
 			Inputs:       map[string]any{"address": vector.FromUint(s.addr, 48)},
 			Expected:     exp, Stages: stages, Required: []string{"category"},
 			DecoderExpectation: "exact",
-		})
+		}
+		if s.cat == "extended" {
+			// The spec leaves decoding of extended addresses to the developer
+			// (A.3), so the result is recorded, not judged (FINDINGS.md F-007,
+			// decided 2026-12-03).
+			v.Description = s.desc + " The spec leaves decoding of extended addresses to the developer, so the decoder's output is recorded, not judged."
+			v.Expected, v.Stages, v.Required = map[string]any{}, nil, nil
+			v.DecoderExpectation = "unspecified"
+			v.Annotations = map[string]any{"category": "extended"}
+		}
+		g.add(v)
 	}
 }
 

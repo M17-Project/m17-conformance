@@ -9,7 +9,6 @@
     "callsign/decode/broadcast",
     "callsign/decode/echo",
     "callsign/decode/embedded-space",
-    "callsign/decode/extended-min",
     "callsign/decode/longest-9-chars",
     "callsign/decode/longest-dots",
     "callsign/decode/published-ab1cd",

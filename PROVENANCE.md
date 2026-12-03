@@ -46,7 +46,8 @@ No listing text was copied or transliterated into this repository.
 
 | Implementation | Version | How run | Result | Record |
 | --- | --- | --- | --- | --- |
-| `github.com/jancona/m17` | v0.10.3 | `adapters/go-m17` (separate executable, JSON over stdin/stdout) | 604 pass, 24 fail, 12 skip, 9 info of 649 | `crosscheck/go-m17.json`; disagreements in `FINDINGS.md` |
+| `github.com/jancona/m17` | v0.10.3 | `adapters/go-m17` (separate executable, JSON over stdin/stdout) | 604 pass, 24 fail, 12 skip, 9 info of 649 | First run; disagreements in `FINDINGS.md` |
+| `github.com/jancona/m17` | v0.10.3 | same | 603 pass, 21 fail, 12 skip, 11 info of 647 | After N1ADJ's decisions on F-001, F-004, F-007 (generator changes made on spec grounds and recorded in `FINDINGS.md`, not to make the library pass). `crosscheck/go-m17.json` |
 
 ## Notes for reviewers
 

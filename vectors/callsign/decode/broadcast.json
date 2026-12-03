@@ -8,7 +8,7 @@
   "spec_sections": [
     "A.3 Encoded Addresses"
   ],
-  "description": "The BROADCAST address 0xFFFFFFFFFFFF, valid only as a destination. Decoders report the address category; the spec leaves text decoding of non-standard addresses to the developer.",
+  "description": "The BROADCAST address 0xFFFFFFFFFFFF, valid only as a destination. Decoders report the address category.",
   "tags": [
     "address-space",
     "callsign"

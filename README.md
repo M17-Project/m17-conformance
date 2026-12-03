@@ -15,8 +15,8 @@ RF layer the same way as every other implementation.
 | Layer | Op | Mode | Vectors | What |
 | --- | --- | --- | --- | --- |
 | 1 | `crc16` | encode | 25 | Spec check values, every Layer 2 LSD, LSF residue |
-| 1 | `callsign_encode` | encode | 22 | Spec examples, alphabet coverage, suffixes, spaces, invalid characters |
-| 1 | `callsign_decode` | decode | 23 | Round trips and every address-space category |
+| 1 | `callsign_encode` | encode | 20 | Spec examples, alphabet coverage, suffixes, spaces |
+| 1 | `callsign_decode` | decode | 23 | Round trips and the address-space categories (extended addresses are recorded, not judged) |
 | 1 | `golay24_encode` | encode | 16 | Zeros, ones, every single data bit, patterns |
 | 1 | `golay24_decode` | decode | 42 | 0 to 3 errors (corrected), 4 errors (flagged) |
 | 1 | `conv_encode` | encode | 16 | LSF, stream, packet and BERT input lengths |
