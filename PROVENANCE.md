@@ -54,7 +54,7 @@ No listing text was copied or transliterated into this repository.
 | — | **Only now** was more of `github.com/jancona/m17` read for the adapter (v0.10.4 module cache): `codec.go`, `golay.go`, `packet.go`, `encoding.go`, `lsf.go`, `decoder.go`, `probe.go`, `modem/*.go`, and `server/discord_module.go` (to see how apps build SMS). It showed three library behaviours that no vector tests (F-105, F-106; F-104 explains a failure). |
 | `832fc03` | go-m17 adapter extended. `git diff 1d96bb3..832fc03 -- internal cmd/m17gen schema` is empty. |
 | — | libm17 `README.md` and `m17.h` read (commit `5b3ea2f`). The local clone's working tree had an uncommitted change to a `.c` file; it was not opened, and the build used the commit only. Data layouts not stated in the header (soft-bit order, the Viterbi output's leading byte, the packet frame's metadata byte) were found by round-trip probes of the built library, written in a scratch directory outside this repository. The libm17 source unpacked for the build was moved out of `bin/` and is not in the repository. |
-| (this commit) | libm17 adapter and cross-check. **One generator change after running libm17:** `robust/stream-errors` vectors with a correctable LICH no longer *require* `lich_ok` (it is still compared when reported). Reason: the same rule as `golay/decode`, where corrected data is required and the flag is not; the earlier vectors required it by oversight. No expected value changed, and the `flag_error` case still requires `lich_ok: false`. N1ADJ to confirm. |
+| (this commit) | libm17 adapter and cross-check. **One generator change after running libm17:** `robust/stream-errors` vectors with a correctable LICH no longer *require* `lich_ok` (it is still compared when reported). Reason: the same rule as `golay/decode`, where corrected data is required and the flag is not; the earlier vectors required it by oversight. No expected value changed, and the `flag_error` case still requires `lich_ok: false`. Approved by N1ADJ 2026-12-04, who also approved a licence notice linking to the GPL text rather than the full text in `adapters/libm17/LICENSE`. |
 
 - **libm17 `49c3010` (2026-12-03).** With N1ADJ's approval, `git fetch` in
   the local libm17 clone brought `origin/master` to `49c3010` (1.4.3). The
@@ -62,7 +62,8 @@ No listing text was copied or transliterated into this repository.
   the public header `m17.h` between the two commits, and the latest commit's
   subject line. The callsign functions now take `char *`, so the adapter
   calls them through two C shims that cast via `void *` and build against
-  either header. No generator or vector change.
+  either header. No generator or vector change. N1ADJ then updated the
+  clone's local `master` to `49c3010`, so `make libm17` builds it by default.
 
 ## Cross-checks run
 

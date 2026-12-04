@@ -37,11 +37,11 @@ entry), **noted** (no action proposed).
 | F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
 | F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
 | F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
-| F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | fixed upstream (49c3010) |
-| F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | fixed upstream (49c3010) |
-| F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | fixed upstream (49c3010) |
+| F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
+| F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
+| F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
 | F-204 | libm17 API | No uncorrectable report from `golay24_sdecode` or `decode_str_frame` | open (also 49c3010) |
-| F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | fixed upstream (49c3010) |
+| F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
 
 ---
 
@@ -440,6 +440,9 @@ Found while reading; these areas get vectors in Phase 2.
   unaffected. Noted; no vector.
 
 ## F-201: libm17 `decode_LSF` aborts
+
+**Closed (2026-12-04, N1ADJ):** `5b3ea2f` was an old local checkout. Fixed in
+`49c3010`; not to be raised. F-202, F-203 and F-205 likewise.
 
 - **libm17:** commit `5b3ea2f` (the local clone's HEAD; upstream `master` is
   `49c3010`), built with CMake on macOS arm64 (Apple clang).
