@@ -207,11 +207,11 @@ it. It builds libm17 from a commit of a local clone, never the clone's working
 tree:
 
 ```bash
-make libm17 LIBM17_SRC=~/projects/libm17 LIBM17_REV=HEAD
+make libm17 LIBM17_SRC=~/projects/libm17 LIBM17_REV=origin/master
 ```
 
 ```bash
-make run-libm17
+make run-libm17 LIBM17_REV=origin/master
 ```
 
 ## Vector format

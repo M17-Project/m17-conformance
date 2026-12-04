@@ -18,6 +18,11 @@ package main
 #cgo LDFLAGS: -lm17 -lm
 #include <stdlib.h>
 #include "m17.h"
+
+// The callsign functions take uint8_t* before libm17 1.4 and char* from
+// 1.4 on; casting through void* builds against both headers.
+static int8_t adapter_encode_callsign(uint8_t out[6], const char *in) { return encode_callsign_bytes(out, (void *)in); }
+static void adapter_decode_callsign(char *out, const uint8_t in[6]) { decode_callsign_bytes((void *)out, in); }
 */
 import "C"
 
@@ -297,7 +302,7 @@ func handle(req request) (map[string]any, error) {
 		s := C.CString(cs)
 		defer C.free(unsafe.Pointer(s))
 		var out [6]C.uint8_t
-		if r := C.encode_callsign_bytes(&out[0], (*C.uint8_t)(unsafe.Pointer(s))); r != 0 {
+		if r := C.adapter_encode_callsign(&out[0], s); r != 0 {
 			return map[string]any{"rejected": fmt.Sprintf("encode_callsign_bytes returned %d", int(r))}, nil
 		}
 		return map[string]any{"address": bytesOut(goBytes(out[:]))}, nil
@@ -307,10 +312,10 @@ func handle(req request) (map[string]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		var out [32]C.uint8_t
+		var out [32]C.char
 		ca := cBytes(a)
-		C.decode_callsign_bytes(&out[0], &ca[0])
-		cs := C.GoString((*C.char)(unsafe.Pointer(&out[0])))
+		C.adapter_decode_callsign(&out[0], &ca[0])
+		cs := C.GoString(&out[0])
 		// README: "@ALL" is broadcast, "#" starts the extended hash-address
 		// space, and the zero address decodes into a null string.
 		switch {

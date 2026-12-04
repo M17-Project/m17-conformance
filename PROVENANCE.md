@@ -11,7 +11,7 @@ another implementation is run.
 | M17 specification 2.1.1, `M17-Project/M17_spec` commit `9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3` (`spec/PIN`) | GFDL 1.3 (text), GPLv2 (code listings) | Every constant, table and algorithm in `internal/m17` and every expected value | Read as text. Prose, tables and equations only; see "Code listings" below |
 | `REQUIREMENTS.md` | Project document | What to cover | Its numbers were treated as hints, never as values |
 | `github.com/jancona/m17` v0.10.3 (commit `8059410`), then v0.10.4 (`ce1aa7b`) | Apache-2.0 | Reference adapter `adapters/go-m17` only | Source read to write the adapter, **after** the generator was committed; run as a separate program |
-| libm17 (`M17-Project/libm17`) commit `5b3ea2f`, local clone | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
+| libm17 (`M17-Project/libm17`) commit `5b3ea2f` (local clone), then upstream `master` `49c3010` (fetched into the clone 2026-12-03) | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
 
 No other implementation (OpenRTX, M17_Implementations, Codec2, m17-fme,
 mvoice, mrefd, MMDVM forks) has been opened, read, searched or run.
@@ -56,6 +56,14 @@ No listing text was copied or transliterated into this repository.
 | — | libm17 `README.md` and `m17.h` read (commit `5b3ea2f`). The local clone's working tree had an uncommitted change to a `.c` file; it was not opened, and the build used the commit only. Data layouts not stated in the header (soft-bit order, the Viterbi output's leading byte, the packet frame's metadata byte) were found by round-trip probes of the built library, written in a scratch directory outside this repository. The libm17 source unpacked for the build was moved out of `bin/` and is not in the repository. |
 | (this commit) | libm17 adapter and cross-check. **One generator change after running libm17:** `robust/stream-errors` vectors with a correctable LICH no longer *require* `lich_ok` (it is still compared when reported). Reason: the same rule as `golay/decode`, where corrected data is required and the flag is not; the earlier vectors required it by oversight. No expected value changed, and the `flag_error` case still requires `lich_ok: false`. N1ADJ to confirm. |
 
+- **libm17 `49c3010` (2026-12-03).** With N1ADJ's approval, `git fetch` in
+  the local libm17 clone brought `origin/master` to `49c3010` (1.4.3). The
+  clone's working tree and local branch were left alone. Read: `git diff` of
+  the public header `m17.h` between the two commits, and the latest commit's
+  subject line. The callsign functions now take `char *`, so the adapter
+  calls them through two C shims that cast via `void *` and build against
+  either header. No generator or vector change.
+
 ## Cross-checks run
 
 | Implementation | Version | How run | Result | Record |
@@ -64,7 +72,8 @@ No listing text was copied or transliterated into this repository.
 | `github.com/jancona/m17` | v0.10.3 | same | 603 pass, 21 fail, 12 skip, 11 info of 647 | After N1ADJ's decisions on F-001, F-004, F-007 (generator changes made on spec grounds and recorded in `FINDINGS.md`, not to make the library pass). Superseded |
 | `github.com/jancona/m17` | v0.10.4 | same | 613 pass, 11 fail (all F-101), 12 skip, 11 info of 647 | F-102 and F-103 fixes released. Superseded by Phase 2 |
 | `github.com/jancona/m17` | v0.10.4 | same, adapter extended to packets and transmissions | 729 pass, 13 fail (F-101 ×11, F-104 ×2), 58 skip, 17 info of 817 | Phase 2. `crosscheck/go-m17.json` |
-| libm17 | `1.0.9+5b3ea2f` | `adapters/libm17` (cgo, static `libm17.a`, separate executable) | 637 pass, 15 fail, 42 error, 112 skip, 11 info of 817 | F-201..F-204. `crosscheck/libm17.json` |
+| libm17 | `1.0.9+5b3ea2f` | `adapters/libm17` (cgo, static `libm17.a`, separate executable) | 637 pass, 15 fail, 42 error, 112 skip, 11 info of 817 | F-201..F-204. Superseded |
+| libm17 | `1.4.3+49c3010` | same | 681 pass, 13 fail (F-204), 0 error, 112 skip, 11 info of 817 | F-201..F-203 and F-205 fixed upstream. `crosscheck/libm17.json` |
 
 ## Later changes
 

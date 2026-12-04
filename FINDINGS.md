@@ -37,11 +37,11 @@ entry), **noted** (no action proposed).
 | F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
 | F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
 | F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
-| F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | open |
-| F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | open |
-| F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | open |
-| F-204 | libm17 API | No uncorrectable report from `golay24_sdecode` or `decode_str_frame` | open |
-| F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | noted |
+| F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | fixed upstream (49c3010) |
+| F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | fixed upstream (49c3010) |
+| F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | fixed upstream (49c3010) |
+| F-204 | libm17 API | No uncorrectable report from `golay24_sdecode` or `decode_str_frame` | open (also 49c3010) |
+| F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | fixed upstream (49c3010) |
 
 ---
 
@@ -452,7 +452,8 @@ Found while reading; these areas get vectors in Phase 2.
   its own, writes 32 bytes of output (a leading byte, the 30 LSF bytes, one
   more), so an internal 30- or 31-byte buffer would explain it; this is a
   guess from outside, not from the source.
-- **To do (N1ADJ):** re-run against upstream `49c3010` before raising it.
+- **Upstream `49c3010` (libm17 1.4.3, fetched 2026-12-03):** fixed. All 20
+  `lsf/decode` and 22 Layer 4 `lsf_decode` vectors pass.
 
 ## F-202: libm17 Viterbi on `viterbi/lsf-isolated-16`
 
@@ -460,6 +461,7 @@ Found while reading; these areas get vectors in Phase 2.
   1 as go-m17 v0.10.3 did (F-103): got `5368…`, expected `1368…`.
 - **Reading:** consistent with not forcing the zero start state, the cause in
   go-m17. Not checked from the source. The other 23 Viterbi vectors agree.
+- **Upstream `49c3010`:** passes. All 24 Viterbi vectors agree.
 
 ## F-203: libm17 `gen_eot` writes zeros
 
@@ -469,6 +471,7 @@ Found while reading; these areas get vectors in Phase 2.
   is right (`+3 +3 +3 +3 +3 +3 -3 +3`), and it advances the counter by 192.
 - **Spec:** §1.4.5: 192 symbols of repeating `0x555D`. 0 is not a 4FSK
   symbol.
+- **Upstream `49c3010`:** fixed; `eot/marker` passes.
 
 ## F-204: libm17 decoders cannot report uncorrectable codes
 
@@ -480,12 +483,16 @@ Found while reading; these areas get vectors in Phase 2.
   Golay word failed, so a receiver cannot tell a bad LICH chunk from a good
   one (go-m17 had the same gap until v0.10.4's `DecodeLICHChecked`).
 - **Spec:** F-004 (decided: such words must be reported).
+- **Upstream `49c3010`:** unchanged; the same 13 vectors fail. `decode_LICH`
+  now returns an `int8_t`, which may be a status, but the header does not say
+  what it means, so the adapter does not use it.
 
 ## F-205: libm17 header and library differ
 
 - `m17.h` at `5b3ea2f` declares `set_LSF`, `set_LSF_meta*`, `get_LSF_meta_position`
   and `update_LSF_CRC`; the CMake build's `libm17.a` does not define them
   (seen with `nm`). The adapter does not use them. Noted.
+- **Upstream `49c3010`:** fixed; all are defined.
 
 ---
 

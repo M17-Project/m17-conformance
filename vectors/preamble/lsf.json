@@ -225,7 +225,7 @@
     },
     {
       "implementation": "github.com/M17-Project/libm17",
-      "version": "1.0.9+5b3ea2f"
+      "version": "1.4.3+49c3010"
     }
   ]
 }
