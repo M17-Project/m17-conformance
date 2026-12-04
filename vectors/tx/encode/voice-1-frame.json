@@ -819,5 +819,10 @@
     "structure": "preamble (192), LSF (192), 1 stream frames (192 each), EoT (192)",
     "symbols": 768
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

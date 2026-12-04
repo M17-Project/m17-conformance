@@ -46,5 +46,10 @@
     "closest_paths": 1,
     "error_positions": "[11 22 37 56 67 85 100 112 124 140 161 171 185 205 218 236 250 258 274 296 310 322 340 350] (Type 3 bit indexes)"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

@@ -63,5 +63,10 @@
     "generator_result": "recovered",
     "lsf_vector": "lsf/encode/voice-basic"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

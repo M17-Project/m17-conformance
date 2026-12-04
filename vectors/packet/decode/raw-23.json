@@ -53,5 +53,10 @@
     "data_bytes": 23,
     "frames": 1
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

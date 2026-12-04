@@ -65,5 +65,10 @@
     "error_positions": "[6 38 61 85 98 126 154 171 189 214 238 261 290 312 335 355] (Type 3 bit indexes, before interleaving)",
     "lsf_vector": "lsf/encode/voice-basic"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

@@ -65,5 +65,10 @@
     "error_positions": "[52 151 234 342] (Type 3 bit indexes, before interleaving)",
     "lsf_vector": "lsf/encode/voice-meta-gnss"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

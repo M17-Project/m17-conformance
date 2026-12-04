@@ -6964,5 +6964,10 @@
     "structure": "preamble (192), LSF (192), 33 packet frames (192 each), EoT (192)",
     "symbols": 6912
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

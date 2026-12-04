@@ -1006,5 +1006,10 @@
     "flipped_type1_bit": "frame 0, bit 60",
     "packet_vector": "packet/encode/sms-two-frames"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

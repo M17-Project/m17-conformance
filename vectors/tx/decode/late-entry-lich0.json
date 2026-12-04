@@ -1778,5 +1778,10 @@
     "lsf_vector": "lsf/encode/voice-basic",
     "note": "lsf_complete_frame counts stream frames received from 0. Payloads are not compared: a receiver may drop frames until it has the LSF."
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

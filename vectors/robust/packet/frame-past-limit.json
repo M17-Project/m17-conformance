@@ -1015,5 +1015,10 @@
     "error_positions": "[5 14 21 31 40 51 57 66 77 86 96 103 114 123 129 140 148 156 166 175 183 192 203 211 219 229 237 248 254 267 275 281 292 300 312 319 330 336 344 357] (Type 3 bit indexes of frame 1)",
     "generator_result": "recovered"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }

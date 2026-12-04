@@ -52,5 +52,10 @@
     "lich_error_positions": "[25 30 40 46] (bit indexes of the 96 encoded LICH bits)",
     "lsf_vector": "lsf/encode/voice-meta-gnss"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
 }
