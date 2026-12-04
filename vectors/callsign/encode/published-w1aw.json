@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "callsign/encode/published-w1aw",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "3.2.4 Digital Signatures"
+  ],
+  "description": "Destination from the stream signature test vector (spec 3.2.4): 0x0000001680B7.",
+  "tags": [
+    "callsign",
+    "published"
+  ],
+  "inputs": {
+    "callsign": "W1AW"
+  },
+  "expected": {
+    "address": {
+      "hex": "0000001680b7",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "1474743"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "viterbi/lsf-random-10pct",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "lsf-frame Type 3 bits with 34 errors (random-10pct). This is at or past the correction limit, so the decoded bits are not specified: outputs are recorded for information. Frame-level CRCs (Layer 4) decide whether a frame is accepted.",
+  "tags": [
+    "fec",
+    "lsf",
+    "past-limit",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P1",
+    "type1_bits": 240,
+    "type3": {
+      "hex": "ceff0664f78ccfec6d4a8f798dc7effd78c06e84c457afaf5f47d0c9bd49f970ce37901fd496b27c7fe1a60d51d8",
+      "bits": 368
+    }
+  },
+  "expected": {},
+  "stages": [],
+  "required": [],
+  "decoder_expectation": "unspecified",
+  "seed": 4006,
+  "annotations": {
+    "closest_paths": 4,
+    "error_count": 34,
+    "error_positions": "[3 18 25 71 81 82 85 92 112 120 126 172 176 197 201 202 212 228 233 234 237 247 260 262 272 289 305 307 316 329 334 345 350 354] (Type 3 bit indexes, 0 = first)",
+    "generator_corrected": false,
+    "original_type1": {
+      "hex": "fb2d6c33d81c42819c1f619a1726187a460cb7486d5aa69fc4e2074e8cac",
+      "bits": 240
+    }
+  },
+  "cross_checked_with": []
+}

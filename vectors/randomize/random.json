@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "randomize/random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "randomize",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.4.4 Randomizer",
+    "B Randomizer Sequence"
+  ],
+  "description": "Randomize 368 payload bits (random).",
+  "tags": [
+    "randomize"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "8fc27363afe256513b9a5b8008721261e87961d9c2e2d0581949c5cc419b063def8e3dd71a8f5088cf7a427d4ec0",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "randomized": {
+      "hex": "597791532d1dd23381d4cd10d0eacf3ce4b1339a53ff28367166f0165571cb4bf603e857cbbcd79b98626f543603",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "randomized"
+  ],
+  "required": [
+    "randomized"
+  ],
+  "seed": 6002,
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

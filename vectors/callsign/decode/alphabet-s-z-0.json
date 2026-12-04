@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "callsign/decode/alphabet-s-z-0",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Decode of: Alphabet coverage: S to Z and 0. Trailing spaces are not part of the expected text.",
+  "tags": [
+    "alphabet",
+    "callsign"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "a4e6fad87273",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": "STUVWXYZ0",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "callsign"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

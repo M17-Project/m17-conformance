@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/encode/shortest-a",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Shortest callsign: one character, address 0x000000000001.",
+  "tags": [
+    "boundary",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "A"
+  },
+  "expected": {
+    "address": {
+      "hex": "000000000001",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "1"
+  },
+  "cross_checked_with": []
+}

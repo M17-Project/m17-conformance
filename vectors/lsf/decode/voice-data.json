@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "id": "lsf/decode/voice-data",
+  "layer": 2,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.5.1 Link Setup Data",
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC",
+    "2.7 LSF Contents ECC/FEC",
+    "3.1.2 TYPE",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Voice+Data stream (Data Type 11). Error-free 384-bit frame (sync burst included) back to fields.",
+  "tags": [
+    "lsf",
+    "stream",
+    "voice-data"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f7b694ea30cafec52ada06c6c8f2c2d57d14d05c5dd11df87864a739de12684c629d88d684d7b08793d6986d2878e3",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "8eb7",
+      "bits": 16
+    },
+    "crc_ok": true,
+    "dst": {
+      "hex": "00004b13d106",
+      "bits": 48
+    },
+    "meta": {
+      "hex": "0000000000000000000000000000",
+      "bits": 112
+    },
+    "src": {
+      "hex": "0286e26bd12e",
+      "bits": 48
+    },
+    "type": {
+      "hex": "0007",
+      "bits": 16
+    },
+    "type1": {
+      "hex": "00004b13d1060286e26bd12e000700000000000000000000000000008eb7",
+      "bits": 240
+    },
+    "type3": {
+      "hex": "0000002d4e9accc54cd86b7c344d821e85d118000fc600000000000000000000000000000000000000002a5a0923",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "6021080048014148604850582a5a082018180e1e400000160c880c04068281148405030406830080818040010020",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc",
+    "crc_ok"
+  ],
+  "required": [
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc_ok"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "dst": "N0CALL",
+    "src": "N1CALL/P",
+    "type": {
+      "can": 0,
+      "data_type": "11",
+      "encryption_subtype": "00",
+      "encryption_type": "00",
+      "packet_stream": "1 (stream)",
+      "signed_stream": false
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

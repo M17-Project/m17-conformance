@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "conv/encode/stream-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 144 stream-frame Type 1 bits (random). The encoder appends the 4 zero flush bits itself, giving 296 Type 2 bits.",
+  "tags": [
+    "conv",
+    "stream"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "a7103379371de1ba816422b1382e561a941a",
+      "bits": 144
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "db97845b0e390c52950c84bbc51f832c7ac363e9bd61b4f455e1cd822ad3df8079aeb380ac",
+      "bits": 296
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "seed": 2013,
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

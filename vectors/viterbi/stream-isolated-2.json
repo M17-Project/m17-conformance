@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "viterbi/stream-isolated-2",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "stream-frame Type 3 bits with 2 isolated single-bit errors, each in its own 136-bit slot. The transmitted path is the only path at the minimum distance, so a hard-decision maximum-likelihood decoder that starts and ends in state 0 must recover it.",
+  "tags": [
+    "fec",
+    "stream",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type1_bits": 144,
+    "type3": {
+      "hex": "db735d7613d13aecf2c04338e8126145a12321c2840cff606afb2487d9f3ff32f847",
+      "bits": 272
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "a94f9d67dd7066911e3368bec043cc2cedef",
+      "bits": 144
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 4101,
+  "annotations": {
+    "error_count": 2,
+    "error_positions": "[53 219] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "a94f9d67dd7066911e3368bec043cc2cedef",
+      "bits": 144
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

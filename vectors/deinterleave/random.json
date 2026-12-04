@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "deinterleave/random",
+  "layer": 1,
+  "mode": "decode",
+  "op": "deinterleave",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "F Interleaving"
+  ],
+  "description": "Deinterleave a random 368-bit input. (The QPP permutation is its own inverse, so this equals interleaving.)",
+  "tags": [
+    "interleave"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "b8250f7befbb586bce2227383c1e8b2d5fb077696d0cf9e275dec624b2fa00b8e45d65337559030ee836dc55b497",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "deinterleaved": {
+      "hex": "bde9a91db207bc2f2a487a781565cd9f39bb8c0ecae438f686326f443bfe735f9130632d017cf67867d6a45d4671",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "deinterleaved"
+  ],
+  "required": [
+    "deinterleaved"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 5000,
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

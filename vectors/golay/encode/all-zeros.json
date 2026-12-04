@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "id": "golay/encode/all-zeros",
+  "layer": 1,
+  "mode": "encode",
+  "op": "golay24_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Data 0x000.",
+  "tags": [
+    "golay"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "0000",
+      "bits": 12
+    }
+  },
+  "expected": {
+    "codeword": {
+      "hex": "000000",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "codeword"
+  ],
+  "required": [
+    "codeword"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "interleave/single-bit-360",
+  "layer": 1,
+  "mode": "encode",
+  "op": "interleave",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "F Interleaving"
+  ],
+  "description": "Identity check: only input bit 360 set; it must appear at output bit 8 = (45*360 + 92*360^2) mod 368.",
+  "tags": [
+    "interleave",
+    "single-bit"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "interleaved": {
+      "hex": "00800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "interleaved"
+  ],
+  "required": [
+    "interleaved"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

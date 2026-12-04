@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "symbols/decode/sync-bert",
+  "layer": 1,
+  "mode": "decode",
+  "op": "symbols_to_bits",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.2 Dibit, Symbol, and Frequency-shift",
+    "2.4 Synchronization Burst"
+  ],
+  "description": "BERT sync burst 0xDF55.",
+  "tags": [
+    "published",
+    "symbols",
+    "sync"
+  ],
+  "inputs": {
+    "symbols": [
+      -3,
+      3,
+      -3,
+      -3,
+      3,
+      3,
+      3,
+      3
+    ]
+  },
+  "expected": {
+    "bits": {
+      "hex": "df55",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "bits"
+  ],
+  "required": [
+    "bits"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/alphabet-1-9",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Alphabet coverage: 1 to 9.",
+  "tags": [
+    "alphabet",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "123456789"
+  },
+  "expected": {
+    "address": {
+      "hex": "dbec04138624",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "241806727153188"
+  },
+  "cross_checked_with": []
+}

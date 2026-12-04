@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "interleave/single-bit-267",
+  "layer": 1,
+  "mode": "encode",
+  "op": "interleave",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "F Interleaving"
+  ],
+  "description": "Identity check: only input bit 267 set; it must appear at output bit 331 = (45*267 + 92*267^2) mod 368.",
+  "tags": [
+    "interleave",
+    "single-bit"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "00000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "interleaved": {
+      "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "interleaved"
+  ],
+  "required": [
+    "interleaved"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

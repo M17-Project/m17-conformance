@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "puncture/p3-packet-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "P3 puncturing of 420 packet-frame Type 2 bits (random) to 368 Type 3 bits.",
+  "tags": [
+    "packet",
+    "puncture"
+  ],
+  "inputs": {
+    "pattern": "P3",
+    "type2": {
+      "hex": "5afafdfc2f51b5903fe14bd373b922cb4df2d5ef9a1d09cb146bdeba11e4a8a92b01225eab971fd5cae56e665d6a9a795004fe2790",
+      "bits": 420
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "5bf7f7e2ea2d483fc12e973708e54de75779a3826514d77dd11caa542a008afab2c7eacbc9bb35cd66bc500bf939",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "seed": 3022,
+  "cross_checked_with": []
+}

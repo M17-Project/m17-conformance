@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "conv/encode/lsf-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 240 lsf-frame Type 1 bits (random). The encoder appends the 4 zero flush bits itself, giving 488 Type 2 bits.",
+  "tags": [
+    "conv",
+    "lsf"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "a0a0b26a842e7d70d936c255af346473ca98b40ec91d5706e09bd1b81212",
+      "bits": 240
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "dbacdbacd8fa54077af5bd8227671087e0fe950f3f7d5add3041490288e98b89d4ab794d18c2b0eeffa598bb1dd08738321cd54317288321c3566f566c",
+      "bits": 488
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "seed": 2003,
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

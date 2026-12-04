@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/alphabet-punct",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Alphabet coverage: hyphen, slash, dot (values 37, 38, 39).",
+  "tags": [
+    "alphabet",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "A-/."
+  },
+  "expected": {
+    "address": {
+      "hex": "000000270949",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "2558281"
+  },
+  "cross_checked_with": []
+}

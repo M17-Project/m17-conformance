@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "callsign/decode/published-n0call",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "3.2.4 Digital Signatures",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Decode of: Signer callsign from the stream signature test vector (spec 3.2.4, Table \"Stream Signature Test Vector -- Hash Input\"): 0x00004B13D106. Trailing spaces are not part of the expected text.",
+  "tags": [
+    "callsign",
+    "published"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "00004b13d106",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": "N0CALL",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "callsign"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "puncture/p2-stream-ones",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "P2 puncturing of 296 stream-frame Type 2 bits (ones) to 272 Type 3 bits.",
+  "tags": [
+    "puncture",
+    "stream"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type2": {
+      "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "bits": 296
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "bits": 272
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "cross_checked_with": []
+}

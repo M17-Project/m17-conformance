@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "crc16/lsf-voice-all-type-bits",
+  "layer": 1,
+  "mode": "encode",
+  "op": "crc16",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.6 CRC",
+    "2.5.2 Link Setup Frame"
+  ],
+  "description": "CRC over the 28-byte LSD of Layer 2 vector lsf/encode/voice-all-type-bits.",
+  "tags": [
+    "crc",
+    "lsf"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "00004b13d10600004b13d12e0fd70cf1098340508f1cc68bc4392564",
+      "bits": 224
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "68ce",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "crc"
+  ],
+  "required": [
+    "crc"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

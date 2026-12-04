@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "conv/encode/lsf-ones",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 240 lsf-frame Type 1 bits (ones). The encoder appends the 4 zero flush bits itself, giving 488 Type 2 bits.",
+  "tags": [
+    "conv",
+    "lsf"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "bits": 240
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "edaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa47",
+      "bits": 488
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

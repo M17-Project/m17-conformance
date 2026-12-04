@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "conv/encode/packet-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 206 packet-frame Type 1 bits (random). The encoder appends the 4 zero flush bits itself, giving 420 Type 2 bits.",
+  "tags": [
+    "conv",
+    "packet"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "b05db3aef89e743e67ada32a070d131f359adcb981acee187ba8",
+      "bits": 206
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "d8f7360bf3f9ec42f191157527b2bed924e75c4cf0a23ab7ac3b87e0285534b649013e404cc8a8224dc3804f9ef21f8dfb5f2c7ac0",
+      "bits": 420
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "seed": 2023,
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "callsign/encode/suffix-m",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Mobile suffix.",
+  "tags": [
+    "callsign",
+    "suffix"
+  ],
+  "inputs": {
+    "callsign": "N0CALL/M"
+  },
+  "expected": {
+    "address": {
+      "hex": "0214718bd106",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "2286827589894"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

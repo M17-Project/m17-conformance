@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "viterbi/stream-clean",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "Error-free stream-frame Type 3 bits (P2 punctured). The decoder depunctures, decodes and drops the 4 flush bits.",
+  "tags": [
+    "fec",
+    "stream",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type1_bits": 144,
+    "type3": {
+      "hex": "03660d05899cc94a8fd37458b65756e9f7505dc64bc2b88191cdf44eaf10731cfe2b",
+      "bits": 272
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "16af5b726c511d0959e3be71cdc14651b7ed",
+      "bits": 144
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 4100,
+  "annotations": {
+    "error_count": 0,
+    "error_positions": "[] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "16af5b726c511d0959e3be71cdc14651b7ed",
+      "bits": 144
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

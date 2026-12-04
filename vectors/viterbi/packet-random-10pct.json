@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "viterbi/packet-random-10pct",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "packet-frame Type 3 bits with 29 errors (random-10pct). This is at or past the correction limit, so the decoded bits are not specified: outputs are recorded for information. Frame-level CRCs (Layer 4) decide whether a frame is accepted.",
+  "tags": [
+    "fec",
+    "packet",
+    "past-limit",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P3",
+    "type1_bits": 206,
+    "type3": {
+      "hex": "01c0a5c90fa9b07766275b2abe64b9223be5eb4341ab2cba65e5c45cfa0028c643fe99c210c428be2acfdf60167c",
+      "bits": 368
+    }
+  },
+  "expected": {},
+  "stages": [],
+  "required": [],
+  "decoder_expectation": "unspecified",
+  "seed": 4206,
+  "annotations": {
+    "closest_paths": 2,
+    "error_count": 29,
+    "error_positions": "[36 37 43 58 83 100 114 119 120 123 137 141 167 179 189 215 220 230 250 252 262 269 287 303 311 313 339 342 362] (Type 3 bit indexes, 0 = first)",
+    "generator_corrected": false,
+    "original_type1": {
+      "hex": "0d1cd522746413e9119e102ffbb7bbcb35d5365b46fceffb75e8",
+      "bits": 206
+    }
+  },
+  "cross_checked_with": []
+}

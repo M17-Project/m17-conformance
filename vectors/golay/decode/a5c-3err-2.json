@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "golay/decode/a5c-3err-2",
+  "layer": 1,
+  "mode": "decode",
+  "op": "golay24_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Codeword for 0xA5C with 3 bit errors; within the code's correcting power of 3.",
+  "tags": [
+    "fec",
+    "golay"
+  ],
+  "inputs": {
+    "codeword": {
+      "hex": "a5e832",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "data": {
+      "hex": "a5c0",
+      "bits": 12
+    },
+    "uncorrectable": false
+  },
+  "stages": [
+    "data",
+    "uncorrectable"
+  ],
+  "required": [
+    "data"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 1231,
+  "annotations": {
+    "error_positions": "[13 7 9] (bit numbers, 0 = LSB)",
+    "transmitted_codeword": {
+      "hex": "a5cab2",
+      "bits": 24
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

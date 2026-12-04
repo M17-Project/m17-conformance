@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "puncture/p2-bert-random",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "P2 puncturing of 402 bert-frame Type 2 bits (random) to 369 Type 3 bits. For BERT frames the spec then discards the last bit to leave 368; that step is not part of this vector.",
+  "tags": [
+    "bert",
+    "puncture"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type2": {
+      "hex": "df373393f0414ff47b0d33bb40b98d44a5df4348ec6a0894245efb59c1da2c1988915981ae0aa61097aff44b201cff4456eec0",
+      "bits": 402
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "df2e664f8204fe8f4349dd40b31912aef4351d9a844a245df5670ed2c1312454c0ae154c423d7f4564073fa256fd80",
+      "bits": 369
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "seed": 3032,
+  "cross_checked_with": []
+}

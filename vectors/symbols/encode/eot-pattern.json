@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "symbols/encode/eot-pattern",
+  "layer": 1,
+  "mode": "encode",
+  "op": "bits_to_symbols",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.2 Dibit, Symbol, and Frequency-shift",
+    "1.4.5 End of Transmission Marker"
+  ],
+  "description": "End of Transmission pattern 0x555D.",
+  "tags": [
+    "eot",
+    "published",
+    "symbols"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "555d",
+      "bits": 16
+    }
+  },
+  "expected": {
+    "symbols": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      -3,
+      3
+    ]
+  },
+  "stages": [
+    "symbols"
+  ],
+  "required": [
+    "symbols"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

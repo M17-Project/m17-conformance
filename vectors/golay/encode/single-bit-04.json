@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "golay/encode/single-bit-04",
+  "layer": 1,
+  "mode": "encode",
+  "op": "golay24_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Single data bit 4 set (row 8 of the printed G matrix).",
+  "tags": [
+    "golay",
+    "single-bit"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "0100",
+      "bits": 12
+    }
+  },
+  "expected": {
+    "codeword": {
+      "hex": "010367",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "codeword"
+  ],
+  "required": [
+    "codeword"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

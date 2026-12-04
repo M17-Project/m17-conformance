@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "interleave/single-bit-296",
+  "layer": 1,
+  "mode": "encode",
+  "op": "interleave",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "F Interleaving"
+  ],
+  "description": "Identity check: only input bit 296 set; it must appear at output bit 72 = (45*296 + 92*296^2) mod 368.",
+  "tags": [
+    "interleave",
+    "single-bit"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "interleaved": {
+      "hex": "00000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "interleaved"
+  ],
+  "required": [
+    "interleaved"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

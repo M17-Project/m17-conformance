@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "interleave/single-bit-002",
+  "layer": 1,
+  "mode": "encode",
+  "op": "interleave",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "F Interleaving"
+  ],
+  "description": "Identity check: only input bit 2 set; it must appear at output bit 90 = (45*2 + 92*2^2) mod 368.",
+  "tags": [
+    "interleave",
+    "single-bit"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "interleaved": {
+      "hex": "00000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "interleaved"
+  ],
+  "required": [
+    "interleaved"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

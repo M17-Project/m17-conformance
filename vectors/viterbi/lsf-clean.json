@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "viterbi/lsf-clean",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "Error-free lsf-frame Type 3 bits (P1 punctured). The decoder depunctures, decodes and drops the 4 flush bits.",
+  "tags": [
+    "fec",
+    "lsf",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P1",
+    "type1_bits": 240,
+    "type3": {
+      "hex": "e80e2ae07e368b105d9484289e048a88102d293ea726b3ffad1df066bd57c7dc0f5cb177974063ac70dac0f91ef4",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "8da6363a634a5afe1ad372f4b64e7f61442eac9452f77a1fd1926d56b22a",
+      "bits": 240
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 4000,
+  "annotations": {
+    "error_count": 0,
+    "error_positions": "[] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "8da6363a634a5afe1ad372f4b64e7f61442eac9452f77a1fd1926d56b22a",
+      "bits": 240
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

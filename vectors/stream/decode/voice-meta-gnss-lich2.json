@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "id": "stream/decode/voice-meta-gnss-lich2",
+  "layer": 2,
+  "mode": "decode",
+  "op": "stream_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.8.1 Stream Frames",
+    "D Golay Encoder",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Second superframe, LSF voice-meta-gnss (non-zero META in chunks 2-5): LICH chunk 2, FN 8. Error-free 384-bit frame (sync burst included) back to LICH and contents.",
+  "tags": [
+    "stream"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "ff5d71a9b3b885ce84781f4d941f13ab1efc090c9cb02954f97d490d4cbb4bea907363e9bfdb827573004916737aa7c4",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "combined": {
+      "hex": "d10e9d600953250196140a2d0000035b0000006b435e07372b60dbd9cdc370f5b06a9bd75b63bf170e057b867647",
+      "bits": 368
+    },
+    "fn": {
+      "hex": "0008",
+      "bits": 16
+    },
+    "lich": {
+      "hex": "d10600250140",
+      "bits": 48
+    },
+    "lich_chunk": {
+      "hex": "d106002501",
+      "bits": 40
+    },
+    "lich_cnt": 2,
+    "payload": {
+      "hex": "000102030405060708090a0b0c0d0e0f",
+      "bits": 128
+    },
+    "type1": {
+      "hex": "0008000102030405060708090a0b0c0d0e0f",
+      "bits": 144
+    },
+    "type4": {
+      "hex": "a71c51880731001aa503028fcb33c3a105c4cef3b8490113212279615f005d057a646a5b5346f4131e0e5e53df07",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "combined",
+    "lich",
+    "lich_cnt",
+    "lich_chunk",
+    "type1",
+    "fn",
+    "payload"
+  ],
+  "required": [
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "end_of_stream": false,
+    "frame_number": 8,
+    "lsf_vector": "lsf/encode/voice-meta-gnss",
+    "payload": "counting"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

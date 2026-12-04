@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "id": "golay/encode/pattern-a5c",
+  "layer": 1,
+  "mode": "encode",
+  "op": "golay24_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Data 0xA5C.",
+  "tags": [
+    "golay"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "a5c0",
+      "bits": 12
+    }
+  },
+  "expected": {
+    "codeword": {
+      "hex": "a5cab2",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "codeword"
+  ],
+  "required": [
+    "codeword"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

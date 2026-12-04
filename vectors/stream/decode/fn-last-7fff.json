@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "id": "stream/decode/fn-last-7fff",
+  "layer": 2,
+  "mode": "decode",
+  "op": "stream_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.8.1 Stream Frames",
+    "D Golay Encoder",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Last frame with FN 0x7FFF: FN field 0xFFFF. Error-free 384-bit frame (sync burst included) back to LICH and contents.",
+  "tags": [
+    "stream"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "ff5d06e9c8c49db4116d38db9d60459a6962063d1591344410c92ac3189cbde71ddd587d7ed0a918562c594c036b0de9",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "combined": {
+      "hex": "ed08020000004b18a0320e11edb556aad55aab556aad55aab556aad55aab556aad55aab556aad55aab556aad5547",
+      "bits": 368
+    },
+    "fn": {
+      "hex": "ffff",
+      "bits": 16
+    },
+    "lich": {
+      "hex": "ed00004b1320",
+      "bits": 48
+    },
+    "lich_chunk": {
+      "hex": "ed00004b13",
+      "bits": 40
+    },
+    "lich_cnt": 1,
+    "payload": {
+      "hex": "ffffffffffffffffffffffffffffffff",
+      "bits": 128
+    },
+    "type1": {
+      "hex": "ffffffffffffffffffffffffffffffffffff",
+      "bits": 144
+    },
+    "type4": {
+      "hex": "d05c2af41f4b950f82950bf09d02b43f0af547d2a559e8a742ec2d46a90dd0ab41f0ab50782bd13f0e542e42752a",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "combined",
+    "lich",
+    "lich_cnt",
+    "lich_chunk",
+    "type1",
+    "fn",
+    "payload"
+  ],
+  "required": [
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "end_of_stream": true,
+    "frame_number": 32767,
+    "lsf_vector": "lsf/encode/voice-basic",
+    "payload": "ones"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

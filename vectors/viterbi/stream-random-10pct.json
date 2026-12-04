@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "viterbi/stream-random-10pct",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "stream-frame Type 3 bits with 28 errors (random-10pct). This is at or past the correction limit, so the decoded bits are not specified: outputs are recorded for information. Frame-level CRCs (Layer 4) decide whether a frame is accepted.",
+  "tags": [
+    "fec",
+    "past-limit",
+    "stream",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P2",
+    "type1_bits": 144,
+    "type3": {
+      "hex": "035440d8e12faf99e4bd56905722bfbb4c545fff96e156853e371c30257c1f80f1a3",
+      "bits": 272
+    }
+  },
+  "expected": {},
+  "stages": [],
+  "required": [],
+  "decoder_expectation": "unspecified",
+  "seed": 4106,
+  "annotations": {
+    "closest_paths": 85,
+    "error_count": 28,
+    "error_positions": "[14 17 36 41 43 48 54 55 67 76 85 96 103 113 138 153 191 218 223 224 234 235 245 248 256 263 264 268] (Type 3 bit indexes, 0 = first)",
+    "generator_corrected": false,
+    "original_type1": {
+      "hex": "10058eeb63fcdd767eaed9812e181bf2200d",
+      "bits": 144
+    }
+  },
+  "cross_checked_with": []
+}

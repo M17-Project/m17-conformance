@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "id": "stream/decode/voice-basic-lich3",
+  "layer": 2,
+  "mode": "decode",
+  "op": "stream_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.8.1 Stream Frames",
+    "D Golay Encoder",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Superframe of LSF voice-basic: LICH chunk 3 (LSF bits 120:159), FN 3. Error-free 384-bit frame (sync burst included) back to LICH and contents.",
+  "tags": [
+    "stream"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "ff5dd0a9f2b884eecc783f4d941743ab5efc095c96a2315cf96d4b0f5cbb59ea107761edbfda8371f7014836537b26c5",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "combined": {
+      "hex": "000000000000000000060b5400000038b800006b435e07372b60dbd9cdc370f5b06a9bd75b63bf170e057b867647",
+      "bits": 368
+    },
+    "fn": {
+      "hex": "0003",
+      "bits": 16
+    },
+    "lich": {
+      "hex": "000000000060",
+      "bits": 48
+    },
+    "lich_chunk": {
+      "hex": "0000000000",
+      "bits": 40
+    },
+    "lich_cnt": 3,
+    "payload": {
+      "hex": "000102030405060708090a0b0c0d0e0f",
+      "bits": 128
+    },
+    "type1": {
+      "hex": "0003000102030405060708090a0b0c0d0e0f",
+      "bits": 144
+    },
+    "type4": {
+      "hex": "061c10880611481a850302879b3383a10594c4e1a0410103232069614d00dd0178606a5a524270121f2e7e525e06",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "combined",
+    "lich",
+    "lich_cnt",
+    "lich_chunk",
+    "type1",
+    "fn",
+    "payload"
+  ],
+  "required": [
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "end_of_stream": false,
+    "frame_number": 3,
+    "lsf_vector": "lsf/encode/voice-basic",
+    "payload": "counting"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

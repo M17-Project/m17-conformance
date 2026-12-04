@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "viterbi/packet-isolated-16",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "packet-frame Type 3 bits with 16 isolated single-bit errors, each in its own 23-bit slot. The transmitted path is the only path at the minimum distance, so a hard-decision maximum-likelihood decoder that starts and ends in state 0 must recover it.",
+  "tags": [
+    "fec",
+    "packet",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P3",
+    "type1_bits": 206,
+    "type3": {
+      "hex": "38d74335da7af38a8f4a8fb7fe9f75fb851047d020b78e98f067eba67cac8ba1c6ce56ed313b95ac6a718814457b",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "657d5652c5787659eda359afdfd4594f7b9e05a0fac10cb46894",
+      "bits": 206
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 4204,
+  "annotations": {
+    "error_count": 16,
+    "error_positions": "[7 29 61 76 101 129 145 171 196 220 235 270 292 315 331 355] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "657d5652c5787659eda359afdfd4594f7b9e05a0fac10cb46894",
+      "bits": 206
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "crc16/published-empty",
+  "layer": 1,
+  "mode": "encode",
+  "op": "crc16",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.6 CRC"
+  ],
+  "description": "Spec CRC test vector: empty input.",
+  "tags": [
+    "crc",
+    "published"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "",
+      "bits": 0
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "ffff",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "crc"
+  ],
+  "required": [
+    "crc"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

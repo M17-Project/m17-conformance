@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "conv/encode/bert-impulse",
+  "layer": 1,
+  "mode": "encode",
+  "op": "conv_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "Rate 1/2, K=5 convolutional encoding of 197 bert-frame Type 1 bits (impulse). The encoder appends the 4 zero flush bits itself, giving 402 Type 2 bits.",
+  "tags": [
+    "bert",
+    "conv"
+  ],
+  "inputs": {
+    "type1": {
+      "hex": "80000000000000000000000000000000000000000000000000",
+      "bits": 197
+    }
+  },
+  "expected": {
+    "type2": {
+      "hex": "d6c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "bits": 402
+    }
+  },
+  "stages": [
+    "type2"
+  ],
+  "required": [
+    "type2"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

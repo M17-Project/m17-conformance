@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "symbols/encode/published-b4",
+  "layer": 1,
+  "mode": "encode",
+  "op": "bits_to_symbols",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.2 Dibit, Symbol, and Frequency-shift"
+  ],
+  "description": "Spec example: byte 0xB4 is sent as -1, -3, +3, +1.",
+  "tags": [
+    "published",
+    "symbols"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "b4",
+      "bits": 8
+    }
+  },
+  "expected": {
+    "symbols": [
+      -1,
+      -3,
+      3,
+      1
+    ]
+  },
+  "stages": [
+    "symbols"
+  ],
+  "required": [
+    "symbols"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

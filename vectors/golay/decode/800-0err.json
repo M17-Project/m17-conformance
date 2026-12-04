@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "golay/decode/800-0err",
+  "layer": 1,
+  "mode": "decode",
+  "op": "golay24_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Codeword for 0x800 with 0 bit errors; within the code's correcting power of 3.",
+  "tags": [
+    "fec",
+    "golay"
+  ],
+  "inputs": {
+    "codeword": {
+      "hex": "800c75",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "data": {
+      "hex": "8000",
+      "bits": 12
+    },
+    "uncorrectable": false
+  },
+  "stages": [
+    "data",
+    "uncorrectable"
+  ],
+  "required": [
+    "data"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 1400,
+  "annotations": {
+    "error_positions": "[] (bit numbers, 0 = LSB)",
+    "transmitted_codeword": {
+      "hex": "800c75",
+      "bits": 24
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      # go vet, unit tests (incl. spec-published values), JSON Schema
+      # validation, and committed vectors == fresh generation
+      - run: make check
+      - run: make harness
+      # Known disagreements are listed in FINDINGS.md, so this step reports
+      # but does not fail the build until they are resolved.
+      - name: harness (go-m17)
+        continue-on-error: true
+        run: ./bin/m17harness run -adapter ./bin/adapter-go-m17 -json harness-go-m17.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harness-reports
+          path: harness-*.json

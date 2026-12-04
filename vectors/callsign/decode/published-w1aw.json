@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "callsign/decode/published-w1aw",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "3.2.4 Digital Signatures",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Decode of: Destination from the stream signature test vector (spec 3.2.4): 0x0000001680B7. Trailing spaces are not part of the expected text.",
+  "tags": [
+    "callsign",
+    "published"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "0000001680b7",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "callsign": "W1AW",
+    "category": "standard"
+  },
+  "stages": [
+    "category",
+    "callsign"
+  ],
+  "required": [
+    "callsign"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

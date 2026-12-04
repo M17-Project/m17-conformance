@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "callsign/encode/alphabet-a-i",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Alphabet coverage: A to I.",
+  "tags": [
+    "alphabet",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "ABCDEFGHI"
+  },
+  "expected": {
+    "address": {
+      "hex": "36dce8624b11",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "60322419460881"
+  },
+  "cross_checked_with": []
+}

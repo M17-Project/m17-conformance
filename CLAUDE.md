@@ -60,17 +60,19 @@ add remotes, or open PRs until N1ADJ says otherwise.
 ## Layout
 
 ```
-spec/            PIN file; notes on spec sections used
-schema/          JSON Schema for vectors (MIT)
-gen/             generator: Go, written from the spec (MIT)
-  internal/m17/  clean-room algorithms: crc, callsign, golay, conv, viterbi,
-                 puncture, interleave, randomize, frames
-harness/         CLI that runs adapters against vectors (MIT)
-adapters/
-  go-m17/        adapter for github.com/jancona/m17
-  libm17/        adapter for libm17. It links libm17, so it is GPL-2.0-or-later
-                 and has its own LICENSE. Nothing outside this dir links it.
-vectors/         generated data (CC0); manifest.json at top
+spec/PIN            spec version and commit the vectors follow
+internal/m17/       clean-room algorithms written from the spec (MIT)
+internal/vector/    vector format; schema and consistency tests
+cmd/m17gen/         generator (layer1.go, layer2.go, ...)
+cmd/m17harness/     CLI that runs adapters against vectors (MIT)
+adapters/go-m17/    adapter for github.com/jancona/m17 (its own Go module)
+adapters/libm17/    (Phase 2) adapter for libm17. It links libm17, so it is
+                    GPL-2.0-or-later with its own LICENSE. Nothing outside
+                    this dir links it.
+crosscheck/         harness -record output; the generator reads it to fill
+                    cross_checked_with
+schema/             JSON Schemas for vectors and manifest
+vectors/            generated data (CC0); manifest.json at top
 FINDINGS.md  PROVENANCE.md  README.md  LICENSE (MIT)  vectors/LICENSE (CC0)
 ```
 
@@ -88,16 +90,19 @@ FINDINGS.md  PROVENANCE.md  README.md  LICENSE (MIT)  vectors/LICENSE (CC0)
 - Deterministic output: sorted map keys, stable ids, fixed seeds recorded in the
   vector. `make vectors` regenerates everything; `make check` fails if
   `vectors/` differs from a fresh generation.
-- Bit arrays are lowercase hex, MSB first, with `bits` length when not a
-  multiple of 8. Symbols are integer arrays of −3/−1/+1/+3.
+- Bit arrays are `{"hex": ..., "bits": N}`: lowercase hex, MSB first, zero
+  padded on the right. Symbols are integer arrays of −3/−1/+1/+3.
+- Never edit files in `vectors/` by hand. Change the generator and run
+  `make vectors`.
 
 ## Commands
 
 ```
 make vectors     # regenerate vectors/
 make check       # go vet, go test, schema validation, regeneration diff
-make harness     # build harness and adapters
-./bin/harness run --adapter ./bin/adapter-go-m17 --layer 1
+make harness     # build bin/m17harness and bin/adapter-go-m17
+./bin/m17harness run -adapter ./bin/adapter-go-m17 -layer 1
+./bin/m17harness run -adapter ./bin/adapter-go-m17 -record crosscheck/go-m17.json   # then make vectors
 ```
 
 ## Working practice

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "puncture/p1-lsf-ones",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "P1 puncturing of 488 lsf-frame Type 2 bits (ones) to 368 Type 3 bits.",
+  "tags": [
+    "lsf",
+    "puncture"
+  ],
+  "inputs": {
+    "pattern": "P1",
+    "type2": {
+      "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "bits": 488
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "cross_checked_with": []
+}

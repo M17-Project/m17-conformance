@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "puncture/p3-packet-alternating",
+  "layer": 1,
+  "mode": "encode",
+  "op": "puncture",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "E Code Puncturing",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "P3 puncturing of 420 packet-frame Type 2 bits (alternating) to 368 Type 3 bits.",
+  "tags": [
+    "packet",
+    "puncture"
+  ],
+  "inputs": {
+    "pattern": "P3",
+    "type2": {
+      "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0",
+      "bits": 420
+    }
+  },
+  "expected": {
+    "type3": {
+      "hex": "ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5ab56ad5a",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type3"
+  ],
+  "required": [
+    "type3"
+  ],
+  "cross_checked_with": []
+}

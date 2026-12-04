@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "id": "golay/decode/000-4err-1",
+  "layer": 1,
+  "mode": "decode",
+  "op": "golay24_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "D Golay Encoder"
+  ],
+  "description": "Codeword for 0x000 with 4 bit errors: detectable, not correctable (minimum distance 8). The spec does not define decoder behaviour; this vector expects the error to be reported. See FINDINGS.md F-004.",
+  "tags": [
+    "fec",
+    "golay",
+    "spec-silent"
+  ],
+  "inputs": {
+    "codeword": {
+      "hex": "a40080",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "uncorrectable": true
+  },
+  "stages": [
+    "uncorrectable"
+  ],
+  "required": [
+    "uncorrectable"
+  ],
+  "decoder_expectation": "flag_error",
+  "seed": 1040,
+  "annotations": {
+    "error_positions": "[23 21 7 18] (bit numbers, 0 = LSB)",
+    "transmitted_codeword": {
+      "hex": "000000",
+      "bits": 24
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

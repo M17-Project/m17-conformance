@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "callsign/encode/longest-9-chars",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "A nine-character callsign.",
+  "tags": [
+    "boundary",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "N0CALL-12"
+  },
+  "expected": {
+    "address": {
+      "hex": "b12a2ec7d106",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "194794731589894"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

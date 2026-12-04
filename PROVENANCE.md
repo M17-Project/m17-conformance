@@ -1,0 +1,91 @@
+# Provenance log
+
+How every vector in this repository was made. The README's "Provenance"
+section summarises this file. Append to it whenever a new source is used or
+another implementation is run.
+
+## Sources
+
+| Source | Licence | Used for | How |
+| --- | --- | --- | --- |
+| M17 specification 2.1.1, `M17-Project/M17_spec` commit `9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3` (`spec/PIN`) | GFDL 1.3 (text), GPLv2 (code listings) | Every constant, table and algorithm in `internal/m17` and every expected value | Read as text. Prose, tables and equations only; see "Code listings" below |
+| `REQUIREMENTS.md` | Project document | What to cover | Its numbers were treated as hints, never as values |
+| `github.com/jancona/m17` v0.10.3 (commit `8059410`), then v0.10.4 (`ce1aa7b`) | Apache-2.0 | Reference adapter `adapters/go-m17` only | Source read to write the adapter, **after** the generator was committed; run as a separate program |
+
+No other implementation (libm17, OpenRTX, M17_Implementations, Codec2,
+m17-fme, mvoice, mrefd, MMDVM forks) has been opened, read, searched or run.
+No web search or web page was used.
+
+## Code listings in the spec
+
+The spec's code listings are GPLv2. While surveying the spec, a `grep` for
+listing environments printed the first three to five lines of each listing
+(function signatures, the `PRBS9` class header and its tap constants). Beyond
+that:
+
+- The address encoder and decoder examples (A.4, A.5) were not read. Address
+  encoding was written from A.1-A.3.
+- The MATLAB Golay snippet (Appendix D) was not read. The Golay encoder was
+  written from the generator polynomial and checked against the printed G and
+  H matrices.
+- Appendix G (BERT) was not read; BERT is Phase 2.
+
+No listing text was copied or transliterated into this repository.
+
+## Timeline (2026-12-03)
+
+| Commit | What |
+| --- | --- |
+| `6b0826f` | Requirements and working rules (`CLAUDE.md`). |
+| `7d3f310` | `internal/m17` written from the spec alone. Unit tests check it against every value the spec publishes: CRC test vectors (2.6), the `AB1CD` address (A.2), the printed Golay G and H matrices (D), sample rows of the interleaver table (F), the `0xB4` dibit example (1.2), the sync burst symbol table (2.4). All passed first time. |
+| `0734085` | Vector format, schema and generator. The generator stops if it disagrees with any spec-published value, including the encoded addresses of `N0CALL` and `W1AW` in the signature test vector (3.2.4). |
+| — | **Only now** was the source of `github.com/jancona/m17` read, to write its adapter: `codec.go`, `encoding.go`, `crc.go`, `lsf.go`, parts of `golay.go`, `packet.go`, `stream.go`, `decoder.go` and `modem/modem.go`. |
+| `d5e657b` | Harness and go-m17 adapter. `git diff 0734085..d5e657b -- internal/m17 cmd/m17gen internal/vector schema` is empty: nothing in the generator changed after the library was read. |
+
+## Cross-checks run
+
+| Implementation | Version | How run | Result | Record |
+| --- | --- | --- | --- | --- |
+| `github.com/jancona/m17` | v0.10.3 | `adapters/go-m17` (separate executable, JSON over stdin/stdout) | 604 pass, 24 fail, 12 skip, 9 info of 649 | First run; disagreements in `FINDINGS.md` |
+| `github.com/jancona/m17` | v0.10.3 | same | 603 pass, 21 fail, 12 skip, 11 info of 647 | After N1ADJ's decisions on F-001, F-004, F-007 (generator changes made on spec grounds and recorded in `FINDINGS.md`, not to make the library pass). Superseded |
+| `github.com/jancona/m17` | v0.10.4 | same | 613 pass, 11 fail (all F-101), 12 skip, 11 info of 647 | F-102 and F-103 fixes released. `crosscheck/go-m17.json` |
+
+## Later changes
+
+- **F-103 (2026-12-03).** A separate session working in the
+  `github.com/jancona/m17` repository found and fixed a Viterbi start-state
+  bug (branch `viterbi-ml-fix`, `e776ace`). It was told not to read libm17,
+  OpenRTX or other implementations. Its report, about the code's distance
+  properties, led to one generator change: "corrected" Viterbi vectors now
+  require a unique closest path, counted by `ViterbiClosestPaths` and checked
+  against brute force in unit tests. No vector's expected value or label
+  changed. The harness was run against the unreleased fix for information
+  only; it is not in `crosscheck/`.
+
+- **F-102 (2026-12-03).** A separate session working in the
+  `github.com/jancona/m17` repository fixed a Golay pre-check bug (branch
+  `golay-decode-fix`, `cb1f041`), under the same rule not to read other
+  implementations. No generator or vector change followed. The harness was run
+  against the unreleased fix, and against it combined with the F-103 fix in a
+  scratch copy, for information only.
+
+- **v0.10.4 (2026-12-03).** N1ADJ merged both fixes and tagged v0.10.4
+  (`ce1aa7b`). The Golay PR gained a second commit (`bcda374`: syndrome hard
+  decoder, Chase-II soft decoder, LICH handling). To recheck it, its
+  `golay.go` diff and the exported Golay signatures were read, and a scratch
+  program (not in this repository) ran the released module exhaustively
+  against a reference encoder written from Appendix D; results in
+  `FINDINGS.md` F-102. The adapter moved to v0.10.4 with no code change, the
+  harness was re-recorded, and `make vectors` changed only
+  `cross_checked_with`. No expected value or label changed.
+
+## Notes for reviewers
+
+- `github.com/jancona/m17` mentions libm17 in source comments (for example
+  the Viterbi cost note in `codec.go`), so it may have been written with
+  reference to libm17. This does not affect the vectors: the library is only
+  run as a separate program, and no library code or value went into the
+  generator. Whether the library itself can call itself clean-room is a
+  separate question for N1ADJ.
+- The generator does not import the library; the adapter lives in its own Go
+  module so the main module cannot depend on it by accident.

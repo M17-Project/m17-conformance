@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "id": "lsf/decode/packet-basic",
+  "layer": 2,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.5.1 Link Setup Data",
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC",
+    "2.7 LSF Contents ECC/FEC",
+    "3.1.2 TYPE",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Packet mode LSF, CAN 0, META all zero. Error-free 384-bit frame (sync burst included) back to fields.",
+  "tags": [
+    "lsf",
+    "packet"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f7963422b08afe846adb0ecec0d8c0c57d14c05859d31ff87a6c2b39da16685de29d08d686d7b08693d79c2d2c78e3",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc": {
+      "hex": "a09f",
+      "bits": 16
+    },
+    "crc_ok": true,
+    "dst": {
+      "hex": "00004b13d106",
+      "bits": 48
+    },
+    "meta": {
+      "hex": "0000000000000000000000000000",
+      "bits": 112
+    },
+    "src": {
+      "hex": "00004b13d12e",
+      "bits": 48
+    },
+    "type": {
+      "hex": "0000",
+      "bits": 16
+    },
+    "type1": {
+      "hex": "00004b13d10600004b13d12e00000000000000000000000000000000a09f",
+      "bits": 240
+    },
+    "type3": {
+      "hex": "0000002d4e9accc54cd800003b8796de85d11800000000000000000000000000000000000000000000002fd29683",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "4081c08008010008614058500058182018080a1a4202001404040c00028290948485030606830180808400050020",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc",
+    "crc_ok"
+  ],
+  "required": [
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc_ok"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "dst": "N0CALL",
+    "src": "N1CALL",
+    "type": {
+      "can": 0,
+      "data_type": "00",
+      "encryption_subtype": "00",
+      "encryption_type": "00",
+      "packet_stream": "0 (packet)",
+      "signed_stream": false
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

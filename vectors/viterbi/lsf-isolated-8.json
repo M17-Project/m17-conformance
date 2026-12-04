@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "viterbi/lsf-isolated-8",
+  "layer": 1,
+  "mode": "decode",
+  "op": "viterbi_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "2.7 LSF Contents ECC/FEC"
+  ],
+  "description": "lsf-frame Type 3 bits with 8 isolated single-bit errors, each in its own 46-bit slot. The transmitted path is the only path at the minimum distance, so a hard-decision maximum-likelihood decoder that starts and ends in state 0 must recover it.",
+  "tags": [
+    "fec",
+    "lsf",
+    "viterbi"
+  ],
+  "inputs": {
+    "pattern": "P1",
+    "type1_bits": 240,
+    "type3": {
+      "hex": "03a035294c49231bd75eec77b1308642618fd63b65d961a2dcb5af72a9a9623e9ac88d34724accb3bebf0cc58877",
+      "bits": 368
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "08dd4b5b81999561c5fafa6cc7d60be43a4ef326360a4ca232650a77a2b5",
+      "bits": 240
+    }
+  },
+  "stages": [
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 4003,
+  "annotations": {
+    "error_count": 8,
+    "error_positions": "[27 62 113 159 199 257 298 350] (Type 3 bit indexes, 0 = first)",
+    "original_type1": {
+      "hex": "08dd4b5b81999561c5fafa6cc7d60be43a4ef326360a4ca232650a77a2b5",
+      "bits": 240
+    }
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}
