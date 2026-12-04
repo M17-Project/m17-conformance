@@ -262,14 +262,17 @@ func (g *generator) streamErrors() {
 			v.Expected = map[string]any{"lich_ok": true, "lich_cnt": cnt, "lich_chunk": vector.FromBytes(lsf[5*cnt : 5*cnt+5]),
 				"fn": vector.FromUint(fn, 16), "payload": vector.FromBytes(pl)}
 			v.Stages = []string{"lich_ok", "lich_cnt", "lich_chunk", "fn", "payload"}
+			// lich_ok is compared if the decoder reports it, but not required:
+			// the corrected data is what matters (as for golay/decode).
+			v.Required = []string{"lich_cnt", "lich_chunk", "fn", "payload"}
 			v.DecoderExpectation = "corrected"
 		} else {
 			v.Description = "Stream frame with " + c.desc + ". The receiver must report the LICH as uncorrectable (and not use its chunk), and still recover the contents."
 			v.Expected = map[string]any{"lich_ok": false, "fn": vector.FromUint(fn, 16), "payload": vector.FromBytes(pl)}
 			v.Stages = []string{"lich_ok", "fn", "payload"}
+			v.Required = v.Stages
 			v.DecoderExpectation = "flag_error"
 		}
-		v.Required = v.Stages
 		g.add(v)
 	}
 }

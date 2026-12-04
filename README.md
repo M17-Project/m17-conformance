@@ -25,9 +25,21 @@ RF layer the same way as every other implementation.
 | 1 | `interleave` / `deinterleave` | both | 370 | A single set bit at each of the 368 positions, plus random |
 | 1 | `randomize` / `derandomize` | both | 4 | All-zero input gives the sequence itself |
 | 1 | `bits_to_symbols` / `symbols_to_bits` | both | 14 | Spec example, sync bursts, EoT pattern |
+| 1 | `data_type_specifier` | encode | 9 | One- to four-byte encodings at each length boundary, up to 2^21−1 |
+| 1 | `prbs9` | encode | 1 | Two periods (1022 bits) from the initial state (see F-013) |
 | 2 | `lsf_encode` / `lsf_decode` | both | 40 | 20 LSFs: voice, data, voice+data, packet, CAN, META types, encryption types, signed, broadcast |
 | 2 | `stream_encode` / `stream_decode` | both | 38 | Two superframes, FN boundaries, end-of-stream flag, payload patterns |
 | 2 | `preamble`, `eot` | encode | 3 | Both preambles, the EoT marker |
+| 2 | `sms_encode` | encode | 5 | SMS Application Packet Data: one character, typical, UTF-8, two frames, maximum length |
+| 2 | `packet_encode` / `packet_decode` | both | 22 | Packet data to frame contents and back: SMS cases, raw data of 23 to 823 bytes at frame-count boundaries, a four-byte specifier |
+| 2 | `packet_frame_encode` / `packet_frame_decode` | both | 44 | Single packet frames from those packets: first, middle and last frames, counters 0, 1, 31, EOF with various byte counts |
+| 2 | `bert_encode`, `bert_frame_encode` / `bert_frame_decode` | both | 11 | PRBS9 frame contents, BERT frames |
+| 3 | `tx_encode` / `tx_decode` | both | 21 | Whole transmissions as symbols: voice, packet (SMS and raw), BERT; late entry from LICH 0, 2 and 5 |
+| 4 | `lsf_decode` | decode | 22 | LSF with isolated and burst bit errors, and bad CRCs |
+| 4 | `stream_decode` | decode | 7 | Stream frames with errors in the LICH and payload; uncorrectable LICH must be flagged |
+| 4 | `packet_frame_decode` | decode | 8 | Packet frames with bit errors |
+| 4 | `tx_decode` | decode | 15 | Bad packet CRC, missing or extra frames, no EoT, cut-off transmissions, reserved TYPE values |
+| 4 | `bert_receive` | decode | 5 | BERT receiver: sync, joining mid-sequence, error counts |
 
 Layer 2 encode vectors record every stage, so a failing implementation can see
 where it first diverges:
@@ -38,7 +50,12 @@ Stream: lich → lich_encoded (Golay) ┐
         type1 (FN + payload) → type2 → type3 (P2) ┴→ combined → type4 → randomized → frame → symbols
 ```
 
-The Type 1 to Type 4 names are the spec's bit types (2.2).
+The Type 1 to Type 4 names are the spec's bit types (2.2). Packet and BERT
+frames follow the same path with P3 and P2 puncturing.
+
+Layer 4 vectors where the spec does not say what a receiver should do are
+marked `unspecified`: every implementation's output is recorded, none is
+judged. `FINDINGS.md` lists the open questions.
 
 ## Quick start
 
@@ -163,11 +180,39 @@ Rules:
 | `lsf_encode` | `dst`, `src` (48 bits each), `type` (16), `meta` (112) | `crc`, `type1` (240), `type2` (488), `type3` (368), `type4`, `randomized`, **`frame`** (384, sync first), `symbols` (192) |
 | `lsf_decode` | `frame` (384 bits, sync first) | `type4` (derandomized), `type3` (deinterleaved), `type1` (240), **`dst`**, **`src`**, **`type`**, **`meta`**, `crc`, **`crc_ok`** (bool) |
 | `stream_encode` | `lsf` (240 bits), `lich_cnt` (0-5), `fn` (16 bits), `payload` (128 bits) | `lich` (48), `lich_encoded` (96), `type1` (144), `type2` (296), `type3` (272), `combined` (368), `type4`, `randomized`, **`frame`**, `symbols` |
-| `stream_decode` | `frame` (384 bits) | `type4`, `combined`, `lich` (48), **`lich_cnt`**, **`lich_chunk`** (40), `type1` (144), **`fn`** (16), **`payload`** (128) |
+| `stream_decode` | `frame` (384 bits) | `lich_ok` (bool: every LICH Golay word decoded; required by `flag_error` vectors), `type4`, `combined`, `lich` (48), **`lich_cnt`**, **`lich_chunk`** (40), `type1` (144), **`fn`** (16), **`payload`** (128) |
+| `data_type_specifier` | `value` (int) | **`bytes`** |
+| `prbs9` | `count` (int) | **`bits`**, starting from the initial state |
+| `sms_encode` | `text` string | **`data`**: Application Packet Data (specifier, text, NUL) without the CRC |
+| `packet_encode` | `data` (Application Packet Data) | `crc` (16), `contents` (list of 206-bit frame contents), **`frames`** (list of 384-bit frames) |
+| `packet_decode` | `frames` (list of 384-bit frames) | **`complete`** (EOF frame seen), **`crc_ok`**, **`data`** (without the CRC) |
+| `packet_frame_encode` | `chunk` (200 bits), `eof` (bool), `counter` (int) | `type1` (206), `type2` (420), `type3` (368), `type4`, `randomized`, **`frame`**, `symbols` |
+| `packet_frame_decode` | `frame` (384 bits) | `type4`, `type3`, `type1`, **`chunk`**, **`eof`**, **`counter`** |
+| `bert_encode` | `frames` (int) | `contents` (list of 197-bit contents), **`frames`** |
+| `bert_frame_encode` | `type1` (197 bits) | `type2` (402), `type3` (368), `type4`, `randomized`, **`frame`**, `symbols` |
+| `bert_frame_decode` | `frame` (384 bits) | `type4`, `type3`, **`type1`** (197) |
+| `bert_receive` | `bits` (received bit stream) | **`synced`**, **`errors`** |
+| `tx_encode` | `mode` (`stream`, `packet`, `bert`); `lsf` and `payloads` (stream), `lsf` and `data` (packet), or `frames` (BERT) | **`symbols`**: preamble to EoT |
+| `tx_decode` | `symbols` | `lsf`, `lsf_crc_ok`, `lsf_complete_frame` (late entry), `fns`, `payloads`, `eos`, `packet_complete`, `packet_crc_ok`, `packet_data`, `bert_contents`; which are required depends on the vector |
 
 [`adapters/go-m17/main.go`](adapters/go-m17/main.go) is a complete worked
 example. It is a separate Go module so that the generator never depends on the
 library it tests.
+
+### libm17
+
+[`adapters/libm17`](adapters/libm17) links libm17 with cgo, so it is
+GPL-2.0-or-later (its own `LICENSE`); nothing else in this repository links
+it. It builds libm17 from a commit of a local clone, never the clone's working
+tree:
+
+```bash
+make libm17 LIBM17_SRC=~/projects/libm17 LIBM17_REV=HEAD
+```
+
+```bash
+make run-libm17
+```
 
 ## Vector format
 
@@ -186,7 +231,8 @@ every file against them.
 | `expected` | Outputs to compare |
 | `stages` | `expected` keys in processing order |
 | `required` | Keys the adapter must return |
-| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject` or `unspecified` |
+| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good) or `unspecified` |
+| `alternatives` | Optional list of other acceptable results; the vector passes if every key of one alternative matches |
 | `seed` | Seed for any randomized part (error positions, random data) |
 | `annotations` | Human-readable notes: callsigns, TYPE fields, error positions. Adapters must not use them |
 | `cross_checked_with` | Implementations and versions whose output matched |
@@ -226,7 +272,7 @@ Projects with any licence must be able to use these vectors safely. So:
    naming its spec section, and every vector lists the sections it depends on.
 2. **No GPL code.** The spec's own code listings are GPLv2; none was copied or
    transliterated. No code from libm17, OpenRTX, Codec 2 or any other
-   implementation was read or used.
+   implementation was read or used in the generator.
 3. **Checked against the spec first.** Unit tests check the generator against
    every value the spec publishes, and the generator refuses to run if it
    disagrees with one. All of them passed before any other implementation was
@@ -234,7 +280,8 @@ Projects with any licence must be able to use these vectors safely. So:
 4. **Other implementations only as separate programs.** Cross-checks run each
    implementation through its adapter, a separate executable talking JSON. The
    adapter for `github.com/jancona/m17` (Apache-2.0) was written after the
-   generator was committed, and the generator was not changed afterwards.
+   generator was committed, and no expected value was changed afterwards.
+   For the libm17 adapter only its README and public header were read.
 5. **Disagreements are recorded, not hidden.** Where an implementation and the
    generator disagree, neither is changed to match; the difference goes to
    `FINDINGS.md`.

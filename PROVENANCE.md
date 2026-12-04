@@ -11,9 +11,10 @@ another implementation is run.
 | M17 specification 2.1.1, `M17-Project/M17_spec` commit `9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3` (`spec/PIN`) | GFDL 1.3 (text), GPLv2 (code listings) | Every constant, table and algorithm in `internal/m17` and every expected value | Read as text. Prose, tables and equations only; see "Code listings" below |
 | `REQUIREMENTS.md` | Project document | What to cover | Its numbers were treated as hints, never as values |
 | `github.com/jancona/m17` v0.10.3 (commit `8059410`), then v0.10.4 (`ce1aa7b`) | Apache-2.0 | Reference adapter `adapters/go-m17` only | Source read to write the adapter, **after** the generator was committed; run as a separate program |
+| libm17 (`M17-Project/libm17`) commit `5b3ea2f`, local clone | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
 
-No other implementation (libm17, OpenRTX, M17_Implementations, Codec2,
-m17-fme, mvoice, mrefd, MMDVM forks) has been opened, read, searched or run.
+No other implementation (OpenRTX, M17_Implementations, Codec2, m17-fme,
+mvoice, mrefd, MMDVM forks) has been opened, read, searched or run.
 No web search or web page was used.
 
 ## Code listings in the spec
@@ -28,7 +29,9 @@ that:
 - The MATLAB Golay snippet (Appendix D) was not read. The Golay encoder was
   written from the generator polynomial and checked against the printed G and
   H matrices.
-- Appendix G (BERT) was not read; BERT is Phase 2.
+- Appendix G's three `PRBS9` listings were not read. PRBS9 and the BERT
+  receiver were written from the G.1 and G.2 prose and the "M17 LFSR" figure
+  (cells, taps, output). The prose leaves two points open (F-013, F-014).
 
 No listing text was copied or transliterated into this repository.
 
@@ -42,13 +45,26 @@ No listing text was copied or transliterated into this repository.
 | — | **Only now** was the source of `github.com/jancona/m17` read, to write its adapter: `codec.go`, `encoding.go`, `crc.go`, `lsf.go`, parts of `golay.go`, `packet.go`, `stream.go`, `decoder.go` and `modem/modem.go`. |
 | `d5e657b` | Harness and go-m17 adapter. `git diff 0734085..d5e657b -- internal/m17 cmd/m17gen internal/vector schema` is empty: nothing in the generator changed after the library was read. |
 
+## Phase 2 (2026-12-03)
+
+| Commit | What |
+| --- | --- |
+| `47ec86a` | Packet, BERT and transmission algorithms in `internal/m17` from §1.4, §2.8-2.10, §3.3 and Appendix G prose. Unit tests: PRBS9 period 511 and the recurrence; the data type specifier against Go's UTF-8 encoder for valid runes; packet framing at 1, 25, 26 and 823+2 bytes. |
+| `1d96bb3` | Layer 2 packet/BERT, Layer 3 and Layer 4 vectors. Written before the go-m17 packet and decoder code was read for the adapter. |
+| — | **Only now** was more of `github.com/jancona/m17` read for the adapter (v0.10.4 module cache): `codec.go`, `golay.go`, `packet.go`, `encoding.go`, `lsf.go`, `decoder.go`, `probe.go`, `modem/*.go`, and `server/discord_module.go` (to see how apps build SMS). It showed three library behaviours that no vector tests (F-105, F-106; F-104 explains a failure). |
+| `832fc03` | go-m17 adapter extended. `git diff 1d96bb3..832fc03 -- internal cmd/m17gen schema` is empty. |
+| — | libm17 `README.md` and `m17.h` read (commit `5b3ea2f`). The local clone's working tree had an uncommitted change to a `.c` file; it was not opened, and the build used the commit only. Data layouts not stated in the header (soft-bit order, the Viterbi output's leading byte, the packet frame's metadata byte) were found by round-trip probes of the built library, written in a scratch directory outside this repository. The libm17 source unpacked for the build was moved out of `bin/` and is not in the repository. |
+| (this commit) | libm17 adapter and cross-check. **One generator change after running libm17:** `robust/stream-errors` vectors with a correctable LICH no longer *require* `lich_ok` (it is still compared when reported). Reason: the same rule as `golay/decode`, where corrected data is required and the flag is not; the earlier vectors required it by oversight. No expected value changed, and the `flag_error` case still requires `lich_ok: false`. N1ADJ to confirm. |
+
 ## Cross-checks run
 
 | Implementation | Version | How run | Result | Record |
 | --- | --- | --- | --- | --- |
 | `github.com/jancona/m17` | v0.10.3 | `adapters/go-m17` (separate executable, JSON over stdin/stdout) | 604 pass, 24 fail, 12 skip, 9 info of 649 | First run; disagreements in `FINDINGS.md` |
 | `github.com/jancona/m17` | v0.10.3 | same | 603 pass, 21 fail, 12 skip, 11 info of 647 | After N1ADJ's decisions on F-001, F-004, F-007 (generator changes made on spec grounds and recorded in `FINDINGS.md`, not to make the library pass). Superseded |
-| `github.com/jancona/m17` | v0.10.4 | same | 613 pass, 11 fail (all F-101), 12 skip, 11 info of 647 | F-102 and F-103 fixes released. `crosscheck/go-m17.json` |
+| `github.com/jancona/m17` | v0.10.4 | same | 613 pass, 11 fail (all F-101), 12 skip, 11 info of 647 | F-102 and F-103 fixes released. Superseded by Phase 2 |
+| `github.com/jancona/m17` | v0.10.4 | same, adapter extended to packets and transmissions | 729 pass, 13 fail (F-101 ×11, F-104 ×2), 58 skip, 17 info of 817 | Phase 2. `crosscheck/go-m17.json` |
+| libm17 | `1.0.9+5b3ea2f` | `adapters/libm17` (cgo, static `libm17.a`, separate executable) | 637 pass, 15 fail, 42 error, 112 skip, 11 info of 817 | F-201..F-204. `crosscheck/libm17.json` |
 
 ## Later changes
 
