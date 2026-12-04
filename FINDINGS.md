@@ -40,7 +40,7 @@ entry), **noted** (no action proposed).
 | F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
 | F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
 | F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
-| F-204 | libm17 API | No uncorrectable report from `golay24_sdecode` or `decode_str_frame` | open (also 49c3010) |
+| F-204 | libm17 API | Uncorrectable words are reported only by undocumented sentinel values; the adapter missed them | open: adapter |
 | F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
 
 ---
@@ -486,9 +486,23 @@ Found while reading; these areas get vectors in Phase 2.
   Golay word failed, so a receiver cannot tell a bad LICH chunk from a good
   one (go-m17 had the same gap until v0.10.4's `DecodeLICHChecked`).
 - **Spec:** F-004 (decided: such words must be reported).
-- **Upstream `49c3010`:** unchanged; the same 13 vectors fail. `decode_LICH`
-  now returns an `int8_t`, which may be a status, but the header does not say
-  what it means, so the adapter does not use it.
+- **Upstream `49c3010`: correction (2026-12-04).** The library does report
+  these words; the adapter hid it. Probed from outside with the public API:
+  - `golay24_sdecode` returns `0xFFFF` for every 4-error word tried (60 random
+    data words and error patterns, plus the vectors). Correctable words
+    return the 12-bit data, so `0xFFFF` cannot be confused with data. The
+    adapter masked the result to 12 bits and reported `0xFFF`.
+  - `decode_str_frame` on `lich-4-in-word-1` sets `lich_cnt` to 255 and the
+    chunk to zeros; the FN and payload are right.
+  - Neither value is documented in `m17.h` or the README. `decode_LICH`'s new
+    `int8_t` return is also undocumented and is not reachable from the
+    adapter's calls.
+  - With 5 errors the decoder returns a wrong codeword (60 of 60), as any
+    bounded-distance decoder must; not a finding.
+- **Now:** the 13 failures are an adapter limitation, not a library bug. To
+  do (N1ADJ): whether the adapter may map `> 0xFFF` to `uncorrectable` and
+  `lich_cnt > 5` to `lich_ok: false` from observed behaviour, and whether to
+  ask upstream to document the sentinels.
 
 ## F-205: libm17 header and library differ
 
