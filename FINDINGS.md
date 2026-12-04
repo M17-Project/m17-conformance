@@ -27,8 +27,8 @@ entry), **noted** (no action proposed).
 | F-010 | Spec editorial | Copy-paste slips in the Packet and BERT sections | open |
 | F-011 | Spec licensing | Code listings in the spec are GPLv2 | open |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
-| F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed on library branch, unreleased |
-| F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed on library branch, unreleased |
+| F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
+| F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
 
 ---
 
@@ -225,8 +225,26 @@ Found while reading; these areas get vectors in Phase 2.
 - **Harness against `cb1f041`:** all 42 Golay decode vectors pass. 612 pass,
   12 fail (F-101 and F-103), 12 skip, 11 info. With the F-103 fix also
   applied: 613 pass, and the only failures left are the 11 F-101 vectors.
-  Not recorded in `crosscheck/` until a release is tagged.
-- **Noted for Layer 4 (Phase 2), no finding yet:**
+- **Released in v0.10.4 (`ce1aa7b`, 2026-12-03).** The merged PR has a second
+  commit, `bcda374`, beyond the fix above. It replaces the hard decoder with a
+  standard extended-Golay syndrome decoder, makes `SoftDecode24` a Chase-II
+  soft-decision decoder, adds `DecodeLICHChecked`, makes the stream decoder
+  skip LICH chunks with an uncorrectable block, and fixes the fallback bits
+  `DecodeLICH` returned for such a block. Because the decoder was rewritten
+  after the investigation, I rechecked it as a black box (a scratch program
+  calling the released module, with a reference encoder written from
+  Appendix D):
+  - `Encode24` matches the reference for all 4,096 data words.
+  - `HardDecode24`, and `SoftDecode24` given hard bits, decode every pattern
+    of 0-3 errors on every data word (9,523,200 cases) and report all
+    43,524,096 four-error patterns as uncorrectable. None is miscorrected.
+  - `SoftDecode24` decodes every pattern of f errors and e erasures with
+    2f + e < 8 (2,145,075 patterns for each of data words 0x000, 0xA5C, 0x123
+    and 0xFFF), as its commit message claims.
+  - Harness: 613 pass, 11 fail (all F-101), 12 skip, 11 info, recorded in
+    `crosscheck/go-m17.json`.
+- **Noted for Layer 4 (Phase 2) before v0.10.4; both addressed by
+  `bcda374`, to be confirmed by Layer 4 vectors:**
   - When a LICH block cannot be decoded, `DecodeLICH` silently returns the
     uncorrected data bits instead of reporting a failure. Layer 4 vectors with
     uncorrectable LICH blocks will show what that does to LSF reassembly.
@@ -266,9 +284,9 @@ Found while reading; these areas get vectors in Phase 2.
   reported cost and `channelBitErrors` now both give 16 for this vector
   (before: 16 and 19), so its logged BER was overstated in such cases.
 - **Harness against `e776ace`:** `viterbi/lsf-isolated-16` passes. 604 pass,
-  20 fail (all F-101 and F-102), 12 skip, 11 info. Not recorded in
-  `crosscheck/` because the version is unreleased; re-record when it is
-  tagged.
+  20 fail (all F-101 and F-102), 12 skip, 11 info.
+- **Released in v0.10.4 (`ce1aa7b`, 2026-12-03)** unchanged from `e776ace`;
+  `viterbi/lsf-isolated-16` passes and is recorded in `crosscheck/`.
 - **Before the fix**, 21.5% of random LSF frames at this error density decoded
   differently from a reference decoder, and 1,005 of 10,000 decoded to a path
   farther from the input than the closest one. Stream (P2) and packet (P3)
