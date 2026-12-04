@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "id": "robust/lsf-errors/voice-meta-gnss-isolated-40",
+  "layer": 4,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.7 LSF Contents ECC/FEC",
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving"
+  ],
+  "description": "LSF voice-meta-gnss with 40 isolated errors, each in its own slot of the 368 Type 3 bits: past what the code is sure to correct. The receiver must either recover the right LSF or reject it by its CRC; it must never accept a wrong one.",
+  "tags": [
+    "bit-errors",
+    "lsf"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f78e3b1791bdd3b04a9a9aec4e3ae4617c92652c5da1af65a34d01f9ad57eb30ae8d29d89afb54d2e52b36d5abe228",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc_ok": false
+  },
+  "stages": [
+    "crc_ok"
+  ],
+  "required": [
+    "crc_ok"
+  ],
+  "decoder_expectation": "corrected_or_reject",
+  "alternatives": [
+    {
+      "crc_ok": true,
+      "dst": {
+        "hex": "1202bccecaed",
+        "bits": 48
+      },
+      "meta": {
+        "hex": "01f65a3c71c7cd555604b0064000",
+        "bits": 112
+      },
+      "src": {
+        "hex": "00004b13d106",
+        "bits": 48
+      },
+      "type": {
+        "hex": "0025",
+        "bits": 16
+      }
+    }
+  ],
+  "seed": 9105,
+  "annotations": {
+    "closest_paths": 48,
+    "error_count": 40,
+    "error_positions": "[4 11 22 33 38 48 58 69 76 83 92 101 110 122 130 139 146 155 166 175 184 195 200 209 222 228 236 247 258 263 275 283 294 299 308 319 326 339 346 357] (Type 3 bit indexes, before interleaving)",
+    "generator_result": "rejected",
+    "lsf_vector": "lsf/encode/voice-meta-gnss"
+  },
+  "cross_checked_with": []
+}

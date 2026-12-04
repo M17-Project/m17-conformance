@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "id": "robust/lsf-errors/voice-basic-isolated-16",
+  "layer": 4,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.7 LSF Contents ECC/FEC",
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving"
+  ],
+  "description": "LSF voice-basic with 16 isolated errors, each in its own slot of the 368 Type 3 bits. The transmitted path is the only closest path, so the decoder must recover the LSF and its CRC must check.",
+  "tags": [
+    "bit-errors",
+    "lsf"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f7963d8b9189d7a4dd9b0feed09aa8e57d12c05e1d832fec6a6c2139d816fe48f0990bd082f136a297f318eda9f802",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc_ok": true,
+    "dst": {
+      "hex": "1202bccecaed",
+      "bits": 48
+    },
+    "meta": {
+      "hex": "0000000000000000000000000000",
+      "bits": 112
+    },
+    "src": {
+      "hex": "00004b13d106",
+      "bits": 48
+    },
+    "type": {
+      "hex": "0005",
+      "bits": 16
+    }
+  },
+  "stages": [
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc_ok"
+  ],
+  "required": [
+    "dst",
+    "src",
+    "type",
+    "meta",
+    "crc_ok"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 9003,
+  "annotations": {
+    "closest_paths": 1,
+    "error_count": 16,
+    "error_positions": "[6 38 61 85 98 126 154 171 189 214 238 261 290 312 335 355] (Type 3 bit indexes, before interleaving)",
+    "lsf_vector": "lsf/encode/voice-basic"
+  },
+  "cross_checked_with": []
+}

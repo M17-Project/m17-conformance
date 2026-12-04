@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "robust/packet-frame-errors/isolated-4",
+  "layer": 4,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9.1 Packet Frames",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving"
+  ],
+  "description": "First packet frame of packet/encode/sms-typical with 4 errors (isolated-4). The transmitted path is the only closest path: the receiver must recover the frame.",
+  "tags": [
+    "bit-errors",
+    "packet"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ffe1e8d34d72fba6f30e2c7f9e0f0ff3a2e64c7bcceaf38c1e153a845cb84fff199a90702574438162c55ba6054181",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f",
+      "bits": 200
+    },
+    "counter": 0,
+    "eof": false
+  },
+  "stages": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 9601,
+  "annotations": {
+    "closest_paths": 1,
+    "error_positions": "[58 158 213 302] (Type 3 bit indexes)"
+  },
+  "cross_checked_with": []
+}

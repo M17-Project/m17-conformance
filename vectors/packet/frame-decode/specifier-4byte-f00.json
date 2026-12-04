@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/specifier-4byte-f00",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 0 of 1 of packet specifier-4byte: EOF 1, counter 16. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ff0f445219f2a7ad1baa2ce4b688d69d1d469854db9f05f6ebe4bba7cb92ecc852b80971037293a756de71eca8314a",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "f7bfbfbf4142434445464748494a356e000000000000000000",
+      "bits": 200
+    },
+    "counter": 16,
+    "eof": true,
+    "type1": {
+      "hex": "f7bfbfbf4142434445464748494a356e000000000000000000c0",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "ecf978d9e3678d7365bde597c0c2850f7c4e916cb3f4cabb5a2034991c0000000000000000000000000000038b80",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "d9f1b0297058297910627226504e40404a5006980e180e858c94921186060524a184a483a3a020458969c1814989",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

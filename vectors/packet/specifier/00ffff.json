@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "packet/specifier/00ffff",
+  "layer": 1,
+  "mode": "encode",
+  "op": "data_type_specifier",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "3.3.2 Packet Data"
+  ],
+  "description": "Packet data type specifier 65535, the largest three-byte value. Encoded in the UTF-8 format.",
+  "tags": [
+    "packet",
+    "specifier"
+  ],
+  "inputs": {
+    "value": 65535
+  },
+  "expected": {
+    "bytes": {
+      "hex": "efbfbf",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "bytes"
+  ],
+  "required": [
+    "bytes"
+  ],
+  "cross_checked_with": []
+}

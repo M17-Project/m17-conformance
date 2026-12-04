@@ -107,8 +107,13 @@ type Vector struct {
 	// compared only when the adapter provides them.
 	Required []string `json:"required"`
 	// DecoderExpectation, for decode vectors: "exact", "corrected",
-	// "flag_error", "reject" or "unspecified".
+	// "flag_error", "reject", "corrected_or_reject" or "unspecified".
 	DecoderExpectation string `json:"decoder_expectation,omitempty"`
+	// Alternatives are other acceptable results. If the outputs do not match
+	// Expected, the vector still passes when every key of one alternative is
+	// present in the outputs with the same value. Used where more than one
+	// result conforms, for example "the right frame, or a rejection".
+	Alternatives []map[string]any `json:"alternatives,omitempty"`
 	// Seed for any randomized part of the vector (error positions, noise).
 	Seed *int64 `json:"seed,omitempty"`
 	// Annotations are for people: human-readable forms of the inputs and
@@ -143,6 +148,11 @@ func (v *Vector) Validate() error {
 	}
 	if len(v.Stages) != len(v.Expected) {
 		return fmt.Errorf("%s: stages list %d keys, expected has %d", v.ID, len(v.Stages), len(v.Expected))
+	}
+	for i, a := range v.Alternatives {
+		if len(a) == 0 {
+			return fmt.Errorf("%s: alternative %d is empty", v.ID, i)
+		}
 	}
 	if v.Mode == "decode" && v.DecoderExpectation == "" {
 		return fmt.Errorf("%s: decode vector without decoder_expectation", v.ID)

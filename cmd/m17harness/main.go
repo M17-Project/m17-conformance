@@ -403,6 +403,16 @@ func judge(v *vector.Vector, outputs map[string]any, r Result) Result {
 			missingRequired = append(missingRequired, k)
 		}
 	}
+	if (r.FirstMismatch != nil || len(missingRequired) > 0) && len(v.Alternatives) > 0 {
+		for i, alt := range v.Alternatives {
+			if matchesAll(alt, outputs) {
+				r.Status = Pass
+				r.FirstMismatch = nil
+				r.Message = fmt.Sprintf("matched alternative %d", i+1)
+				return r
+			}
+		}
+	}
 	switch {
 	case r.FirstMismatch != nil:
 		r.Status = Fail
@@ -415,6 +425,17 @@ func judge(v *vector.Vector, outputs map[string]any, r Result) Result {
 		r.Status = Pass
 	}
 	return r
+}
+
+// matchesAll reports whether every key of want is in got with an equal value.
+func matchesAll(want, got map[string]any) bool {
+	for k, w := range want {
+		g, ok := got[k]
+		if !ok || compare(k, w, g) != nil {
+			return false
+		}
+	}
+	return true
 }
 
 // compare returns nil if got equals want. Bit sequences are compared bit by

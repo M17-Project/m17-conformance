@@ -37,7 +37,12 @@
     "stages": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "decoder_expectation": {
-      "enum": ["exact", "corrected", "flag_error", "reject", "unspecified"]
+      "enum": ["exact", "corrected", "flag_error", "reject", "corrected_or_reject", "unspecified"]
+    },
+    "alternatives": {
+      "description": "Other acceptable results: the vector passes if every key of one alternative is in the outputs with the same value.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/values", "minProperties": 1 }
     },
     "seed": { "type": "integer" },
     "annotations": { "type": "object" },
@@ -81,6 +86,8 @@
         "anyOf": [
           { "$ref": "#/$defs/bits" },
           { "$ref": "#/$defs/symbols" },
+          { "type": "array", "items": { "$ref": "#/$defs/bits" } },
+          { "type": "array", "items": { "type": "integer" } },
           { "type": "string" },
           { "type": "integer" },
           { "type": "boolean" }

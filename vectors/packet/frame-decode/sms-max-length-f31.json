@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/sms-max-length-f31",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 31 of 33 of packet sms-max-length: EOF 0, counter 31. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ff8fa312ec023a7d65bfa6929730e0cb850eecc79afe9fd23f27a9cdf8b16a231f1b220a8bb72328cf828b4c22a4cf",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "34353637383930313233343536373839303132333435363738",
+      "bits": 200
+    },
+    "counter": 31,
+    "eof": false,
+    "type1": {
+      "hex": "343536373839303132333435363738393031323334353637387c",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "0e06f80e41f48689c33f1946c39a547589c3806f80e41f48689c33f1946c39a547589c3806f80e41f48689c3eb27",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "5916f0dc80c5f90705e80407e87816d8022495d96f822a514f86f822a580ee6902afdf0b6610afdcd593610bdc0c",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "packet/sms/utf8",
+  "layer": 2,
+  "mode": "encode",
+  "op": "sms_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "3.3.2 Packet Data",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "SMS with non-ASCII UTF-8: 2-, 3- and 4-byte sequences. Text to Application Packet Data: specifier 0x05, UTF-8 text, null byte.",
+  "tags": [
+    "packet",
+    "sms",
+    "utf8"
+  ],
+  "inputs": {
+    "text": "Grüße, 73 de SP5WWP — 日本語 🙂"
+  },
+  "expected": {
+    "data": {
+      "hex": "054772c3bcc39f652c2037332064652053503557575020e2809420e697a5e69cace8aa9e20f09f998200",
+      "bits": 336
+    }
+  },
+  "stages": [
+    "data"
+  ],
+  "required": [
+    "data"
+  ],
+  "annotations": {
+    "data_bytes": 42,
+    "text_bytes": 40
+  },
+  "cross_checked_with": []
+}

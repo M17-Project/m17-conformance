@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "packet/encode/sms-one-char",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "One-character SMS. Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "packet",
+    "sms"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "054100",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "0541005f47000000000000000000000000000000000000000094",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "5f47",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75ffd6b4e331a2fe8543ba6ef690f890dd1d4cc012138905f866683d27d814fadd721b8dd380d7378313d71cada879c2",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 3,
+    "frames": 1
+  },
+  "cross_checked_with": []
+}

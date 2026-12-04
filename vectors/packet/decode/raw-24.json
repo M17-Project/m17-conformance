@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "packet/decode/raw-24",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame",
+    "2.9.2 Packet Superframes"
+  ],
+  "description": "RAW packet of 24 bytes: the CRC's last byte spills into a second frame (byte count 1). Error-free packet frames back to the Application Packet Data.",
+  "tags": [
+    "boundary",
+    "packet"
+  ],
+  "inputs": {
+    "frames": [
+      {
+        "hex": "75fff1826a8e2e7786d8ff840194561d73ef38674424118fda98e5f87b9db367b5ffe498cd493cd0be2037cbcb6739f4",
+        "bits": 384
+      },
+      {
+        "hex": "75ff5635e23083fe8563ba6eb6b0f898dd1d0c8852039115f866602f25ca14eadd76198fd782d3338313571c2d2978c3",
+        "bits": 384
+      }
+    ]
+  },
+  "expected": {
+    "complete": true,
+    "crc_ok": true,
+    "data": {
+      "hex": "000102030405060708090a0b0c0d0e0f1011121314151617",
+      "bits": 192
+    }
+  },
+  "stages": [
+    "complete",
+    "crc_ok",
+    "data"
+  ],
+  "required": [
+    "complete",
+    "crc_ok",
+    "data"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "data_bytes": 24,
+    "frames": 2
+  },
+  "cross_checked_with": []
+}

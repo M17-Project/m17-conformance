@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "robust/lsf-bad-crc/crc-msb",
+  "layer": 4,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC"
+  ],
+  "description": "Error-free LSF frame whose contents fail the CRC: the most significant CRC bit flipped. The receiver must reject the LSF.",
+  "tags": [
+    "bad-crc",
+    "lsf"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f7963d8b118bd7a44b9b0eeed09aa8e55d16c05c1d830fec6a6c2131d816f858f09d09d082f1348297f318eda9f822",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc_ok": false
+  },
+  "stages": [
+    "crc_ok"
+  ],
+  "required": [
+    "crc_ok"
+  ],
+  "decoder_expectation": "reject",
+  "annotations": {
+    "flipped_lsf_bit": 224,
+    "lsf_vector": "lsf/encode/voice-basic"
+  },
+  "cross_checked_with": []
+}

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "robust/lsf-bad-crc/meta-bit",
+  "layer": 4,
+  "mode": "decode",
+  "op": "lsf_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.5.2 Link Setup Frame",
+    "2.6 CRC"
+  ],
+  "description": "Error-free LSF frame whose contents fail the CRC: a META bit flipped after the CRC was computed. The receiver must reject the LSF.",
+  "tags": [
+    "bad-crc",
+    "lsf"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "55f7963d8b918bd7a44b1b0eeed09aa8e57d16c05c3d830fec6a6c6139d816f850f09d09d082f1368297f318efa9f822",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "crc_ok": false
+  },
+  "stages": [
+    "crc_ok"
+  ],
+  "required": [
+    "crc_ok"
+  ],
+  "decoder_expectation": "reject",
+  "annotations": {
+    "flipped_lsf_bit": 200,
+    "lsf_vector": "lsf/encode/voice-basic"
+  },
+  "cross_checked_with": []
+}

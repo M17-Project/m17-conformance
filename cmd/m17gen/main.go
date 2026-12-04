@@ -29,6 +29,7 @@ const (
 	secPreamble   = "1.4.1 Preamble"
 	secRandomizer = "1.4.4 Randomizer"
 	secEOT        = "1.4.5 End of Transmission Marker"
+	secTx         = "1.4 Transmission"
 	secFrame      = "2.1 Frame"
 	secFEC        = "2.2 Forward Error Correction"
 	secSync       = "2.4 Synchronization Burst"
@@ -36,13 +37,20 @@ const (
 	secLSF        = "2.5.2 Link Setup Frame"
 	secCRC        = "2.6 CRC"
 	secLSFFEC     = "2.7 LSF Contents ECC/FEC"
+	secStreamMode = "2.8 Stream Mode"
 	secStream     = "2.8.1 Stream Frames"
+	secSuperframe = "2.8.2 Stream Superframes"
+	secPacketMode = "2.9 Packet Mode"
 	secPacket     = "2.9.1 Packet Frames"
+	secPacketSF   = "2.9.2 Packet Superframes"
+	secBERTMode   = "2.10 BERT Mode"
 	secBERT       = "2.10.1 BERT Frames"
 	secType       = "3.1.2 TYPE"
 	secMeta       = "3.1.3 META"
 	secEnc        = "3.2.2 Encryption Types"
 	secSig        = "3.2.4 Digital Signatures"
+	secPacketType = "3.3.1 Packet Mode LSF TYPE"
+	secPacketData = "3.3.2 Packet Data"
 	secAlphabet   = "A.1 The M17 alphabet"
 	secCallEnc    = "A.2 Callsign Encoding"
 	secAddrSpace  = "A.3 Encoded Addresses"
@@ -51,6 +59,8 @@ const (
 	secGolay      = "D Golay Encoder"
 	secPuncture   = "E Code Puncturing"
 	secInterleave = "F Interleaving"
+	secPRBS       = "G.1 PRBS Generation"
+	secPRBSRx     = "G.2 PRBS Receiver"
 )
 
 type generator struct {
@@ -103,6 +113,8 @@ func main() {
 
 	g.layer1()
 	g.layer2()
+	g.layer3()
+	g.layer4()
 
 	if err := g.write(*out); err != nil {
 		log.Fatal(err)

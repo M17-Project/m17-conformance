@@ -167,6 +167,11 @@ func (g *generator) layer2() {
 	g.lsfFrames()
 	g.streamFrames()
 	g.preambleEOT()
+	g.packetSpecifier()
+	g.smsData()
+	g.packetFrames()
+	g.prbs9()
+	g.bertFrames()
 }
 
 func (g *generator) lsfFrames() {

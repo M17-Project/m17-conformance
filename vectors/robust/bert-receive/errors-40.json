@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "robust/bert-receive/errors-40",
+  "layer": 4,
+  "mode": "decode",
+  "op": "bert_receive",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "G.2 PRBS Receiver",
+    "G.1 PRBS Generation",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "PRBS9 bits of 10 BERT frames with 40 isolated bit errors, all after synchronization and never more than 18 in 128 bits.",
+  "tags": [
+    "bert",
+    "prbs9"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "9142b4fd925bf26a6603194697f458ebacf1f741afbb05afaa814ef2ee073a4fdd448670bd3343bc3fe0f785cc8253b479d362a471b57031100846139565bd37228569eb24b7e4d48c06328d2fe8b1d459e3ee835b740b5f550095e5dc0e749e9a890ce17b6697787fc1ef8a9904a769f3e6c548e37ae26220108c272ac17a6e450ad1f6496fc929980c651a5fd163ecb3c7dd04b6ec16beaa0d2bcbb81ee93d751219c2f68d0ef0ff83df17b2094ed1e7c98a91c6d5c4444021184a5586f4dc8a11a7ec92df91533018ca36bfa2c759678bba0d6dd82d7d541a57977039d26aea243385e99a1de1ff07be0e64129da34f9b15238dab80",
+      "bits": 1970
+    }
+  },
+  "expected": {
+    "errors": 40,
+    "synced": true
+  },
+  "stages": [
+    "synced",
+    "errors"
+  ],
+  "required": [
+    "synced",
+    "errors"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 9803,
+  "annotations": {
+    "error_positions": "[128 166 213 256 296 345 394 439 493 539 577 638 686 718 770 819 863 895 939 1006 1046 1080 1145 1182 1228 1262 1321 1376 1421 1464 1501 1549 1590 1630 1677 1739 1787 1829 1882 1920]",
+    "generator_result": {
+      "bits_counted": 1943,
+      "errors": 40,
+      "resyncs": 0,
+      "sync_bit": 26
+    },
+    "note": "Only the error count is compared. When sync is reached and so how many bits are counted depends on the receiver's starting LFSR state, which the spec leaves open."
+  },
+  "cross_checked_with": []
+}

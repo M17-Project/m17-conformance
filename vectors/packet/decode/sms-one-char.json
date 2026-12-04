@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "packet/decode/sms-one-char",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame",
+    "2.9.2 Packet Superframes"
+  ],
+  "description": "One-character SMS. Error-free packet frames back to the Application Packet Data.",
+  "tags": [
+    "packet",
+    "sms"
+  ],
+  "inputs": {
+    "frames": [
+      {
+        "hex": "75ffd6b4e331a2fe8543ba6ef690f890dd1d4cc012138905f866683d27d814fadd721b8dd380d7378313d71cada879c2",
+        "bits": 384
+      }
+    ]
+  },
+  "expected": {
+    "complete": true,
+    "crc_ok": true,
+    "data": {
+      "hex": "054100",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "complete",
+    "crc_ok",
+    "data"
+  ],
+  "required": [
+    "complete",
+    "crc_ok",
+    "data"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "data_bytes": 3,
+    "frames": 1
+  },
+  "cross_checked_with": []
+}

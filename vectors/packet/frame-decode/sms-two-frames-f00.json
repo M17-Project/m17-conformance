@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/sms-two-frames-f00",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 0 of 2 of packet sms-two-frames: EOF 0, counter 0. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ff818dc67fe869b0b24978a0920f83092e6c44f76ba0b4dbd9abd7a81f93ebe47cca710148b0dc89e0447bb1ea1e99",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "0554686973206d657373616765206e656564732074776f2070",
+      "bits": 200
+    },
+    "counter": 0,
+    "eof": false,
+    "type1": {
+      "hex": "0554686973206d657373616765206e656564732074776f207000",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "006f76f8817e04a110eb638784f5d1103440fbd8f3bfd79b63864975d3d74f48b10eb63b662debe612b63b0c0000",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "5738244f6a9634d0f3363602d71bd473608ca52831a923b7c3f89dc58701290ad3fcd4c861ef0ef313639cc3665a",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

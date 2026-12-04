@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/sms-typical-f01",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 1 of 2 of packet sms-typical: EOF 1, counter 22. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75fff56c0945e1eddb978ac48e2c35041e8f00c62d7292bbc0707e4b20eec16da1f2f50f5583ea62335a9b8d6f88399b",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "726d616e636520766563746f72732e2037332100d499000000",
+      "bits": 200
+    },
+    "counter": 22,
+    "eof": true,
+    "type1": {
+      "hex": "726d616e636520766563746f72732e2037332100d499000000d8",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "3b1551e13bd89925a43f5e6d8edfe5d74e90d662187d155c43b044360e1a21c3add680e03d9279a00000000387ec",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "23d9eb7563125ff5308a18bced9cc3d20c0e7f3103a6381e16641534d5876c84ec8280033b51b449cc9542a14158",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

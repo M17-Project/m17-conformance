@@ -2,8 +2,119 @@
   "format": 1,
   "spec_version": "2.1.1",
   "spec_commit": "9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3",
-  "count": 647,
+  "count": 817,
   "vectors": [
+    {
+      "id": "bert/encode/first-3",
+      "path": "bert/encode/first-3.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "bert_encode",
+      "tags": [
+        "bert",
+        "prbs9-init"
+      ]
+    },
+    {
+      "id": "bert/frame-decode/000",
+      "path": "bert/frame-decode/000.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "bert_frame_decode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-decode/001",
+      "path": "bert/frame-decode/001.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "bert_frame_decode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-decode/002",
+      "path": "bert/frame-decode/002.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "bert_frame_decode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-decode/510",
+      "path": "bert/frame-decode/510.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "bert_frame_decode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-decode/511",
+      "path": "bert/frame-decode/511.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "bert_frame_decode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-encode/000",
+      "path": "bert/frame-encode/000.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "bert_frame_encode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-encode/001",
+      "path": "bert/frame-encode/001.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "bert_frame_encode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-encode/002",
+      "path": "bert/frame-encode/002.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "bert_frame_encode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-encode/510",
+      "path": "bert/frame-encode/510.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "bert_frame_encode",
+      "tags": [
+        "bert"
+      ]
+    },
+    {
+      "id": "bert/frame-encode/511",
+      "path": "bert/frame-encode/511.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "bert_frame_encode",
+      "tags": [
+        "bert"
+      ]
+    },
     {
       "id": "callsign/decode/alphabet-1-9",
       "path": "callsign/decode/alphabet-1-9.json",
@@ -6171,6 +6282,906 @@
       ]
     },
     {
+      "id": "packet/decode/raw-23",
+      "path": "packet/decode/raw-23.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/decode/raw-24",
+      "path": "packet/decode/raw-24.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/decode/raw-48",
+      "path": "packet/decode/raw-48.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/decode/raw-799",
+      "path": "packet/decode/raw-799.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/decode/raw-823",
+      "path": "packet/decode/raw-823.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "boundary",
+        "max-length",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/decode/sms-max-length",
+      "path": "packet/decode/sms-max-length.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "max-length",
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/decode/sms-one-char",
+      "path": "packet/decode/sms-one-char.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/decode/sms-two-frames",
+      "path": "packet/decode/sms-two-frames.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/decode/sms-typical",
+      "path": "packet/decode/sms-typical.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/decode/sms-utf8",
+      "path": "packet/decode/sms-utf8.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "packet",
+        "sms",
+        "utf8"
+      ]
+    },
+    {
+      "id": "packet/decode/specifier-4byte",
+      "path": "packet/decode/specifier-4byte.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/encode/raw-23",
+      "path": "packet/encode/raw-23.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/encode/raw-24",
+      "path": "packet/encode/raw-24.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/encode/raw-48",
+      "path": "packet/encode/raw-48.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/encode/raw-799",
+      "path": "packet/encode/raw-799.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "boundary",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/encode/raw-823",
+      "path": "packet/encode/raw-823.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "boundary",
+        "max-length",
+        "packet"
+      ]
+    },
+    {
+      "id": "packet/encode/sms-max-length",
+      "path": "packet/encode/sms-max-length.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "max-length",
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/encode/sms-one-char",
+      "path": "packet/encode/sms-one-char.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/encode/sms-two-frames",
+      "path": "packet/encode/sms-two-frames.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/encode/sms-typical",
+      "path": "packet/encode/sms-typical.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/encode/sms-utf8",
+      "path": "packet/encode/sms-utf8.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "packet",
+        "sms",
+        "utf8"
+      ]
+    },
+    {
+      "id": "packet/encode/specifier-4byte",
+      "path": "packet/encode/specifier-4byte.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_encode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-23-f00",
+      "path": "packet/frame-decode/raw-23-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-24-f00",
+      "path": "packet/frame-decode/raw-24-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-24-f01",
+      "path": "packet/frame-decode/raw-24-f01.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-48-f00",
+      "path": "packet/frame-decode/raw-48-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-48-f01",
+      "path": "packet/frame-decode/raw-48-f01.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-799-f00",
+      "path": "packet/frame-decode/raw-799-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-799-f31",
+      "path": "packet/frame-decode/raw-799-f31.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-799-f32",
+      "path": "packet/frame-decode/raw-799-f32.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-823-f00",
+      "path": "packet/frame-decode/raw-823-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-823-f31",
+      "path": "packet/frame-decode/raw-823-f31.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/raw-823-f32",
+      "path": "packet/frame-decode/raw-823-f32.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-max-length-f00",
+      "path": "packet/frame-decode/sms-max-length-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-max-length-f31",
+      "path": "packet/frame-decode/sms-max-length-f31.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-max-length-f32",
+      "path": "packet/frame-decode/sms-max-length-f32.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-one-char-f00",
+      "path": "packet/frame-decode/sms-one-char-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-two-frames-f00",
+      "path": "packet/frame-decode/sms-two-frames-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-two-frames-f01",
+      "path": "packet/frame-decode/sms-two-frames-f01.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-typical-f00",
+      "path": "packet/frame-decode/sms-typical-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-typical-f01",
+      "path": "packet/frame-decode/sms-typical-f01.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-utf8-f00",
+      "path": "packet/frame-decode/sms-utf8-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/sms-utf8-f01",
+      "path": "packet/frame-decode/sms-utf8-f01.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-decode/specifier-4byte-f00",
+      "path": "packet/frame-decode/specifier-4byte-f00.json",
+      "layer": 2,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-23-f00",
+      "path": "packet/frame-encode/raw-23-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-24-f00",
+      "path": "packet/frame-encode/raw-24-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-24-f01",
+      "path": "packet/frame-encode/raw-24-f01.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-48-f00",
+      "path": "packet/frame-encode/raw-48-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-48-f01",
+      "path": "packet/frame-encode/raw-48-f01.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-799-f00",
+      "path": "packet/frame-encode/raw-799-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-799-f31",
+      "path": "packet/frame-encode/raw-799-f31.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-799-f32",
+      "path": "packet/frame-encode/raw-799-f32.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-823-f00",
+      "path": "packet/frame-encode/raw-823-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-823-f31",
+      "path": "packet/frame-encode/raw-823-f31.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/raw-823-f32",
+      "path": "packet/frame-encode/raw-823-f32.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-max-length-f00",
+      "path": "packet/frame-encode/sms-max-length-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-max-length-f31",
+      "path": "packet/frame-encode/sms-max-length-f31.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-max-length-f32",
+      "path": "packet/frame-encode/sms-max-length-f32.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-one-char-f00",
+      "path": "packet/frame-encode/sms-one-char-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-two-frames-f00",
+      "path": "packet/frame-encode/sms-two-frames-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-two-frames-f01",
+      "path": "packet/frame-encode/sms-two-frames-f01.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-typical-f00",
+      "path": "packet/frame-encode/sms-typical-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-typical-f01",
+      "path": "packet/frame-encode/sms-typical-f01.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-utf8-f00",
+      "path": "packet/frame-encode/sms-utf8-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/sms-utf8-f01",
+      "path": "packet/frame-encode/sms-utf8-f01.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/frame-encode/specifier-4byte-f00",
+      "path": "packet/frame-encode/specifier-4byte-f00.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "packet_frame_encode",
+      "tags": [
+        "packet",
+        "packet-frame"
+      ]
+    },
+    {
+      "id": "packet/sms/max-length",
+      "path": "packet/sms/max-length.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "sms_encode",
+      "tags": [
+        "max-length",
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/sms/one-char",
+      "path": "packet/sms/one-char.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "sms_encode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/sms/two-frames",
+      "path": "packet/sms/two-frames.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "sms_encode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/sms/typical",
+      "path": "packet/sms/typical.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "sms_encode",
+      "tags": [
+        "packet",
+        "sms"
+      ]
+    },
+    {
+      "id": "packet/sms/utf8",
+      "path": "packet/sms/utf8.json",
+      "layer": 2,
+      "mode": "encode",
+      "op": "sms_encode",
+      "tags": [
+        "packet",
+        "sms",
+        "utf8"
+      ]
+    },
+    {
+      "id": "packet/specifier/000000",
+      "path": "packet/specifier/000000.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/000005",
+      "path": "packet/specifier/000005.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/00007f",
+      "path": "packet/specifier/00007f.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/000080",
+      "path": "packet/specifier/000080.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/0007ff",
+      "path": "packet/specifier/0007ff.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/000800",
+      "path": "packet/specifier/000800.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/00ffff",
+      "path": "packet/specifier/00ffff.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/010000",
+      "path": "packet/specifier/010000.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier/1fffff",
+      "path": "packet/specifier/1fffff.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "data_type_specifier",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "prbs9/sequence",
+      "path": "prbs9/sequence.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "prbs9",
+      "tags": [
+        "bert",
+        "prbs9",
+        "prbs9-init"
+      ]
+    },
+    {
       "id": "preamble/bert",
       "path": "preamble/bert.json",
       "layer": 2,
@@ -6350,6 +7361,655 @@
       "op": "randomize",
       "tags": [
         "randomize"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/clean-joined",
+      "path": "robust/bert-receive/clean-joined.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/clean-start",
+      "path": "robust/bert-receive/clean-start.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/dropped-frame",
+      "path": "robust/bert-receive/dropped-frame.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/errors-10",
+      "path": "robust/bert-receive/errors-10.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/errors-40",
+      "path": "robust/bert-receive/errors-40.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/lsf-bad-crc/crc-lsb",
+      "path": "robust/lsf-bad-crc/crc-lsb.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bad-crc",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-bad-crc/crc-msb",
+      "path": "robust/lsf-bad-crc/crc-msb.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bad-crc",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-bad-crc/dst-bit",
+      "path": "robust/lsf-bad-crc/dst-bit.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bad-crc",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-bad-crc/meta-bit",
+      "path": "robust/lsf-bad-crc/meta-bit.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bad-crc",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-burst-16",
+      "path": "robust/lsf-errors/voice-basic-burst-16.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-burst-32",
+      "path": "robust/lsf-errors/voice-basic-burst-32.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-burst-8",
+      "path": "robust/lsf-errors/voice-basic-burst-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-isolated-1",
+      "path": "robust/lsf-errors/voice-basic-isolated-1.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-isolated-16",
+      "path": "robust/lsf-errors/voice-basic-isolated-16.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-isolated-24",
+      "path": "robust/lsf-errors/voice-basic-isolated-24.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-isolated-4",
+      "path": "robust/lsf-errors/voice-basic-isolated-4.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-isolated-40",
+      "path": "robust/lsf-errors/voice-basic-isolated-40.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-basic-isolated-8",
+      "path": "robust/lsf-errors/voice-basic-isolated-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-burst-16",
+      "path": "robust/lsf-errors/voice-meta-gnss-burst-16.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-burst-32",
+      "path": "robust/lsf-errors/voice-meta-gnss-burst-32.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-burst-8",
+      "path": "robust/lsf-errors/voice-meta-gnss-burst-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-isolated-1",
+      "path": "robust/lsf-errors/voice-meta-gnss-isolated-1.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-isolated-16",
+      "path": "robust/lsf-errors/voice-meta-gnss-isolated-16.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-isolated-24",
+      "path": "robust/lsf-errors/voice-meta-gnss-isolated-24.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-isolated-4",
+      "path": "robust/lsf-errors/voice-meta-gnss-isolated-4.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-isolated-40",
+      "path": "robust/lsf-errors/voice-meta-gnss-isolated-40.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/lsf-errors/voice-meta-gnss-isolated-8",
+      "path": "robust/lsf-errors/voice-meta-gnss-isolated-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "lsf_decode",
+      "tags": [
+        "bit-errors",
+        "lsf"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/burst-16",
+      "path": "robust/packet-frame-errors/burst-16.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/burst-32",
+      "path": "robust/packet-frame-errors/burst-32.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/burst-8",
+      "path": "robust/packet-frame-errors/burst-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/isolated-1",
+      "path": "robust/packet-frame-errors/isolated-1.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/isolated-16",
+      "path": "robust/packet-frame-errors/isolated-16.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/isolated-24",
+      "path": "robust/packet-frame-errors/isolated-24.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/isolated-4",
+      "path": "robust/packet-frame-errors/isolated-4.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet-frame-errors/isolated-8",
+      "path": "robust/packet-frame-errors/isolated-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "packet_frame_decode",
+      "tags": [
+        "bit-errors",
+        "packet"
+      ]
+    },
+    {
+      "id": "robust/packet/bad-crc",
+      "path": "robust/packet/bad-crc.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "bad-crc",
+        "packet",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/packet/frame-past-limit",
+      "path": "robust/packet/frame-past-limit.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "bit-errors",
+        "packet",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/packet/missing-last-frame",
+      "path": "robust/packet/missing-last-frame.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "truncated",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/packet/missing-middle-frame",
+      "path": "robust/packet/missing-middle-frame.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "truncated",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/packet/no-eot",
+      "path": "robust/packet/no-eot.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "truncated",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/stream-errors/both-3-and-8",
+      "path": "robust/stream-errors/both-3-and-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "stream_decode",
+      "tags": [
+        "bit-errors",
+        "stream"
+      ]
+    },
+    {
+      "id": "robust/stream-errors/lich-1-per-word",
+      "path": "robust/stream-errors/lich-1-per-word.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "stream_decode",
+      "tags": [
+        "bit-errors",
+        "stream"
+      ]
+    },
+    {
+      "id": "robust/stream-errors/lich-3-per-word",
+      "path": "robust/stream-errors/lich-3-per-word.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "stream_decode",
+      "tags": [
+        "bit-errors",
+        "stream"
+      ]
+    },
+    {
+      "id": "robust/stream-errors/lich-4-in-word-1",
+      "path": "robust/stream-errors/lich-4-in-word-1.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "stream_decode",
+      "tags": [
+        "bit-errors",
+        "stream"
+      ]
+    },
+    {
+      "id": "robust/stream-errors/payload-isolated-12",
+      "path": "robust/stream-errors/payload-isolated-12.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "stream_decode",
+      "tags": [
+        "bit-errors",
+        "stream"
+      ]
+    },
+    {
+      "id": "robust/stream-errors/payload-isolated-4",
+      "path": "robust/stream-errors/payload-isolated-4.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "stream_decode",
+      "tags": [
+        "bit-errors",
+        "stream"
+      ]
+    },
+    {
+      "id": "robust/stream-errors/payload-isolated-8",
+      "path": "robust/stream-errors/payload-isolated-8.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "stream_decode",
+      "tags": [
+        "bit-errors",
+        "stream"
+      ]
+    },
+    {
+      "id": "robust/truncated/cut-off",
+      "path": "robust/truncated/cut-off.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "stream",
+        "truncated",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/truncated/no-eot",
+      "path": "robust/truncated/no-eot.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "stream",
+        "truncated",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/truncated/no-last-frame",
+      "path": "robust/truncated/no-last-frame.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "stream",
+        "truncated",
+        "tx"
+      ]
+    },
+    {
+      "id": "robust/type/data-type-00",
+      "path": "robust/type/data-type-00.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "reserved",
+        "stream",
+        "tx",
+        "type"
+      ]
+    },
+    {
+      "id": "robust/type/encryption-type-11",
+      "path": "robust/type/encryption-type-11.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "reserved",
+        "stream",
+        "tx",
+        "type"
+      ]
+    },
+    {
+      "id": "robust/type/meta-type-11",
+      "path": "robust/type/meta-type-11.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "reserved",
+        "stream",
+        "tx",
+        "type"
+      ]
+    },
+    {
+      "id": "robust/type/packet-encrypted",
+      "path": "robust/type/packet-encrypted.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "reserved",
+        "tx",
+        "type"
+      ]
+    },
+    {
+      "id": "robust/type/packet-reserved-fields-set",
+      "path": "robust/type/packet-reserved-fields-set.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "reserved",
+        "tx",
+        "type"
+      ]
+    },
+    {
+      "id": "robust/type/reserved-bits-set",
+      "path": "robust/type/reserved-bits-set.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "reserved",
+        "stream",
+        "tx",
+        "type"
+      ]
+    },
+    {
+      "id": "robust/type/scrambler-subtype-11",
+      "path": "robust/type/scrambler-subtype-11.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "reserved",
+        "stream",
+        "tx",
+        "type"
       ]
     },
     {
@@ -6892,6 +8552,261 @@
         "published",
         "symbols",
         "sync"
+      ]
+    },
+    {
+      "id": "tx/decode/bert-4-frames",
+      "path": "tx/decode/bert-4-frames.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "bert",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/late-entry-lich0",
+      "path": "tx/decode/late-entry-lich0.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "late-entry",
+        "stream",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/late-entry-lich2",
+      "path": "tx/decode/late-entry-lich2.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "late-entry",
+        "stream",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/late-entry-lich5",
+      "path": "tx/decode/late-entry-lich5.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "late-entry",
+        "stream",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/packet-raw-24",
+      "path": "tx/decode/packet-raw-24.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "boundary",
+        "packet",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/packet-sms-max-length",
+      "path": "tx/decode/packet-sms-max-length.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "max-length",
+        "packet",
+        "sms",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/packet-sms-one-char",
+      "path": "tx/decode/packet-sms-one-char.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "sms",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/packet-sms-typical",
+      "path": "tx/decode/packet-sms-typical.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "sms",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/decode/packet-sms-utf8",
+      "path": "tx/decode/packet-sms-utf8.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "packet",
+        "sms",
+        "tx",
+        "utf8"
+      ]
+    },
+    {
+      "id": "tx/decode/voice-1-frame",
+      "path": "tx/decode/voice-1-frame.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "stream",
+        "tx",
+        "voice"
+      ]
+    },
+    {
+      "id": "tx/decode/voice-12-frames",
+      "path": "tx/decode/voice-12-frames.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "stream",
+        "tx",
+        "voice"
+      ]
+    },
+    {
+      "id": "tx/decode/voice-meta-gnss-7-frames",
+      "path": "tx/decode/voice-meta-gnss-7-frames.json",
+      "layer": 3,
+      "mode": "decode",
+      "op": "tx_decode",
+      "tags": [
+        "stream",
+        "tx",
+        "voice"
+      ]
+    },
+    {
+      "id": "tx/encode/bert-4-frames",
+      "path": "tx/encode/bert-4-frames.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "bert",
+        "prbs9-init",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/encode/packet-raw-24",
+      "path": "tx/encode/packet-raw-24.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "boundary",
+        "packet",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/encode/packet-sms-max-length",
+      "path": "tx/encode/packet-sms-max-length.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "max-length",
+        "packet",
+        "sms",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/encode/packet-sms-one-char",
+      "path": "tx/encode/packet-sms-one-char.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "packet",
+        "sms",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/encode/packet-sms-typical",
+      "path": "tx/encode/packet-sms-typical.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "packet",
+        "sms",
+        "tx"
+      ]
+    },
+    {
+      "id": "tx/encode/packet-sms-utf8",
+      "path": "tx/encode/packet-sms-utf8.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "packet",
+        "sms",
+        "tx",
+        "utf8"
+      ]
+    },
+    {
+      "id": "tx/encode/voice-1-frame",
+      "path": "tx/encode/voice-1-frame.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "stream",
+        "tx",
+        "voice"
+      ]
+    },
+    {
+      "id": "tx/encode/voice-12-frames",
+      "path": "tx/encode/voice-12-frames.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "stream",
+        "tx",
+        "voice"
+      ]
+    },
+    {
+      "id": "tx/encode/voice-meta-gnss-7-frames",
+      "path": "tx/encode/voice-meta-gnss-7-frames.json",
+      "layer": 3,
+      "mode": "encode",
+      "op": "tx_encode",
+      "tags": [
+        "stream",
+        "tx",
+        "voice"
       ]
     },
     {

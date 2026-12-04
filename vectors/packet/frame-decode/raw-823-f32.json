@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/raw-823-f32",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 32 of 33 of packet raw-823: EOF 1, counter 25. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ffbeba0b0c22c25517c6e5839942ee9dd758c40950e241c2b026bd4f66356f952cb9a43ecd36e06d6f0f2a496b0923",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "202122232425262728292a2b2c2d2e2f30313233343536bdd0",
+      "bits": 200
+    },
+    "counter": 25,
+    "eof": true,
+    "type1": {
+      "hex": "202122232425262728292a2b2c2d2e2f30313233343536bdd0e4",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "0cd833756c18313ab2f2de6ab42b8b7735c976e85afb1df462704440486c39a547589c3806f80e41c10bca57b94b",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "680fe93ca03dd1757cab15099a76408a540c5b13735c3ade4e927abc2185585aa029eb4de7d3ea7c5832644271e0",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}
