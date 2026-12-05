@@ -26,3 +26,32 @@ jobs:
         with:
           name: harness-reports
           path: harness-*.json
+
+  # libm17 is GPL-2.0-or-later; only adapters/libm17 links it. The commit is
+  # pinned so a libm17 change cannot alter results without a commit here;
+  # bump it together with crosscheck/libm17.json.
+  libm17:
+    runs-on: ubuntu-latest
+    env:
+      LIBM17_COMMIT: 49c3010ab180108286178051be882947ecc14e74
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: fetch libm17
+        run: |
+          git init -q "$RUNNER_TEMP/libm17"
+          git -C "$RUNNER_TEMP/libm17" fetch -q --depth 1 https://github.com/M17-Project/libm17.git "$LIBM17_COMMIT"
+          git -C "$RUNNER_TEMP/libm17" checkout -q FETCH_HEAD
+      - run: make libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
+      - run: make harness adapter-libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
+      # Known disagreements (FINDINGS.md F-206) are reported, not fatal.
+      - name: harness (libm17)
+        continue-on-error: true
+        run: ./bin/m17harness run -adapter ./bin/adapter-libm17 -json harness-libm17.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harness-reports-libm17
+          path: harness-libm17.json
