@@ -34,7 +34,7 @@ entry), **noted** (no action proposed).
 | F-017 | Spec ambiguity | RRC filter gain, and where the ±0.8/±2.4 kHz deviations are measured | open |
 | F-018 | Spec ambiguity | RRC filter is only partly fixed ("recommended", "should", no tap formula) | open |
 | F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
-| F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | open |
+| F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | decided: ≥ 40 ms is the intent; raise with spec |
 | F-021 | Vector design | Interop vectors counted "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | decided: `no_wrong_data` |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
@@ -53,7 +53,7 @@ entry), **noted** (no action proposed).
 | F-206 | libm17 vs vectors | `golay24_sdecode` leaves 0.19% of 4-error words unflagged, including every one for data `0xFFF` | fixed in 6da6f3d |
 | F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
-| F-302 | OpenRTX vs spec | `Modulator` sends a 160 ms preamble (header: 80 ms; spec: 40 ms) | open |
+| F-302 | OpenRTX vs spec | `Modulator` sends a 160 ms preamble (header: 80 ms; spec: ≥ 40 ms) | closed: conforms (F-020) |
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
 | F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
 | F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
@@ -353,6 +353,11 @@ Found while reading; these areas get vectors in Phase 2.
   is longer shows up as extra symbols before the expected ones (F-302).
 - **Candidate spec issue:** make §1.4.1 say "at least 40 ms", or the figure
   say "40 ms".
+- **Decided (N1ADJ, 2026-12-05):** ≥ 40 ms is the intent. A longer preamble
+  conforms. The generator keeps sending the minimum, 192 symbols, and the
+  transmitter check already finds the expected symbols after a longer
+  preamble, so nothing changes in the vectors or harness. Spec issue: make
+  §1.4.1 say "at least 40 ms (192 symbols)".
 
 ## F-021: Interop vectors and partial or no reception
 
@@ -824,7 +829,10 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
 - **Spec:** §1.4.1, "shall consist of 40 ms (192 symbols)"; ≥ 40 ms in
   §2.8.2 (F-020).
 - **Effect on interoperability:** probably none. A longer preamble only
-  delays the start. It conforms if ≥ 40 ms is the intent.
+  delays the start.
+- **Closed (N1ADJ, 2026-12-05):** ≥ 40 ms is the intent (F-020), so 160 ms
+  conforms. That the output is twice the header's 80 ms is OpenRTX's own
+  matter and not a conformance issue.
 
 ## F-303: OpenRTX transmission ends before the EoT marker does
 
