@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "robust/bert-receive/clean-start",
+  "layer": 4,
+  "mode": "decode",
+  "op": "bert_receive",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "G.2 PRBS Receiver",
+    "G.1 PRBS Generation",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "Error-free PRBS9 bits of 4 BERT frames from the generator's initial state.",
+  "tags": [
+    "bert",
+    "prbs9"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "08c272ac37a6e450ad3f6496fc9a9980c651a5fd163acb3c7dd06b6ec16beaa052bcbb81ce93d751219c2f6cd0ef0ff83df1732094ed1e7cd8a91c6d5c4c44021184e5586f4dc8a15a7ec92df93533018ca34bfa2c759678fba0d6dd82d7d540a57970",
+      "bits": 788
+    }
+  },
+  "expected": {
+    "errors": 0,
+    "synced": true
+  },
+  "stages": [
+    "synced",
+    "errors"
+  ],
+  "required": [
+    "synced",
+    "errors"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 9800,
+  "annotations": {
+    "error_positions": "[]",
+    "generator_result": {
+      "bits_counted": 761,
+      "errors": 0,
+      "resyncs": 0,
+      "sync_bit": 26
+    },
+    "note": "Only the error count is compared. When sync is reached and so how many bits are counted depends on the receiver's starting LFSR state, which the spec leaves open."
+  },
+  "cross_checked_with": []
+}

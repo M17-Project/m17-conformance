@@ -295,6 +295,10 @@
     {
       "implementation": "github.com/jancona/m17",
       "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
     }
   ]
 }

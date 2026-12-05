@@ -1,0 +1,322 @@
+{
+  "format": 1,
+  "id": "packet/encode/raw-799",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "RAW packet of 799 bytes: 801 with CRC, 32 full frames and a last frame of 1 byte. The 32nd frame has counter 31. Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "boundary",
+    "packet"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e",
+      "bits": 6392
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "000102030405060708090a0b0c0d0e0f10111213141516171800",
+        "bits": 206
+      },
+      {
+        "hex": "191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303104",
+        "bits": 206
+      },
+      {
+        "hex": "32333435363738393a3b3c3d3e3f404142434445464748494a08",
+        "bits": 206
+      },
+      {
+        "hex": "4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162630c",
+        "bits": 206
+      },
+      {
+        "hex": "6465666768696a6b6c6d6e6f707172737475767778797a7b7c10",
+        "bits": 206
+      },
+      {
+        "hex": "7d7e7f808182838485868788898a8b8c8d8e8f90919293949514",
+        "bits": 206
+      },
+      {
+        "hex": "969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadae18",
+        "bits": 206
+      },
+      {
+        "hex": "afb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c71c",
+        "bits": 206
+      },
+      {
+        "hex": "c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe020",
+        "bits": 206
+      },
+      {
+        "hex": "e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f924",
+        "bits": 206
+      },
+      {
+        "hex": "fafbfcfdfeff000102030405060708090a0b0c0d0e0f10111228",
+        "bits": 206
+      },
+      {
+        "hex": "131415161718191a1b1c1d1e1f202122232425262728292a2b2c",
+        "bits": 206
+      },
+      {
+        "hex": "2c2d2e2f303132333435363738393a3b3c3d3e3f404142434430",
+        "bits": 206
+      },
+      {
+        "hex": "45464748494a4b4c4d4e4f505152535455565758595a5b5c5d34",
+        "bits": 206
+      },
+      {
+        "hex": "5e5f606162636465666768696a6b6c6d6e6f7071727374757638",
+        "bits": 206
+      },
+      {
+        "hex": "7778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f3c",
+        "bits": 206
+      },
+      {
+        "hex": "909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a840",
+        "bits": 206
+      },
+      {
+        "hex": "a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c144",
+        "bits": 206
+      },
+      {
+        "hex": "c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9da48",
+        "bits": 206
+      },
+      {
+        "hex": "dbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f34c",
+        "bits": 206
+      },
+      {
+        "hex": "f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c50",
+        "bits": 206
+      },
+      {
+        "hex": "0d0e0f101112131415161718191a1b1c1d1e1f20212223242554",
+        "bits": 206
+      },
+      {
+        "hex": "262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e58",
+        "bits": 206
+      },
+      {
+        "hex": "3f404142434445464748494a4b4c4d4e4f50515253545556575c",
+        "bits": 206
+      },
+      {
+        "hex": "58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7060",
+        "bits": 206
+      },
+      {
+        "hex": "7172737475767778797a7b7c7d7e7f8081828384858687888964",
+        "bits": 206
+      },
+      {
+        "hex": "8a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a268",
+        "bits": 206
+      },
+      {
+        "hex": "a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babb6c",
+        "bits": 206
+      },
+      {
+        "hex": "bcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d470",
+        "bits": 206
+      },
+      {
+        "hex": "d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebeced74",
+        "bits": 206
+      },
+      {
+        "hex": "eeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0001020304050678",
+        "bits": 206
+      },
+      {
+        "hex": "0708090a0b0c0d0e0f101112131415161718191a1b1c1d1e9f7c",
+        "bits": 206
+      },
+      {
+        "hex": "0400000000000000000000000000000000000000000000000084",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "9f04",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75fff182ea0e2e7786d9ff840194561d53cf38674464118fda98edf0739db367a5eff498cd493ed2be2037cbcf6739f4",
+        "bits": 384
+      },
+      {
+        "hex": "75fff44f8c18adaaf95db0abd4d62d68ff8817d6d68f46034ff7d4a39ac271aacbda1373027921cd99015e01bd3400d8",
+        "bits": 384
+      },
+      {
+        "hex": "75ff92042fa97ef53c2af8d8e50cb12682ea7bf37443ec1e7523c9499c6afa9356e3fd568062a21090cfbb16b0ffdafc",
+        "bits": 384
+      },
+      {
+        "hex": "75ffa4ad2ed5e85441a875dc8aabdbd8e24374dbcb212f5e18a8e3de74412a71989d62a183b2f4c26676b81762ed5300",
+        "bits": 384
+      },
+      {
+        "hex": "75ffbe3e1be8251b241f66e91375540c9cd368e51f88e269c1fc55307fe4243385799fa43c8fa5ff8ca32daa5e2f3d6c",
+        "bits": 384
+      },
+      {
+        "hex": "75ffbfc50f70dc08219f3d55ce7c237a1d2addfa9f71f6e030614e0016facd1a42e87cdf2a36c22b11e2543a051e0c63",
+        "bits": 384
+      },
+      {
+        "hex": "75ff65b693e4134300cc64f04e8b7cbb4ee168aa09a495f9fb8522aad319e8439cbe8488d8819da6681c23f6025945aa",
+        "bits": 384
+      },
+      {
+        "hex": "75ff5c72d196e4ca397e8c3c1a5ccd86dcbda49caeff0aa9608c5a19e99ea4e499c40722fe4dfeec1791c3f4e2ae0759",
+        "bits": 384
+      },
+      {
+        "hex": "75ff1db2a51247b515f4cc431ff4b2a67ffcff3d34409a832b5e7dc1595ebf865363fd2a0c774d77b0688700f71abaf6",
+        "bits": 384
+      },
+      {
+        "hex": "75ff785dea22dc2e3250210c6ca70b8bfb31990a97bd85272451c0eb2a035bc17cda7fc34be3ca0a8b2d6c4b23d5c0c3",
+        "bits": 384
+      },
+      {
+        "hex": "75ff26387cef916df30fc40a72e3ca8baddeae0882602551410638d57f2137b628166584f1adb9eef7f729e5faa06792",
+        "bits": 384
+      },
+      {
+        "hex": "75ffbbca7d3e421ea493030f611162bf3bb78e751d9871a3ac5a057027f7575f233cd4fe3efdca7b4de251cc2d43b96d",
+        "bits": 384
+      },
+      {
+        "hex": "75ffc24b440393a34bc213b3dcd32cf381849b48f1971534974fb4a6c023719f7f12185de9d00b25e90c5c7b3511a68f",
+        "bits": 384
+      },
+      {
+        "hex": "75ff93f7406fbdc8bab22eb2d42c8791119b1a62e65f3de4c9a7da092439e17bf6e6366deb08bd8c138ee47199774ff1",
+        "bits": 384
+      },
+      {
+        "hex": "75ffe9a4b45c6245c3c9dd7ed2ea4e586ac886f648145cd7982232f673d0e2a80baea8ba901b766277343194b82881a1",
+        "bits": 384
+      },
+      {
+        "hex": "75fff84e82000b90b451b8eda1babe2fd3894167785c416455eaaf810bcd69ede7a13ff20f02a55175a15b07a4d19e97",
+        "bits": 384
+      },
+      {
+        "hex": "75ff264576f9fd2f730d3899f5460bc8a2080593d21964fe1dedd86f0ee1c2a8f8ca6bc59138e39fd9ff6cd7b8b47093",
+        "bits": 384
+      },
+      {
+        "hex": "75ff24a831ed7ad6cc4d56d6a109707ce6676aa349c2427ad0a2a37cd7c40e6d96bdd0329e8cf4906ed31d9c48e35928",
+        "bits": 384
+      },
+      {
+        "hex": "75ff0aaa9bf4c089592257edaab3ec60a967689ceb1aee7538f02e9ecde019d78d142b3638b3d6e9655b99aa65c92709",
+        "bits": 384
+      },
+      {
+        "hex": "75ff3f52d2a2331c66b6aac17d70921e1594692d5968b8a9dfdd150c05bcdfb6e529fccc7e4329bf42eac36a17323e27",
+        "bits": 384
+      },
+      {
+        "hex": "75ff65f7959d74d1c3cd277667258fd84cb0f5b12d7556f9a629410e02d03cd4d07420c9189650b8a33c64ac63fe7e03",
+        "bits": 384
+      },
+      {
+        "hex": "75ffe90293840f50d46fda681a8a7e6f2cede0ce08048a99ff147b9f5bb6bcd71d8da18036471366763107a6f24dd514",
+        "bits": 384
+      },
+      {
+        "hex": "75fff5516e91c43f35d48b8d3b5431bf773e35dd96e9938224d0557992179f84c14957c9457448fb9ccc404bf78e385e",
+        "bits": 384
+      },
+      {
+        "hex": "75ffd4dc65db5bb65e74210b75c394c4f730b77331a6884a245fbdcfb90477806233d142469cca15e20de9403f90fa3c",
+        "bits": 384
+      },
+      {
+        "hex": "75ff826d79659cfdf22a135ee926fb61883bc2cba6392f76ec2bc9532ca34e492ed763577106901a97f7fc7c80c5f3d1",
+        "bits": 384
+      },
+      {
+        "hex": "75ffab9c64578df4c582629118f5d25f2b56045ea140b137c304d4545737422629d7e08e4fda1f4de4f2254d5e048ba4",
+        "bits": 384
+      },
+      {
+        "hex": "75ff72dfc03b663126bf23376615979794119b35152569288e430d08302f447b7773b4d7eddce83380a4ea790ef3bee6",
+        "bits": 384
+      },
+      {
+        "hex": "75ff2325804b9d62818bfc7214ce2fb90068d30286d177dc730ff2a36679a0987eca06bfa3081f06b9323231d894c4d9",
+        "bits": 384
+      },
+      {
+        "hex": "75ff49e6f24c2cfb28c89ea0b30c75316ac900af67cf97d7d3bc4370b09ba0b986e78e795d0937d81c90764f78afdbe8",
+        "bits": 384
+      },
+      {
+        "hex": "75ff4c28dc986e805d64f9af22fede46e65c27967426c8150ed26e97594490b48bc2a910977960e13411bf2deeac0696",
+        "bits": 384
+      },
+      {
+        "hex": "75ff3a652b29319d3619bec3a6bc938cfa2fdba2fe6968ce777727493ed4db6f5e8177f79462a32510e7709acdf9da56",
+        "bits": 384
+      },
+      {
+        "hex": "75ff88a93e947ccca16956d8bc4deb23ea46445aef1b4f5f98adda5048c31a2cb8d47e3193f3f48e01f1989b70a243c3",
+        "bits": 384
+      },
+      {
+        "hex": "75ffd635e23082fe8563ba4eb690f898dd1d4cc852039115f866602f35da14eadd761b8dd782d3338713571c2d29f8c3",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 799,
+    "frames": 33
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

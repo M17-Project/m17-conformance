@@ -20,8 +20,11 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
+	"log"
 	"os"
 	"runtime/debug"
+	"unicode/utf8"
 
 	"github.com/jancona/m17"
 )
@@ -51,6 +54,7 @@ type bitsJSON struct {
 func main() {
 	info := flag.Bool("info", false, "print implementation name and version")
 	flag.Parse()
+	log.SetOutput(io.Discard) // the library logs as it decodes
 	out := json.NewEncoder(os.Stdout)
 	if *info {
 		out.Encode(map[string]string{"implementation": libPath, "version": libVersion()})
@@ -226,7 +230,7 @@ func puncturePattern(name string) (m17.PuncturePattern, error) {
 // convEncode encodes n bits with the library's encoder. The library takes
 // bytes plus the index of the last bit used in the final byte.
 func convEncode(bits []byte, pp m17.PuncturePattern) ([]byte, error) {
-	finalBit := byte((len(bits)+7)%8) // bits used in last byte, minus one
+	finalBit := byte((len(bits) + 7) % 8) // bits used in last byte, minus one
 	b, err := m17.ConvolutionalEncode(pack(bits), pp, finalBit)
 	if err != nil {
 		return nil, err
@@ -417,6 +421,30 @@ func handle(req request) (map[string]any, error) {
 		return streamEncode(req)
 	case "stream_decode":
 		return streamDecode(req)
+	case "data_type_specifier":
+		v, err := inInt(req, "value")
+		if err != nil {
+			return nil, err
+		}
+		p := m17.Packet{Type: m17.PacketType(v)}
+		b := p.PayloadBytes() // specifier, empty payload, 2-byte CRC
+		return map[string]any{"bytes": bytesOut(b[:len(b)-2])}, nil
+	case "sms_encode":
+		return nil, unsupported("the library has no SMS encoder: its apps append the NUL themselves before NewPacket")
+	case "packet_encode":
+		return packetEncode(req)
+	case "packet_decode":
+		return packetDecode(req)
+	case "packet_frame_encode":
+		return nil, unsupported("the library packs packet frame metadata only inside Packet.Encode; see packet_encode")
+	case "packet_frame_decode":
+		return packetFrameDecode(req)
+	case "tx_encode":
+		return txEncode(req)
+	case "tx_decode":
+		return txDecode(req)
+	case "prbs9", "bert_frame_encode", "bert_frame_decode", "bert_encode", "bert_receive":
+		return nil, unsupported("the library has no BERT mode")
 	}
 	return nil, unsupported("op " + req.Op + " not implemented by this adapter")
 }
@@ -560,10 +588,11 @@ func streamDecode(req request) (map[string]any, error) {
 	soft := m17.DerandomizeSoftBits(toSoft(frame[16:]))
 	type4 := fromSoft(soft)
 	d := m17.DeinterleaveSoftBits(soft)
-	lich := m17.DecodeLICH(d[:96])
+	lich, lichOK := m17.DecodeLICHChecked(d[:96])
 	vd := m17.ViterbiDecoder{}
 	out, _ := vd.DecodePunctured(d[96:], m17.StreamPuncturePattern)
 	return map[string]any{
+		"lich_ok":    lichOK,
 		"type4":      bitsOut(type4),
 		"combined":   bitsOut(fromSoft(d)),
 		"lich":       bytesOut(lich),
@@ -573,4 +602,333 @@ func streamDecode(req request) (map[string]any, error) {
 		"fn":         bytesOut(out[1:3]),
 		"payload":    bytesOut(out[3:19]),
 	}, nil
+}
+
+// --- packets and transmissions ------------------------------------------------
+
+func inBitsList(req request, key string) ([][]byte, error) {
+	var l []bitsJSON
+	if err := json.Unmarshal(req.Inputs[key], &l); err != nil {
+		return nil, fmt.Errorf("input %s: %w", key, err)
+	}
+	var out [][]byte
+	for _, b := range l {
+		raw, err := hex.DecodeString(b.Hex)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, unpack(raw, b.Bits))
+	}
+	return out, nil
+}
+
+func inSymbols(req request, key string) ([]m17.Symbol, error) {
+	var v []int
+	if err := json.Unmarshal(req.Inputs[key], &v); err != nil {
+		return nil, fmt.Errorf("input %s: %w", key, err)
+	}
+	out := make([]m17.Symbol, len(v))
+	for i, s := range v {
+		out[i] = m17.Symbol(s)
+	}
+	return out, nil
+}
+
+// symbolsToBits hard-decides symbols with the library's soft-bit mapping.
+func symbolsToBits(syms []m17.Symbol) []byte {
+	var out []byte
+	for len(syms) > 0 {
+		n := min(len(syms), m17.SymbolsPerPayload)
+		out = append(out, fromSoft(m17.CalcSoftbits(syms[:n])[:2*n])...)
+		syms = syms[n:]
+	}
+	return out
+}
+
+// newPacket splits Application Packet Data into the library's type and
+// payload the way NewPacketFromBytes does (utf8.DecodeRune).
+func newPacket(lsf *m17.LSF, data []byte) *m17.Packet {
+	t, size := utf8.DecodeRune(data)
+	p := &m17.Packet{LSF: lsf, Type: m17.PacketType(t), Payload: append([]byte(nil), data[size:]...)}
+	p.CalcCRC()
+	return p
+}
+
+func dummyPacketLSF() *m17.LSF {
+	l, _ := m17.NewLSF("N0CALL", "N1CALL", m17.LSFTypePacket, m17.LSFDataTypeData, 0)
+	l.CalcCRC()
+	return &l
+}
+
+func packetEncode(req request) (map[string]any, error) {
+	data, err := inBytes(req, "data")
+	if err != nil {
+		return nil, err
+	}
+	p := newPacket(dummyPacketLSF(), data)
+	syms, err := p.Encode()
+	if err != nil {
+		return nil, err
+	}
+	// preamble + LSF, then the packet frames, then EoT: 192 symbols each.
+	var frames []bitsJSON
+	for off := 2 * 192; off+192 < len(syms); off += 192 {
+		frames = append(frames, bitsOut(symbolsToBits(syms[off:off+192])))
+	}
+	return map[string]any{"crc": uintOut(uint64(p.CRC), 16), "frames": frames}, nil
+}
+
+// packetFrameBytes decodes one packet frame with the library's steps
+// (as its Decoder does): 26 bytes, the last holding EOF and the counter.
+func packetFrameBytes(frame []byte) []byte {
+	soft := m17.DerandomizeSoftBits(toSoft(frame[16:]))
+	d := m17.DeinterleaveSoftBits(soft)
+	vd := m17.ViterbiDecoder{}
+	out, _ := vd.DecodePunctured(d, m17.PacketPuncturePattern)
+	return out[1:27]
+}
+
+func packetFrameDecode(req request) (map[string]any, error) {
+	frame, err := inBits(req, "frame")
+	if err != nil {
+		return nil, err
+	}
+	b := packetFrameBytes(frame)
+	return map[string]any{
+		"type1":   bitsOut(unpack(b, 206)),
+		"chunk":   bytesOut(b[:25]),
+		"eof":     b[25]>>7 == 1,
+		"counter": int(b[25] >> 2 & 0x1F),
+	}, nil
+}
+
+// rx feeds frames to the library's Decoder and records its callbacks.
+type rx struct {
+	d            *m17.Decoder
+	lsf          []byte
+	lsfFromLICH  bool
+	completeAt   int
+	streamFrames int
+	fns          []int
+	payloads     []bitsJSON
+	packet       []byte
+	packetSeen   bool
+	bert         bool
+}
+
+func newRx() *rx {
+	r := &rx{completeAt: -1}
+	r.d = m17.NewDecoder(
+		func(l m17.LSF, _ float64) error { r.lsf = l.ToBytes(); return nil },
+		func(_ m17.LSF, payload []byte, _, fn uint16, _ float64) error {
+			r.fns = append(r.fns, int(fn))
+			r.payloads = append(r.payloads, bytesOut(payload[:16]))
+			return nil
+		},
+		func(l m17.LSF, _ float64) error {
+			if r.lsf == nil {
+				r.lsf, r.lsfFromLICH, r.completeAt = l.ToBytes(), true, r.streamFrames
+			}
+			return nil
+		},
+		func(m17.LSF, uint16, uint16, float64) error { return nil },
+		func(_ m17.LSF, payload []byte, _ float64) error { r.packet = payload; return nil },
+	)
+	return r
+}
+
+func syncSymbols(w uint16) []m17.Symbol { return m17.AppendSyncwordSymbols(nil, w) }
+
+func equalSyms(a, b []m17.Symbol) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// feed classifies 192-symbol blocks by their sync burst (the library finds
+// frames in its modem code, which works on samples, not symbols) and passes
+// each to Decoder.DecodeFrame.
+func (r *rx) feed(syms []m17.Symbol) error {
+	if len(syms)%192 != 0 {
+		return fmt.Errorf("%d symbols is not a whole number of frames", len(syms))
+	}
+	eot := m17.AppendEOT(nil)
+	pre := m17.AppendPreamble(nil, m17.LSFPreamble)
+	for off := 0; off < len(syms); off += 192 {
+		blk := syms[off : off+192]
+		if off == 0 && equalSyms(blk, pre) {
+			continue
+		}
+		if equalSyms(blk, eot) {
+			r.d.DecodeFrame(m17.EOTMarker, nil)
+			continue
+		}
+		var typ uint16
+		for _, w := range []uint16{m17.LSFSync, m17.StreamSync, m17.PacketSync, m17.BERTSync} {
+			if equalSyms(blk[:8], syncSymbols(w)) {
+				typ = w
+			}
+		}
+		switch typ {
+		case 0:
+			if off == 0 && blk[0] == -3 { // BERT preamble
+				r.bert = true
+				continue
+			}
+			return fmt.Errorf("no sync burst at symbol %d", off)
+		case m17.BERTSync:
+			r.bert = true
+			continue
+		case m17.StreamSync:
+			r.streamFrames++
+		case m17.PacketSync:
+			r.packetSeen = true
+		}
+		r.d.DecodeFrame(typ, m17.CalcSoftbits(blk[8:]))
+	}
+	return nil
+}
+
+func (r *rx) outputs() map[string]any {
+	out := map[string]any{"lsf_crc_ok": r.lsf != nil}
+	if r.lsf != nil {
+		out["lsf"] = bytesOut(r.lsf)
+	}
+	if r.lsfFromLICH {
+		// completeAt counted the frame being decoded, so it is one past its index.
+		out["lsf_complete_frame"] = r.completeAt - 1
+	}
+	if len(r.fns) > 0 || r.streamFrames > 0 {
+		out["fns"] = r.fns
+		out["payloads"] = r.payloads
+		eos := false
+		for _, f := range r.fns {
+			eos = eos || f&0x8000 != 0
+		}
+		out["eos"] = eos
+	}
+	if r.packetSeen {
+		// The Decoder delivers a packet only if it is complete and its CRC
+		// checks, so it cannot tell the two failures apart.
+		out["packet_crc_ok"] = r.packet != nil
+		if r.packet != nil {
+			out["packet_complete"] = true
+			out["packet_data"] = bytesOut(r.packet[:len(r.packet)-2])
+		}
+	}
+	return out
+}
+
+func packetDecode(req request) (map[string]any, error) {
+	frames, err := inBitsList(req, "frames")
+	if err != nil {
+		return nil, err
+	}
+	// The Decoder accepts packet frames only after a packet LSF.
+	r := newRx()
+	lsfSyms := m17.AppendPreamble(nil, m17.LSFPreamble)
+	b, err := m17.ConvolutionalEncode(dummyPacketLSF().ToBytes(), m17.LSFPuncturePattern, m17.LSFFinalBit)
+	if err != nil {
+		return nil, err
+	}
+	lsfSyms = append(m17.AppendSyncwordSymbols(lsfSyms, m17.LSFSync), m17.AppendBits(nil, m17.RandomizeBits(m17.InterleaveBits(m17.NewPayloadBits(b))))...)
+	syms := lsfSyms
+	for _, f := range frames {
+		syms = append(syms, m17.AppendBits(m17.AppendSyncwordSymbols(nil, m17.PacketSync), toPayload(f[16:]))...)
+	}
+	if err := r.feed(syms); err != nil {
+		return nil, err
+	}
+	o := r.outputs()
+	res := map[string]any{"crc_ok": o["packet_crc_ok"]}
+	if r.packet != nil {
+		res["complete"] = true
+		res["data"] = o["packet_data"]
+	}
+	return res, nil
+}
+
+func txEncode(req request) (map[string]any, error) {
+	mode, _ := inString(req, "mode")
+	switch mode {
+	case "bert":
+		return nil, unsupported("the library has no BERT mode")
+	case "packet":
+		lsfBytes, err := inBytes(req, "lsf")
+		if err != nil {
+			return nil, err
+		}
+		data, err := inBytes(req, "data")
+		if err != nil {
+			return nil, err
+		}
+		syms, err := newPacket(m17.NewLSFFromBytes(lsfBytes), data).Encode()
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"symbols": symbolsOut(syms)}, nil
+	case "stream":
+		// As the library's modems transmit a stream (modem.generateLSFSymbols
+		// and generateStreamSymbols, which are unexported): preamble, LSF,
+		// then each frame with LICH_CNT = FN mod 6, then EoT.
+		lsfBytes, err := inBytes(req, "lsf")
+		if err != nil {
+			return nil, err
+		}
+		payloads, err := inBitsList(req, "payloads")
+		if err != nil {
+			return nil, err
+		}
+		l := m17.NewLSFFromBytes(lsfBytes)
+		syms := m17.AppendPreamble(nil, m17.LSFPreamble)
+		b, err := m17.ConvolutionalEncode(l.ToBytes(), m17.LSFPuncturePattern, m17.LSFFinalBit)
+		if err != nil {
+			return nil, err
+		}
+		syms = m17.AppendSyncwordSymbols(syms, m17.LSFSync)
+		syms = m17.AppendBits(syms, m17.RandomizeBits(m17.InterleaveBits(m17.NewPayloadBits(b))))
+		for i, p := range payloads {
+			fn := uint16(i) & 0x7FFF
+			if i == len(payloads)-1 {
+				fn |= 0x8000
+			}
+			sd := m17.NewStreamDatagram(0, fn, l, pack(p))
+			cnt := int(fn&0x7FFF) % 6
+			lich := append(append([]byte(nil), l.ToBytes()[cnt*5:cnt*5+5]...), byte(cnt)<<5)
+			lichBits := make([]m17.Bit, 96)
+			for j, v := range unpack(m17.EncodeLICH(lich), 96) {
+				lichBits[j].Set(v)
+			}
+			c, err := m17.ConvolutionalEncodeStream(lichBits, sd)
+			if err != nil {
+				return nil, err
+			}
+			syms = m17.AppendSyncwordSymbols(syms, m17.StreamSync)
+			syms = m17.AppendBits(syms, m17.RandomizeBits(m17.InterleaveBits(m17.NewPayloadBits(c))))
+		}
+		syms = m17.AppendEOT(syms)
+		return map[string]any{"symbols": symbolsOut(syms)}, nil
+	}
+	return nil, fmt.Errorf("unknown mode %q", mode)
+}
+
+func txDecode(req request) (map[string]any, error) {
+	syms, err := inSymbols(req, "symbols")
+	if err != nil {
+		return nil, err
+	}
+	r := newRx()
+	if err := r.feed(syms); err != nil {
+		return nil, err
+	}
+	if r.bert {
+		return nil, unsupported("the library has no BERT mode")
+	}
+	return r.outputs(), nil
 }

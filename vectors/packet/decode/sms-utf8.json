@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "id": "packet/decode/sms-utf8",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame",
+    "2.9.2 Packet Superframes"
+  ],
+  "description": "SMS with non-ASCII UTF-8: 2-, 3- and 4-byte sequences. Error-free packet frames back to the Application Packet Data.",
+  "tags": [
+    "packet",
+    "sms",
+    "utf8"
+  ],
+  "inputs": {
+    "frames": [
+      {
+        "hex": "75ffa9ccfec3621d32baebea7d1d86c11324506b42cd98b7cbcc9f586b559a866f16ce092c816074a2e9b769a7135182",
+        "bits": 384
+      },
+      {
+        "hex": "75ff5c5d711299ee8a45866adcce5cca8d97ce8e575c06026e6ee58a004b835aefb0ff2cd644be5a83163badfd20d0e3",
+        "bits": 384
+      }
+    ]
+  },
+  "expected": {
+    "complete": true,
+    "crc_ok": true,
+    "data": {
+      "hex": "054772c3bcc39f652c2037332064652053503557575020e2809420e697a5e69cace8aa9e20f09f998200",
+      "bits": 336
+    }
+  },
+  "stages": [
+    "complete",
+    "crc_ok",
+    "data"
+  ],
+  "required": [
+    "complete",
+    "crc_ok",
+    "data"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "data_bytes": 42,
+    "frames": 2
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

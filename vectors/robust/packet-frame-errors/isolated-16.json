@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "robust/packet-frame-errors/isolated-16",
+  "layer": 4,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9.1 Packet Frames",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving"
+  ],
+  "description": "First packet frame of packet/encode/sms-typical with 16 errors (isolated-16). The transmitted path is the only closest path: the receiver must recover the frame.",
+  "tags": [
+    "bit-errors",
+    "packet"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ffe1e0d34d06fba2f30e2d7f9e0f0bf1a2e64c5bccebf38c1e1d3a844cb84f79199a94702574438162c553a40541c1",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f",
+      "bits": 200
+    },
+    "counter": 0,
+    "eof": false
+  },
+  "stages": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 9603,
+  "annotations": {
+    "closest_paths": 1,
+    "error_positions": "[11 30 53 77 105 128 145 172 195 220 247 269 285 314 335 356] (Type 3 bit indexes)"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
+    }
+  ]
+}

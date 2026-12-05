@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/sms-one-char-f00",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 0 of 1 of packet sms-one-char: EOF 1, counter 5. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ffd6b4e331a2fe8543ba6ef690f890dd1d4cc012138905f866683d27d814fadd721b8dd380d7378313d71cada879c2",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "0541005f470000000000000000000000000000000000000000",
+      "bits": 200
+    },
+    "counter": 5,
+    "eof": true,
+    "type1": {
+      "hex": "0541005f47000000000000000000000000000000000000000094",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "006f7d95a00d8373161800000000000000000000000000000000000000000000000000000000000000000003557b",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "00010101200101210020600020080040400840501818000800121202001010040200060006040400800480810101",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
+    }
+  ]
+}

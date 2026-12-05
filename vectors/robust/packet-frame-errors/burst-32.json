@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "robust/packet-frame-errors/burst-32",
+  "layer": 4,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9.1 Packet Frames",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving"
+  ],
+  "description": "First packet frame of packet/encode/sms-typical with 32 errors (burst-32). The transmitted path is the only closest path: the receiver must recover the frame.",
+  "tags": [
+    "bit-errors",
+    "packet"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ffe1e8d34d5204590cf12c7f9e0f0bf1a2e64c7bcceaf38c1e153a845cb84fff199a90702574438162c55ba4054181",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f",
+      "bits": 200
+    },
+    "counter": 0,
+    "eof": false
+  },
+  "stages": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 9608,
+  "annotations": {
+    "closest_paths": 1,
+    "error_positions": "[26 34 42 50 73 81 89 97 116 124 132 140 163 171 179 187 206 214 222 230 253 261 269 277 304 312 320 328 343 351 359 367] (Type 3 bit indexes)"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
+    }
+  ]
+}

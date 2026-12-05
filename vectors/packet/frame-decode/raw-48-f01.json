@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/raw-48-f01",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 1 of 2 of packet raw-48: EOF 1, counter 25. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75fff4cf8c182d2af95cb0abd5d60d48ff8817d696cf06434ff7dca392ca71aadbca0363027921cd99035e01bd3404d8",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f03d5",
+      "bits": 200
+    },
+    "counter": 25,
+    "eof": true,
+    "type1": {
+      "hex": "191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f03d5e4",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "031e640af07d5c7374a5a1f6d2b60cdd5b060c4eacbcb79aad0ae2ddcd725dba16bec77d189c11101187d638114b",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "227a6e28afd57d3e0ae54346d5d022d51b1ec48c975eb799b48ca710654016bc1aeed7f9f0fe1e100919901d7c1b",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
+    }
+  ]
+}

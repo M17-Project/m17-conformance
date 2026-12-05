@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "packet/sms/one-char",
+  "layer": 2,
+  "mode": "encode",
+  "op": "sms_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "3.3.2 Packet Data",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "One-character SMS. Text to Application Packet Data: specifier 0x05, UTF-8 text, null byte.",
+  "tags": [
+    "packet",
+    "sms"
+  ],
+  "inputs": {
+    "text": "A"
+  },
+  "expected": {
+    "data": {
+      "hex": "054100",
+      "bits": 24
+    }
+  },
+  "stages": [
+    "data"
+  ],
+  "required": [
+    "data"
+  ],
+  "annotations": {
+    "data_bytes": 3,
+    "text_bytes": 1
+  },
+  "cross_checked_with": []
+}

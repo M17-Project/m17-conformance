@@ -26,9 +26,23 @@ entry), **noted** (no action proposed).
 | F-009 | Spec ambiguity | Whether a callsign decoder strips trailing spaces | noted |
 | F-010 | Spec editorial | Copy-paste slips in the Packet and BERT sections | open |
 | F-011 | Spec licensing | Code listings in the spec are GPLv2 | open |
+| F-012 | Spec ambiguity | Receiver handling of reserved TYPE values, and of encryption in Packet Mode, not stated | open |
+| F-013 | Spec ambiguity | PRBS9 "state of 1" does not say which cell holds the 1 | open |
+| F-014 | Spec ambiguity | BERT resync "period of 128 bits": sliding or block window | open |
+| F-015 | Spec ambiguity | Data type specifier "same format as UTF-8": surrogate range and decoder checks | noted |
+| F-016 | Spec ambiguity | Receiver behaviour when a transmission ends without EoT | open |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
+| F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
+| F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
+| F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
+| F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
+| F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
+| F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
+| F-204 | libm17 API | Uncorrectable words are reported only by undocumented sentinel values | reported to SP5WWP (docs); adapter maps them |
+| F-206 | libm17 vs vectors | `golay24_sdecode` leaves 0.19% of 4-error words unflagged, including every one for data `0xFFF` | open |
+| F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
 
 ---
 
@@ -153,6 +167,9 @@ Found while reading; these areas get vectors in Phase 2.
 - §2.10 the BERT Mode table caption reads "Packet Mode".
 - §2.10.1 "BERT Contents ECC/FEC": "The 197 Type 1 bits of the Packet
   Contents"; should be BERT Contents.
+- Phase 2 check: the packet and BERT vectors follow the evident intent (the
+  Packet Sync Burst `0x75FF`, BERT Sync Burst `0xDF55`, 197 BERT Contents
+  bits). Nothing else in these sections turned up.
 
 ## F-011: GPLv2 code listings
 
@@ -165,6 +182,88 @@ Found while reading; these areas get vectors in Phase 2.
   only (see PROVENANCE.md).
 - **Suggestion:** relicense the listings (MIT or CC0), or mark them clearly as
   informative. **Candidate spec issue.**
+
+## F-012: Reserved TYPE values at the receiver
+
+- **Spec:** §3.1.2: "Reserved bits shall be set to zero by the transmitter
+  and ignored by the receiver." The Data Type table lists `00` as Reserved,
+  the Encryption Type table lists `11` as "Other/reserved", the key-length
+  table lists subtype `11` as reserved, and the META type table lists `11`
+  as Reserved. §3.3.1: "Packet Mode does not support encryption or
+  signatures."
+- **Reading:** "reserved bits" clearly covers TYPE bits 15..12, and by the
+  §3.3.1 table also the fields marked Reserved in Packet Mode (Data Type,
+  Signed Stream). Those vectors are judged: the receiver decodes as usual
+  (`robust/type/reserved-bits-set`, `robust/type/packet-reserved-fields-set`).
+  The spec says nothing about reserved *values* of defined fields, nor about
+  a Packet Mode LSF that asks for encryption. REQUIREMENTS.md expected "must
+  not decode as voice where the spec says so"; the spec does not say so.
+- **Vectors:** `robust/type/data-type-00`, `encryption-type-11`,
+  `scrambler-subtype-11`, `meta-type-11`, `packet-encrypted`:
+  `unspecified`, outputs recorded.
+- **go-m17 v0.10.4:** decodes all five as ordinary traffic (stream payloads
+  delivered; the encrypted packet delivered as plain data).
+- **Candidate spec issue:** say what a receiver does with each reserved value
+  (for example: a stream with Data Type 00 or Encryption Type 11 must not be
+  played as voice; a Packet Mode LSF with encryption set is discarded). This
+  also bears on N1ADJ's V2.x proposal, whose escape mechanisms rely on
+  receivers failing safe.
+
+## F-013: PRBS9 initial state
+
+- **Spec:** Appendix G.1: "The PRBS9 SHOULD be initialized with a state of 1."
+  The figure "M17 LFSR" numbers the cells 1..9, feeds cells 5 and 9 back into
+  cell 1, and outputs the new bit.
+- **Ambiguity:** "a state of 1" does not say whether the 1 is in cell 1 (the
+  input end) or cell 9. The two readings give the same sequence at different
+  phases: with cell 1 = 1 the output starts `00001000010...`; with cell 9 = 1
+  it starts with a 1.
+- **Generator:** cell 1 = 1 (state as an integer with cell 1 in bit 0, the
+  natural reading of the figure). Tagged `prbs9-init`: `prbs9/sequence`,
+  `bert/encode/first-3`, `tx/encode/bert-4-frames`. Receivers are not
+  affected, since the BERT receiver self-synchronizes.
+- **Cross-check:** neither go-m17 nor libm17's public API generates PRBS9,
+  so nothing has confirmed either reading. (libm17's GPL listing in
+  Appendix G was not read.)
+- **Candidate spec issue:** give the first few output bits.
+
+## F-014: BERT resynchronization window
+
+- **Spec:** Appendix G.2.3: "The receiver must keep track of the number of bit
+  errors over a period of 128 bits. If more than 18 bit errors occur, the
+  synchronization process starts anew."
+- **Ambiguity:** a sliding window of the last 128 bits, or consecutive
+  128-bit blocks? They lose sync at different points and so count different
+  numbers of bits and errors.
+- **Generator:** consecutive blocks of counted bits. Judged BERT receiver
+  vectors keep every 128-bit stretch at 18 errors or fewer, so either reading
+  gives the same result; `robust/bert-receive/dropped-frame`, which forces a
+  resync, is `unspecified`.
+- Also unstated: the receiver's LFSR contents before synchronization, which
+  moves the point of sync by up to 9 bits. Vectors compare only the error
+  count, not the bits counted.
+
+## F-015: Data type specifier format
+
+- **Spec:** §3.3.2: the specifier "is a variable-length encoding using the
+  same format as UTF-8" with values "between 0 and 2^21-1".
+- **Notes:** UTF-8 proper excludes U+D800..U+DFFF and values above U+10FFFF,
+  which this range includes. The generator applies the UTF-8 bit layout to
+  any value below 2^21 (`packet/specifier/1fffff` is `f7 bf bf bf`). Nothing
+  says whether a decoder must reject overlong encodings. No vector uses the
+  surrogate range. See F-104 for what a UTF-8 library does here.
+
+## F-016: Transmission without EoT
+
+- **Spec:** §1.4: a transmission "shall consist of a Preamble, a
+  Synchronization Burst, Payload, and an End of Transmission marker." §2.9:
+  "Packet Mode is ended with an End of Transmission frame."
+- **Ambiguity:** nothing says what a receiver does when the EoT never comes,
+  for example whether a complete packet with a good CRC is delivered.
+- **Vectors:** `robust/packet/no-eot` is `unspecified`. For streams, the
+  truncated vectors judge only what is unambiguous: every received frame is
+  delivered with the right FN, and whether an end-of-stream frame arrived.
+- **go-m17 v0.10.4:** delivers the packet.
 
 ---
 
@@ -243,8 +342,11 @@ Found while reading; these areas get vectors in Phase 2.
     and 0xFFF), as its commit message claims.
   - Harness: 613 pass, 11 fail (all F-101), 12 skip, 11 info, recorded in
     `crosscheck/go-m17.json`.
+- **Phase 2:** confirmed. go-m17 v0.10.4 passes all 46 judged Layer 4
+  vectors, including `robust/stream-errors/lich-4-in-word-1` (LICH chunk
+  flagged, through `DecodeLICHChecked`).
 - **Noted for Layer 4 (Phase 2) before v0.10.4; both addressed by
-  `bcda374`, to be confirmed by Layer 4 vectors:**
+  `bcda374`:**
   - When a LICH block cannot be decoded, `DecodeLICH` silently returns the
     uncorrected data bits instead of reporting a failure. Layer 4 vectors with
     uncorrectable LICH blocks will show what that does to LSF reassembly.
@@ -302,6 +404,138 @@ Found while reading; these areas get vectors in Phase 2.
   vectors pass the stricter test, so no expected values or labels changed.
   The count is recorded in each `unspecified` Viterbi vector's annotations.
 
+## F-104: go-m17 data type specifiers outside Unicode
+
+- **Vectors failing:** `packet/specifier/1fffff` (expected `f7bfbfbf`, got
+  `efbfbd`) and `packet/encode/specifier-4byte` (its CRC and frames follow).
+- **Cause (from the library source, which this project may read):**
+  `Packet.PayloadBytes` writes the type with `utf8.AppendRune`, and
+  `NewPacketFromBytes` reads it with `utf8.DecodeRune`. Go's UTF-8 functions
+  replace anything that is not a Unicode scalar value with U+FFFD, so values
+  above 0x10FFFF and in 0xD800..0xDFFF cannot be sent or received.
+- **Reading:** the spec allows values up to 2^21-1 (§3.3.2). Defined
+  protocol IDs are all below 0x80, so nothing breaks today. Suggest encoding
+  the bit layout directly, or limiting the type to valid runes and saying so.
+  See F-015.
+
+## F-105: go-m17 `NewPacket` sets a reserved field
+
+- **Found reading the library**, not by a vector: `NewPacket` builds its LSF
+  with `NewLSF(..., LSFTypePacket, LSFDataTypeData, 0)`, so every packet LSF it
+  makes has Data Type 01 (TYPE `0x0002`).
+- **Spec:** §3.3.1: Data Type is Reserved in Packet Mode, and §3.1.2:
+  reserved bits "shall be set to zero by the transmitter".
+- **Effect:** none on conforming receivers, which ignore the field
+  (`robust/type/packet-reserved-fields-set`). Suggest Data Type 00.
+
+## F-106: go-m17 LICH_CNT follows FN
+
+- **Found reading the library:** the modems' `generateStreamSymbols` use
+  `LICH_CNT = (FN & 0x7FFF) mod 6`.
+- **Spec:** §2.8.1: "LICH_CNT starts at 0, increments to 5, then wraps back
+  to 0", independently of FN.
+- **Effect:** the same for a stream that starts at FN 0, until FN wraps after
+  0x7FFF (about 22 minutes): 32767 mod 6 = 1, so the next frame (FN 0) would
+  repeat chunk 0 early. Also differs for a stream relayed from a frame number
+  other than 0. Receivers use the transmitted LICH_CNT, so they are
+  unaffected. Noted; no vector.
+
+## F-201: libm17 `decode_LSF` aborts
+
+**Closed (2026-12-04, N1ADJ):** `5b3ea2f` was an old local checkout. Fixed in
+`49c3010`; not to be raised. F-202, F-203 and F-205 likewise.
+
+- **libm17:** commit `5b3ea2f` (the local clone's HEAD; upstream `master` is
+  `49c3010`), built with CMake on macOS arm64 (Apple clang).
+- **Vectors:** every `lsf_decode` vector: 42 errors ("adapter failed: signal:
+  abort trap").
+- **Observed:** `decode_LSF` raises SIGABRT on every call, including an
+  error-free LSF made by libm17's own `gen_frame`. A probe passing a 128-byte
+  buffer as the `lsf_t` still aborts, so the overrun is inside the library,
+  not in the caller's struct. `viterbi_decode_punctured` with P1, called on
+  its own, writes 32 bytes of output (a leading byte, the 30 LSF bytes, one
+  more), so an internal 30- or 31-byte buffer would explain it; this is a
+  guess from outside, not from the source.
+- **Upstream `49c3010` (libm17 1.4.3, fetched 2026-12-03):** fixed. All 20
+  `lsf/decode` and 22 Layer 4 `lsf_decode` vectors pass.
+
+## F-202: libm17 Viterbi on `viterbi/lsf-isolated-16`
+
+- **libm17 `5b3ea2f`:** `viterbi_decode_punctured` returns the same wrong bit
+  1 as go-m17 v0.10.3 did (F-103): got `5368…`, expected `1368…`.
+- **Reading:** consistent with not forcing the zero start state, the cause in
+  go-m17. Not checked from the source. The other 23 Viterbi vectors agree.
+- **Upstream `49c3010`:** passes. All 24 Viterbi vectors agree.
+
+## F-203: libm17 `gen_eot` writes zeros
+
+- **Vector:** `eot/marker`: element 8 differs (expected 3, got 0).
+- **Observed:** `gen_eot` fills its 192 symbols with the 8-symbol pattern,
+  then 8 zeros, alternately: 96 of the 192 are 0. Its `eot_symbols` table
+  is right (`+3 +3 +3 +3 +3 +3 -3 +3`), and it advances the counter by 192.
+- **Spec:** §1.4.5: 192 symbols of repeating `0x555D`. 0 is not a 4FSK
+  symbol.
+- **Upstream `49c3010`:** fixed; `eot/marker` passes.
+
+## F-204: libm17 decoders cannot report uncorrectable codes
+
+- **Vectors:** the 12 `golay/decode/*-4err-*` vectors and
+  `robust/stream-errors/lich-4-in-word-1` fail with "missing required output".
+- **Observed:** `golay24_sdecode` returns 12 data bits only; given a codeword
+  with 4 errors it returned the transmitted data (one of several codewords at
+  distance 4). `decode_str_frame` returns LICH bytes but no indication that a
+  Golay word failed, so a receiver cannot tell a bad LICH chunk from a good
+  one (go-m17 had the same gap until v0.10.4's `DecodeLICHChecked`).
+- **Spec:** F-004 (decided: such words must be reported).
+- **Upstream `49c3010`: correction (2026-12-04).** The library does report
+  these words; the adapter hid it. Probed from outside with the public API:
+  - `golay24_sdecode` returns `0xFFFF` for every 4-error word tried (60 random
+    data words and error patterns, plus the vectors). Correctable words
+    return the 12-bit data, so `0xFFFF` cannot be confused with data. The
+    adapter masked the result to 12 bits and reported `0xFFF`.
+  - `decode_str_frame` on `lich-4-in-word-1` sets `lich_cnt` to 255 and the
+    chunk to zeros; the FN and payload are right.
+  - Neither value is documented in `m17.h` or the README. `decode_LICH`'s new
+    `int8_t` return is also undocumented and is not reachable from the
+    adapter's calls.
+  - With 5 errors the decoder returns a wrong codeword (60 of 60), as any
+    bounded-distance decoder must; not a finding.
+- **Decision (N1ADJ, 2026-12-04):** the adapter maps a result above `0xFFF`
+  to `uncorrectable: true` and `lich_cnt > 5` to `lich_ok: false`, from
+  observed behaviour. N1ADJ asked SP5WWP to document the values
+  (`investigations/F-204-libm17-doc-request.md`). If the documentation says
+  otherwise, change the adapter and re-run.
+- **After mapping:** 11 of the 13 vectors pass. The other two,
+  `golay/decode/fff-4err-1` and `-2`, are F-206.
+
+## F-205: libm17 header and library differ
+
+- `m17.h` at `5b3ea2f` declares `set_LSF`, `set_LSF_meta*`, `get_LSF_meta_position`
+  and `update_LSF_CRC`; the CMake build's `libm17.a` does not define them
+  (seen with `nm`). The adapter does not use them. Noted.
+- **Upstream `49c3010`:** fixed; all are defined.
+
+## F-206: libm17 Golay decoder misses some 4-error words
+
+- **libm17 `49c3010`.** Vectors failing: `golay/decode/fff-4err-1` and
+  `fff-4err-2` (expected `uncorrectable: true`; `golay24_sdecode` returns
+  `0x0FFF`, not the `0xFFFF` it uses to flag a word, F-204).
+- **Exhaustive check** (a scratch C program against the built library, public
+  API only, hard inputs `0x0000`/`0xFFFF`, every data word):
+  - 0 to 3 errors: all 9,424,896 patterns corrected.
+  - 4 errors: of 43,524,096 patterns, 43,440,528 are flagged. 83,568 (0.19%)
+    are not: 69,640 return a **different** data word, 13,928 return the
+    transmitted one.
+  - Data `0xFFF` is never flagged: all 10,626 of its 4-error patterns
+    return `0x0FFF`. Every other data word is flagged for most patterns.
+- **Why it matters:** a hard-decision word with 4 errors is equally far
+  (distance 4) from six codewords, so no decoder can choose among them. Most
+  are flagged; the rest are silently decoded, and four times in five to the
+  wrong data. In the LICH that means a wrong LSF chunk accepted as good.
+- **Spec:** silent (F-004); the flag is this project's requirement.
+- Cause not investigated (source not read). The `0xFFF` pattern suggests the
+  flag check and the data `0xFFF` interact, but that is a guess from outside.
+
 ---
 
 ## Not findings
@@ -309,6 +543,12 @@ Found while reading; these areas get vectors in Phase 2.
 - `puncture/*` (12 vectors) are skipped for go-m17: the library punctures only
   inside `ConvolutionalEncode`, so there is nothing to call. Its puncturing is
   covered by the `lsf/` and `stream/` vectors, which pass.
+- Ops a library has no function for are skipped, not written in the
+  adapter: go-m17 has no BERT mode, no SMS encoder and no single packet frame
+  encoder; libm17's public API has no packet assembly, no PRBS9 or BERT
+  receiver, no BERT frame decoder, no unpunctured convolutional encoder, and
+  no receiver for whole transmissions (so it skips all of Layer 3 and the
+  transmission-level Layer 4 vectors).
 - `viterbi/*-random-*` (9 vectors) are past the correction limit, and
   `callsign/decode/extended-*` (2) are left to the developer by the spec;
   all 11 are recorded, not judged.

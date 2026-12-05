@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "bert/frame-decode/002",
+  "layer": 2,
+  "mode": "decode",
+  "op": "bert_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.10 BERT Mode",
+    "2.10.1 BERT Frames",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "BERT frame 2: PRBS9 bits 394 to 590. Error-free frame back to the 197 Type 1 bits.",
+  "tags": [
+    "bert"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "df556047c2d43592feccab9387a0162c9965f5bd72a8a2063b6f7c6b0090912833bc65fbebc6559a7399ec45d9702cdc",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "type1": {
+      "hex": "c5cc8253b479f362a471b57131100846139561bd37228569f8",
+      "bits": 197
+    },
+    "type3": {
+      "hex": "e34c124eb665aebdf0a5a976521f46bcc8b8907070425528b16c06bf591bd57956d3df045ca868a6377db1847683",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "b6f220e4b76d7aae11dd1130ceb44438f97520eb331bc3011444354a85c2feca7c763e4684a9f48abb5df459541f",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1"
+  ],
+  "required": [
+    "type1"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "packet/encode/raw-48",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "RAW packet of 48 bytes: two full frames. Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "boundary",
+    "packet"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "000102030405060708090a0b0c0d0e0f10111213141516171800",
+        "bits": 206
+      },
+      {
+        "hex": "191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f03d5e4",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "03d5",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75fff182ea0e2e7786d9ff840194561d53cf38674464118fda98edf0739db367a5eff498cd493ed2be2037cbcf6739f4",
+        "bits": 384
+      },
+      {
+        "hex": "75fff4cf8c182d2af95cb0abd5d60d48ff8817d696cf06434ff7dca392ca71aadbca0363027921cd99035e01bd3404d8",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 48,
+    "frames": 2
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

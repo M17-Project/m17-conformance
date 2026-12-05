@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "id": "packet/encode/raw-23",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "RAW packet of 23 bytes: with its CRC exactly one full frame (byte count 25). Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "boundary",
+    "packet"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "000102030405060708090a0b0c0d0e0f10111213141516",
+      "bits": 184
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "000102030405060708090a0b0c0d0e0f10111213141516829ae4",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "829a",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75fff182ea8e2e7687d9fe840094561d53ef38470464118f9a90e5f87b9db367a5ffe488df493cd2bc2037cbcf633df0",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 23,
+    "frames": 1
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

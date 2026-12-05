@@ -33,5 +33,10 @@
   "annotations": {
     "address_decimal": "262143999999999"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
+    }
+  ]
 }

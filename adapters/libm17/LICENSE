@@ -1,0 +1,12 @@
+adapters/libm17 links libm17 (https://github.com/M17-Project/libm17),
+which is licensed under the GNU General Public License, version 2 or later.
+The code in this directory is therefore licensed under the
+
+    GNU General Public License, version 2 or (at your option) any later
+    version (SPDX: GPL-2.0-or-later).
+
+The full licence text is at
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+This licence covers only this directory. The rest of the repository is MIT
+(code) and CC0 (vectors); nothing outside this directory links libm17.

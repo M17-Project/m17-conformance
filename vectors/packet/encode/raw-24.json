@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "packet/encode/raw-24",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "RAW packet of 24 bytes: the CRC's last byte spills into a second frame (byte count 1). Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "boundary",
+    "packet"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "000102030405060708090a0b0c0d0e0f1011121314151617",
+      "bits": 192
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "000102030405060708090a0b0c0d0e0f10111213141516176300",
+        "bits": 206
+      },
+      {
+        "hex": "ce00000000000000000000000000000000000000000000000084",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "63ce",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75fff1826a8e2e7786d8ff840194561d73ef38674424118fda98e5f87b9db367b5ffe498cd493cd0be2037cbcb6739f4",
+        "bits": 384
+      },
+      {
+        "hex": "75ff5635e23083fe8563ba6eb6b0f898dd1d0c8852039115f866602f25ca14eadd76198fd782d3338313571c2d2978c3",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 24,
+    "frames": 2
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

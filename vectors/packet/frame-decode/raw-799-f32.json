@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "packet/frame-decode/raw-799-f32",
+  "layer": 2,
+  "mode": "decode",
+  "op": "packet_frame_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Frame 32 of 33 of packet raw-799: EOF 1, counter 1. Error-free frame back to chunk, EOF and counter.",
+  "tags": [
+    "packet",
+    "packet-frame"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "75ffd635e23082fe8563ba4eb690f898dd1d4cc852039115f866602f35da14eadd761b8dd782d3338713571c2d29f8c3",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "chunk": {
+      "hex": "04000000000000000000000000000000000000000000000000",
+      "bits": 200
+    },
+    "counter": 1,
+    "eof": true,
+    "type1": {
+      "hex": "0400000000000000000000000000000000000000000000000084",
+      "bits": 206
+    },
+    "type3": {
+      "hex": "006ac000000000000000000000000000000000000000000000000000000000000000000000000000000000035fab",
+      "bits": 368
+    },
+    "type4": {
+      "hex": "00800000000101010000200020000040400000400008000808000000000010000200020202000000000400008000",
+      "bits": 368
+    }
+  },
+  "stages": [
+    "type4",
+    "type3",
+    "type1",
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "required": [
+    "chunk",
+    "eof",
+    "counter"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
+    }
+  ]
+}

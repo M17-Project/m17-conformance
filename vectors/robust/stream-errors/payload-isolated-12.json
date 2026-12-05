@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "id": "robust/stream-errors/payload-isolated-12",
+  "layer": 4,
+  "mode": "decode",
+  "op": "stream_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.8.1 Stream Frames",
+    "D Golay Encoder",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving"
+  ],
+  "description": "Stream frame with twelve isolated errors in the stream contents. Every error is within what the codes correct: the receiver must recover the LICH and the contents.",
+  "tags": [
+    "bit-errors",
+    "stream"
+  ],
+  "inputs": {
+    "frame": {
+      "hex": "ff5d6bbbef2c434a15fd1ace160d00af9a7aadad3b96e894993c44cd841bea4b213a2bc1e6c1d32d432269461d36edce",
+      "bits": 384
+    }
+  },
+  "expected": {
+    "fn": {
+      "hex": "0002",
+      "bits": 16
+    },
+    "lich_chunk": {
+      "hex": "d106002501",
+      "bits": 40
+    },
+    "lich_cnt": 2,
+    "lich_ok": true,
+    "payload": {
+      "hex": "303132333435363738393a3b3c3d3e3f",
+      "bits": 128
+    }
+  },
+  "stages": [
+    "lich_ok",
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "required": [
+    "lich_cnt",
+    "lich_chunk",
+    "fn",
+    "payload"
+  ],
+  "decoder_expectation": "corrected",
+  "seed": 9505,
+  "annotations": {
+    "closest_paths": 1,
+    "contents_error_positions": "[9 28 49 81 104 119 145 159 192 206 227 254] (Type 3 bit indexes of the 272 contents bits)",
+    "lich_error_positions": "[] (bit indexes of the 96 encoded LICH bits)",
+    "lsf_vector": "lsf/encode/voice-meta-gnss"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.3+49c3010"
+    }
+  ]
+}

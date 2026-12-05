@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "packet/encode/sms-two-frames",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "SMS of 38 bytes of packet data: two frames. Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "packet",
+    "sms"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "0554686973206d657373616765206e656564732074776f207061636b6574206672616d657300",
+      "bits": 304
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "0554686973206d657373616765206e656564732074776f207000",
+        "bits": 206
+      },
+      {
+        "hex": "61636b6574206672616d657300389300000000000000000000bc",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "3893",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75ff818dc67fe869b0b24978a0920f83092e6c44f76ba0b4dbd9abd7a81f93ebe47cca710148b0dc89e0447bb1ea1e99",
+        "bits": 384
+      },
+      {
+        "hex": "75ff9615c241cbceac1bf81eecf8faeccd5d18d856971d01e07c6f3930cb026a4df018087601f2b6e2b3f29985e8b96a",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 38,
+    "frames": 2
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "packet/sms/typical",
+  "layer": 2,
+  "mode": "encode",
+  "op": "sms_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "3.3.2 Packet Data",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "Typical short SMS. Text to Application Packet Data: specifier 0x05, UTF-8 text, null byte.",
+  "tags": [
+    "packet",
+    "sms"
+  ],
+  "inputs": {
+    "text": "Hello from the M17 conformance vectors. 73!"
+  },
+  "expected": {
+    "data": {
+      "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f726d616e636520766563746f72732e2037332100",
+      "bits": 360
+    }
+  },
+  "stages": [
+    "data"
+  ],
+  "required": [
+    "data"
+  ],
+  "annotations": {
+    "data_bytes": 45,
+    "text_bytes": 43
+  },
+  "cross_checked_with": []
+}

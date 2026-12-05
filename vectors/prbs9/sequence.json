@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "prbs9/sequence",
+  "layer": 1,
+  "mode": "encode",
+  "op": "prbs9",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "G.1 PRBS Generation",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "First 1022 bits (two periods) of the M17 PRBS9 from its initial state.",
+  "tags": [
+    "bert",
+    "prbs9",
+    "prbs9-init"
+  ],
+  "inputs": {
+    "count": 1022
+  },
+  "expected": {
+    "bits": {
+      "hex": "08c272ac37a6e450ad3f6496fc9a9980c651a5fd163acb3c7dd06b6ec16beaa052bcbb81ce93d751219c2f6cd0ef0ff83df1732094ed1e7cd8a91c6d5c4c44021184e5586f4dc8a15a7ec92df93533018ca34bfa2c759678fba0d6dd82d7d540a57977039d27aea243385ed9a1de1ff07be2e64129da3cf9b15238dab8988804",
+      "bits": 1022
+    }
+  },
+  "stages": [
+    "bits"
+  ],
+  "required": [
+    "bits"
+  ],
+  "annotations": {
+    "note": "Depends on the PRBS9 initial state: the spec says 'a state of 1' without saying which cell holds the 1. These vectors read it as cell 1 (the input end) = 1. See FINDINGS F-013."
+  },
+  "cross_checked_with": []
+}

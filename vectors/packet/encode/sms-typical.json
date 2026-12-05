@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "packet/encode/sms-typical",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Typical short SMS. Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "packet",
+    "sms"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f726d616e636520766563746f72732e2037332100",
+      "bits": 360
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f00",
+        "bits": 206
+      },
+      {
+        "hex": "726d616e636520766563746f72732e2037332100d499000000d8",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "d499",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75ffe1e8d34d52fba6f30e2c7f9e0f0bf1a2e64c7bcceaf38c1e153a845cb84fff199a90702574438162c55ba4054181",
+        "bits": 384
+      },
+      {
+        "hex": "75fff56c0945e1eddb978ac48e2c35041e8f00c62d7292bbc0707e4b20eec16da1f2f50f5583ea62335a9b8d6f88399b",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 45,
+    "frames": 2
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.4"
+    }
+  ]
+}

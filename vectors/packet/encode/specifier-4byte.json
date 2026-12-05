@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "packet/encode/specifier-4byte",
+  "layer": 2,
+  "mode": "encode",
+  "op": "packet_encode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames",
+    "2.6 CRC",
+    "C Convolutional Encoder",
+    "E Code Puncturing",
+    "F Interleaving",
+    "1.4.4 Randomizer",
+    "2.4 Synchronization Burst",
+    "2.1 Frame"
+  ],
+  "description": "Packet with a four-byte data type specifier (2^21 - 1); the CRC covers the specifier. Application Packet Data to the CRC, each frame's 206 Type 1 bits, and each 384-bit frame.",
+  "tags": [
+    "packet",
+    "specifier"
+  ],
+  "inputs": {
+    "data": {
+      "hex": "f7bfbfbf4142434445464748494a",
+      "bits": 112
+    }
+  },
+  "expected": {
+    "contents": [
+      {
+        "hex": "f7bfbfbf4142434445464748494a356e000000000000000000c0",
+        "bits": 206
+      }
+    ],
+    "crc": {
+      "hex": "356e",
+      "bits": 16
+    },
+    "frames": [
+      {
+        "hex": "75ff0f445219f2a7ad1baa2ce4b688d69d1d469854db9f05f6ebe4bba7cb92ecc852b80971037293a756de71eca8314a",
+        "bits": 384
+      }
+    ]
+  },
+  "stages": [
+    "crc",
+    "contents",
+    "frames"
+  ],
+  "required": [
+    "frames"
+  ],
+  "annotations": {
+    "data_bytes": 14,
+    "frames": 1
+  },
+  "cross_checked_with": []
+}
