@@ -32,8 +32,10 @@ static void adapter_decode_callsign(char *out, const uint8_t in[6]) { decode_cal
 #ifndef M17_LICH_CNT_INVALID
 #define M17_LICH_CNT_INVALID ((uint8_t)0xFF)
 #endif
-static const uint16_t adapter_golay_uncorrectable = M17_GOLAY_UNCORRECTABLE;
-static const uint8_t adapter_lich_cnt_invalid = M17_LICH_CNT_INVALID;
+// Functions, not static consts: gcc emits no symbol for an unused static
+// const, so cgo cannot link to it (clang does).
+static uint16_t adapter_golay_uncorrectable(void) { return M17_GOLAY_UNCORRECTABLE; }
+static uint8_t adapter_lich_cnt_invalid(void) { return M17_LICH_CNT_INVALID; }
 */
 import "C"
 
@@ -358,7 +360,7 @@ func handle(req request) (map[string]any, error) {
 		s := soft(cw) // element 0 is the most significant bit
 		// m17.h: the 12 data bits, or M17_GOLAY_UNCORRECTABLE.
 		r := C.golay24_sdecode(&s[0])
-		if r == C.adapter_golay_uncorrectable {
+		if r == C.adapter_golay_uncorrectable() {
 			return map[string]any{"uncorrectable": true}, nil
 		}
 		return map[string]any{"data": uintOut(uint64(r), 12), "uncorrectable": false}, nil
@@ -615,7 +617,7 @@ func streamDecode(req request) (map[string]any, error) {
 	}
 	// m17.h: lich_cnt is M17_LICH_CNT_INVALID if the LICH could not be
 	// decoded; "discard the LICH chunk unless *lich_cnt is 0..5".
-	if cnt == C.adapter_lich_cnt_invalid || cnt > 5 {
+	if cnt == C.adapter_lich_cnt_invalid() || cnt > 5 {
 		out["lich_ok"] = false
 	} else {
 		out["lich_ok"] = true
