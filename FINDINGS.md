@@ -35,13 +35,17 @@ entry), **noted** (no action proposed).
 | F-018 | Spec ambiguity | RRC filter is only partly fixed ("recommended", "should", no tap formula) | open |
 | F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
 | F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | open |
+| F-021 | Vector design | Interop vectors count "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | open: ask N1ADJ |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
 | F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
 | F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
 | F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
-| F-107 | go-m17 API | No public API to decode or produce baseband samples; Layer 5 cannot be run | open |
+| F-107 | go-m17 API | No public API to decode or produce baseband samples; Layer 5 cannot be run | fixed in v0.10.5 |
+| F-108 | go-m17 build | `modem` package does not build as a dependency: `go.mod` replaces `yobert/alsa`, which applies only in the main module | open |
+| F-109 | go-m17 transmitter | The last 4 symbols of the EoT marker are not in the baseband output (as OpenRTX, F-303) | open |
+| F-110 | go-m17 receiver | Decodes nothing at ±1000 Hz frequency offset or more (OpenRTX: ±2000 Hz) | open |
 | F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
 | F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
 | F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
@@ -350,6 +354,35 @@ Found while reading; these areas get vectors in Phase 2.
 - **Candidate spec issue:** make §1.4.1 say "at least 40 ms", or the figure
   say "40 ms".
 
+## F-021: Interop vectors and partial or no reception
+
+- **Vector design, not spec.** The interop vectors are
+  `corrected_or_reject`: decode correctly, or reject, but never deliver wrong
+  data. The reject alternatives don't cover two results that deliver no
+  wrong data:
+  - **Packet, nothing received.** The alternatives are
+    `packet_complete: false` or `packet_crc_ok: false`. A receiver that never
+    sees a packet frame reports neither key, so it fails. (Voice vectors
+    accept `lsf_crc_ok: false`, so the same result passes there.)
+  - **Stream, some frames lost.** A receiver that misses the first frames,
+    gets the LSF by late entry and delivers the rest correctly fails on
+    `fns`.
+- **Seen with:** go-m17 v0.10.5, 10 packet offset and inverted vectors (F-110)
+  and `voice-24k-clock-minus2000ppm` (FNs 5–11 delivered, all correct).
+- **Not changed:** changing what a vector accepts after seeing an
+  implementation's output needs N1ADJ's decision.
+- **Options:**
+  - (a) Add an alternative for "nothing delivered", for example no
+    `packet_data` and no `fns`. This needs the harness to match on absent
+    keys.
+  - (b) Judge interop vectors as "everything delivered is right": each
+    delivered FN with its payload, the LSF and the packet must match the
+    transmitted ones, and anything may be missing. This needs a new
+    comparison mode in the harness.
+  - (c) Keep as is, and read these failures as "not received".
+  - (b) matches the stated intent best. It would also make F-305 (OpenRTX
+    repeating frames) fail on wrong FNs rather than on order.
+
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 
 - **Vectors failing (11):** `callsign/encode/` `shortest-a` (`A`), `longest-dots`
@@ -542,6 +575,62 @@ Found while reading; these areas get vectors in Phase 2.
   bits out, at a stated sample rate and scale) and a transmitter
   (transmission in, baseband samples out). Useful beyond testing, for SDR
   and file-based tools.
+- **Fixed in v0.10.5 (2026-12-05).** A separate session in the go-m17
+  repository exported the existing pipeline without changing its DSP
+  (PROVENANCE.md): `modem.DecodeBaseband` / `NewBasebandReceiver` (Hz in;
+  24 kHz native, other rates resampled by the library) and
+  `modem.StreamBaseband` / `PacketBaseband` (Hz out at 24 kHz). The CC1200
+  and SX1255 modems use the same functions. The adapter now runs Layer 5:
+  97 pass, 11 fail (F-021, F-110), 13 skip (BERT), 2 info (F-109).
+
+## F-108: go-m17 `modem` package does not build as a dependency
+
+- **v0.10.5** `go.mod` has
+  `replace github.com/yobert/alsa => github.com/jancona/alsa v0.0.0-20260224125037-816157b04153`.
+  Go applies `replace` only in the main module. So a program that imports
+  `github.com/jancona/m17/modem` gets upstream `yobert/alsa`, and the build
+  fails: `dev.Drop undefined` (`sx1255_alsa.go`), `m.playDev.Drain undefined`
+  (`sx1255_modem.go`).
+- **Adapter:** copies the `replace` into `adapters/go-m17/go.mod`, so the
+  library is built as its own build builds it.
+- **Suggestion:** depend on the fork by its own module path, or get the
+  methods upstream, so the `modem` package (and now its baseband API) can be
+  imported without the workaround.
+
+## F-109: go-m17 transmission ends before the EoT marker does
+
+- **Vectors:** `baseband/encode/voice` and `baseband/encode/packet`:
+  `symbol_errors` 4 (tolerance 0), symbols 188–191 of the EoT marker; on the
+  packet vector also `rms_error` 0.060 (tolerance 0.05). Everything else is
+  within the stated tolerances: polarity +1, 798.6 and 796.4 Hz per unit,
+  offset under 2 Hz, symbol rate within 5 ppm, a 40 ms preamble.
+- **Cause, as the library documents it:** `BasebandModulator`: "Output lags
+  input by the filter's delay (4 symbols, 20 samples), and nothing flushes
+  the filter at the end: as on the air today, the last samples of a
+  transmission are those of its final Modulate call."
+- **Same as OpenRTX (F-303),** in the same place and by the same count. Two
+  independent transmitters both stop with the shaping filter still holding
+  the last 4 symbols. The spec (§1.4.5) gives the EoT marker as 192 symbols
+  and says nothing about the filter at the end of a transmission. That may be
+  worth a sentence in the spec too.
+- **Effect on interoperability:** small. A receiver that needs the whole EoT
+  marker could miss it.
+
+## F-110: go-m17 receiver loses frequency offsets of ±1000 Hz
+
+- **Vectors:** `baseband/interop/{voice,packet}-{24k,48k}-offset-{plus,minus}{1000,2000}hz`:
+  nothing decoded (no LSF, no frames). ±250 and ±500 Hz decode correctly.
+  OpenRTX decodes all of them, ±2000 Hz included.
+- **Judged:** not wrong data, so the voice vectors pass as rejections. The
+  packet vectors fail only because of F-021.
+- **Why it matters:** ±1000 Hz is about 2.3 ppm at 435 MHz, within the
+  frequency error of ordinary amateur radios. Two such radios can be 1 kHz
+  apart. The vectors model the offset as a constant added after the
+  discriminator, which is what a carrier offset becomes in an FM receiver.
+- **Spec:** silent on frequency tolerance (F-019). Cause not investigated.
+- **Also:** inverted polarity is not decoded (rejected, as the spec's
+  polarity allows). At −2000 ppm clock error, frames 0–4 are lost and 5–11
+  are delivered correctly after late entry (F-021).
 
 
 **Closed (2026-12-04, N1ADJ):** `5b3ea2f` was an old local checkout. Fixed in
@@ -724,6 +813,7 @@ Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
   shaping filter's delay), so those symbols are cut short or missing.
   `stop()` does not add them.
 - **Spec:** §1.4.5: the EoT marker is 192 symbols repeating the EoT pattern.
+- **go-m17 v0.10.5 does the same** (F-109), by the same 4 symbols.
 - **Effect on interoperability:** small. A receiver that needs the whole EoT
   marker could miss it. The `rms_error` of 0.060 on the packet vector (stated
   tolerance 0.05) also comes from the cut-off tail.

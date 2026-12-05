@@ -132,5 +132,10 @@
     "reference_receiver": "23 symbol errors (data-aided; FINDINGS.md F-019)",
     "symbols": 2880
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.5"
+    }
+  ]
 }

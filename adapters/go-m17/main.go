@@ -443,6 +443,10 @@ func handle(req request) (map[string]any, error) {
 		return txEncode(req)
 	case "tx_decode":
 		return txDecode(req)
+	case "baseband_decode":
+		return basebandDecode(req)
+	case "baseband_encode":
+		return basebandEncode(req)
 	case "prbs9", "bert_frame_encode", "bert_frame_decode", "bert_encode", "bert_receive":
 		return nil, unsupported("the library has no BERT mode")
 	}

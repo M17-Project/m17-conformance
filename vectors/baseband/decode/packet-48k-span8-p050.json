@@ -62,5 +62,10 @@
     "symbol_phase": 0.5,
     "symbols": 960
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.5"
+    }
+  ]
 }

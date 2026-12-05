@@ -150,6 +150,7 @@ No listing text was copied or transliterated into this repository.
 | libm17 | `1.4.3+49c3010` | same, adapter maps the F-204 sentinels | 692 pass, 2 fail (F-206), 0 error, 112 skip, 11 info of 817 | Superseded |
 | libm17 | `1.4.4+6da6f3d` | same, adapter uses the documented constants | 694 pass, 0 fail, 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
 | OpenRTX | `95f7c420` | `adapters/openrtx` (cgo, M17 sources built from `git archive`, separate executable); baseband input at 4 s16 per Hz | 298 pass, 3 fail (F-305), 0 error, 629 skip, 10 info of 940 | Phase 3. `crosscheck/openrtx.json` |
+| `github.com/jancona/m17` | v0.10.5 | `adapters/go-m17`, now with Layer 5 through the library's baseband API (`replace` for its alsa fork, F-108) | 826 pass, 24 fail (F-101 ×11, F-104 ×2, F-021/F-110 ×11), 0 error, 71 skip, 19 info of 940 | Phase 3. `crosscheck/go-m17.json` |
 
 ## Later changes
 
@@ -179,6 +180,17 @@ No listing text was copied or transliterated into this repository.
   `FINDINGS.md` F-102. The adapter moved to v0.10.4 with no code change, the
   harness was re-recorded, and `make vectors` changed only
   `cross_checked_with`. No expected value or label changed.
+
+- **go-m17 baseband API (2026-12-05).** For F-107, a separate session in the
+  go-m17 repository exported the library's existing baseband receiver and
+  transmitter (branch `baseband-api`, released by N1ADJ as v0.10.5). Its
+  brief: expose, don't change the DSP; don't read this repository's
+  `internal/` or `cmd/` or the vectors' expected values (README only); don't
+  read libm17, OpenRTX or other implementations. In this session, the branch
+  was checked only for its exported signatures, doc comments and file list,
+  and that it builds and its tests pass. Its implementation was not read. The
+  adapter's new `baseband.go` uses only the exported API. No generator or
+  vector change.
 
 ## Notes for reviewers
 

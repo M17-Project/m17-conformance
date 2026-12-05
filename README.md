@@ -225,6 +225,10 @@ samples in its own unit: the adapter returns `"unit": "s16"` (say) with
 polarity with the Hz tolerances, since they depend on hardware the
 implementation does not describe.
 
+The go-m17 adapter runs Layer 5 through the library's baseband API (v0.10.5
+on), in Hz at the vectors' rates; [`adapters/go-m17/baseband.go`](adapters/go-m17/baseband.go)
+shows how a Hz-native implementation is wired up.
+
 [`adapters/go-m17/main.go`](adapters/go-m17/main.go) is a complete worked
 example. It is a separate Go module so that the generator never depends on the
 library it tests.
