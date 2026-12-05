@@ -31,6 +31,9 @@ entry), **noted** (no action proposed).
 | F-014 | Spec ambiguity | BERT resync "period of 128 bits": sliding or block window | open |
 | F-015 | Spec ambiguity | Data type specifier "same format as UTF-8": surrogate range and decoder checks | noted |
 | F-016 | Spec ambiguity | Receiver behaviour when a transmission ends without EoT | open |
+| F-017 | Spec ambiguity | RRC filter gain, and where the ±0.8/±2.4 kHz deviations are measured | open |
+| F-018 | Spec ambiguity | RRC filter is only partly fixed ("recommended", "should", no tap formula) | open |
+| F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
@@ -266,6 +269,60 @@ Found while reading; these areas get vectors in Phase 2.
 - **go-m17 v0.10.4:** delivers the packet.
 
 ---
+
+## F-017: RRC gain and the deviation reference
+
+- **Spec:** §1.2, table "Dibit Symbol Mapping to 4FSK Deviation": +3 → +2.4
+  kHz, +1 → +0.8 kHz, −1 → −0.8 kHz, −3 → −2.4 kHz. §1.3: impulses pass
+  "through a root-raised-cosine (alpha=0.5) shaping filter before frequency
+  modulation at the transmitter and again after frequency demodulation at
+  the receiver."
+- **Ambiguity:** a root-raised-cosine filter alone does not have zero
+  intersymbol interference, so the transmitted frequency at a symbol instant
+  is not exactly ±0.8 or ±2.4 kHz; it overshoots and varies with the
+  neighbouring symbols. The table could mean (a) the instantaneous deviation
+  of the transmitter at symbol instants, which RRC shaping cannot meet, or
+  (b) the deviation per symbol unit, so the ideal values appear after the
+  receiver's matched RRC (full raised cosine, zero ISI). The filter's gain is
+  not stated either, so (b) also needs a normalisation.
+- **Proposed reading:** (b). Taps normalised to unit energy (sum of squares 1)
+  so that TX RRC followed by RX RRC is a raised cosine with peak 1, and the
+  symbol values ±1, ±3 return exactly at symbol centres; 800 Hz per symbol
+  unit. Baseband vectors state the gain in their sidecar. Not yet confirmed
+  with N1ADJ.
+- **Candidate spec issue:** say which reading is meant and give the filter
+  gain.
+
+## F-018: RRC filter only partly fixed
+
+- **Spec:** §1.3: alpha 0.5; "Upsampling by a factor of 10 is recommended
+  (48000 samples/s)"; the filter "should span at least 8 symbols (81 taps at
+  the recommended upsample rate)."
+- **Open:** the tap formula (presumably the standard RRC impulse response),
+  its value at t = 0 and t = ±T/(4α), truncation or windowing, and any span
+  above 8 symbols are left to the implementer. Other sample rates are
+  allowed. REQUIREMENTS.md's 24 kHz (5 samples per symbol, 41 taps for 8
+  symbols) is not in the spec.
+- **Effect:** two conforming transmitters can produce different samples, so a
+  baseband *encode* vector cannot be judged sample for sample. Baseband
+  vectors will be decode vectors, with the taps used published (as
+  REQUIREMENTS.md asks).
+
+## F-019: No receiver requirements at the physical layer
+
+- **Spec:** silent on receiver sensitivity or BER targets, carrier frequency
+  tolerance, symbol clock tolerance and timing recovery. §1.2 fixes the
+  polarity (+3 is a positive deviation); nothing says whether a receiver
+  should also accept an inverted signal, which some radios' discriminator
+  outputs produce.
+- **Effect:** impairment vectors (noise, frequency offset, timing offset,
+  deviation error, inverted polarity) cannot be judged on spec grounds.
+  Proposed: an impaired transmission is `corrected_or_reject` (decode it
+  correctly or not at all; never return wrong data as good, which the CRCs
+  make checkable), and the harness reports per-impairment pass rates for
+  information.
+- **Candidate spec issue:** minimum receiver requirements, or at least the
+  frequency and clock tolerances a transmitter must meet.
 
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 
