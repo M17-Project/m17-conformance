@@ -40,6 +40,7 @@ entry), **noted** (no action proposed).
 | F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
 | F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
 | F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
+| F-107 | go-m17 API | No public API to decode or produce baseband samples; Layer 5 cannot be run | open |
 | F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
 | F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
 | F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
@@ -502,7 +503,26 @@ Found while reading; these areas get vectors in Phase 2.
   other than 0. Receivers use the transmitted LICH_CNT, so they are
   unaffected. Noted; no vector.
 
-## F-201: libm17 `decode_LSF` aborts
+## F-107: go-m17 has no public baseband API
+
+- **Found writing the Layer 5 adapter** (v0.10.4, `modem` package read
+  2026-12-05, after the generator commit `804a23d`).
+- The receiver's sync search, timing and payload extraction are in the
+  unexported `processSymbolStream`, reached only through the `CC1200` and
+  `SX1255` modem types, which need a serial port, GPIO pins or an ALSA
+  device. The RRC taps (`rrcTaps5`) are unexported, so the exported pieces
+  (`NewSampleToSymbol`, `NewTXPulseShaper`, `NewSymbolToSample`) can only
+  be used with taps the caller supplies. The transmitter's baseband is
+  likewise produced only inside the modem types.
+- **Effect:** the adapter replies `unsupported` to `baseband_decode` and
+  `baseband_encode`, so none of the 81 Layer 5 vectors run. Supplying taps
+  or rebuilding the pipeline in the adapter would test the adapter, not the
+  library.
+- **Suggestion:** export a sample-level receiver (samples in, frames or soft
+  bits out, at a stated sample rate and scale) and a transmitter
+  (transmission in, baseband samples out). Useful beyond testing, for SDR
+  and file-based tools.
+
 
 **Closed (2026-12-04, N1ADJ):** `5b3ea2f` was an old local checkout. Fixed in
 `49c3010`; not to be raised. F-202, F-203 and F-205 likewise.
