@@ -13,7 +13,7 @@
     "2.9 Packet Mode",
     "2.9.1 Packet Frames"
   ],
-  "description": "packet transmission at 48 kHz with deviation scaled by 1.1 (outer symbols at ±2640 Hz). The spec sets no tolerance for this, so the receiver may reject it, but must not deliver wrong data.",
+  "description": "packet transmission at 48 kHz with deviation scaled by 1.1 (outer symbols at ±2640 Hz). The spec sets no tolerance for this, so the receiver may deliver all of it, part of it or none of it, but everything it delivers must be right (no_wrong_data; FINDINGS.md F-021).",
   "tags": [
     "baseband",
     "interop",
@@ -26,6 +26,7 @@
     "unit": "hz"
   },
   "expected": {
+    "fns": [],
     "lsf": {
       "hex": "00004b13d10600004b13d12e00000000000000000000000000000000a09f",
       "bits": 240
@@ -36,31 +37,20 @@
     "packet_data": {
       "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f726d616e636520766563746f72732e2037332100",
       "bits": 360
-    }
+    },
+    "payloads": []
   },
   "stages": [
     "lsf",
     "lsf_crc_ok",
     "packet_complete",
     "packet_crc_ok",
-    "packet_data"
+    "packet_data",
+    "fns",
+    "payloads"
   ],
-  "required": [
-    "lsf",
-    "lsf_crc_ok",
-    "packet_complete",
-    "packet_crc_ok",
-    "packet_data"
-  ],
-  "decoder_expectation": "corrected_or_reject",
-  "alternatives": [
-    {
-      "packet_complete": false
-    },
-    {
-      "packet_crc_ok": false
-    }
-  ],
+  "required": [],
+  "decoder_expectation": "no_wrong_data",
   "annotations": {
     "duration_s": 0.2041875,
     "filter": "RRC alpha 0.5, span 8 symbols, 81 taps (baseband/rrc-taps.json)",

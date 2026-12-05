@@ -35,7 +35,7 @@ entry), **noted** (no action proposed).
 | F-018 | Spec ambiguity | RRC filter is only partly fixed ("recommended", "should", no tap formula) | open |
 | F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
 | F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | open |
-| F-021 | Vector design | Interop vectors count "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | open: ask N1ADJ |
+| F-021 | Vector design | Interop vectors counted "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | decided: `no_wrong_data` |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
@@ -332,7 +332,7 @@ Found while reading; these areas get vectors in Phase 2.
   outputs produce.
 - **Effect:** impairment vectors (frequency offset, clock error, deviation
   error, inverted polarity, noise) cannot be judged on spec grounds. They are
-  `corrected_or_reject` and tagged `interop`, and the harness reports
+  `no_wrong_data` (F-021) and tagged `interop`, and the harness reports
   per-impairment results for information. Transmitter checks (deviation,
   polarity, shaping, symbol rate) are reported against tolerances this
   project states, not judged (N1ADJ, 2026-12-05). See
@@ -382,6 +382,27 @@ Found while reading; these areas get vectors in Phase 2.
   - (c) Keep as is, and read these failures as "not received".
   - (b) matches the stated intent best. It would also make F-305 (OpenRTX
     repeating frames) fail on wrong FNs rather than on order.
+- **Decided (N1ADJ, 2026-12-05): (b).** New `decoder_expectation`
+  `no_wrong_data`, used by all 84 interop vectors
+  (`cmd/m17harness/nowrong.go`). Nothing is required. For what is delivered:
+  - FNs and payloads are taken as pairs, and must be a subsequence of the
+    transmitted ones (in order, none repeated or invented).
+  - A boolean may be false, but true only where expected.
+  - Anything else must be exact.
+  - Each vector also states what its transmission does not carry: packet
+    vectors expect empty `fns`/`payloads`, voice vectors
+    `packet_complete: false`. So a stream frame delivered from a packet
+    transmission, or a packet from a stream, is wrong data.
+  - The message says how much was delivered, for example "no wrong data;
+    partial: fns+payloads 7 of 12".
+
+  This replaced `corrected_or_reject` and the reject alternatives on those
+  vectors; no expected value changed. Results:
+  - go-m17 v0.10.5: Layer 5 108 pass, 0 fail (was 97 pass, 11 fail).
+  - OpenRTX: 50 pass, 4 fail (was 51 pass, 3 fail), all F-305. The new
+    fourth is `voice-24k-inverted`: OpenRTX delivered a cleared frame (FN 0,
+    zero payload), which the old `lsf_crc_ok: false` alternative let
+    through.
 
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 
@@ -581,7 +602,8 @@ Found while reading; these areas get vectors in Phase 2.
   24 kHz native, other rates resampled by the library) and
   `modem.StreamBaseband` / `PacketBaseband` (Hz out at 24 kHz). The CC1200
   and SX1255 modems use the same functions. The adapter now runs Layer 5:
-  97 pass, 11 fail (F-021, F-110), 13 skip (BERT), 2 info (F-109).
+  97 pass, 11 fail (F-021, F-110), 13 skip (BERT), 2 info (F-109). After
+  F-021's decision: 108 pass, 0 fail.
 
 ## F-108: go-m17 `modem` package does not build as a dependency
 
@@ -622,7 +644,7 @@ Found while reading; these areas get vectors in Phase 2.
   nothing decoded (no LSF, no frames). ±250 and ±500 Hz decode correctly.
   OpenRTX decodes all of them, ±2000 Hz included.
 - **Judged:** not wrong data, so the voice vectors pass as rejections. The
-  packet vectors fail only because of F-021.
+  packet vectors failed only because of F-021, and pass since its decision.
 - **Why it matters:** ±1000 Hz is about 2.3 ppm at 435 MHz, within the
   frequency error of ordinary amateur radios. Two such radios can be 1 kHz
   apart. The vectors model the offset as a constant added after the
@@ -768,8 +790,9 @@ It does not explain F-302 to F-304, and it does not affect this adapter.
 The adapter calls `init()` before `start()`, and the stray calls reach its
 no-op stubs. This is not a conformance finding and is not tracked here.
 
-Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
-`baseband/interop` vectors at 24 kHz (F-305). Layers 1 to 4 have no failures.
+Results: 297 pass, 4 fail, 629 skipped, 10 recorded (after F-021; before
+it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
+24 kHz (F-305). Layers 1 to 4 have no failures.
 
 ## F-301: OpenRTX callsign text for special addresses
 
@@ -844,6 +867,11 @@ Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
     9, 0x800B; 5 repeats.
   - `baseband/interop/packet-24k-inverted`: two stream frames with FN 0 and
     an all-zero payload, from a packet transmission.
+  - `baseband/interop/voice-24k-inverted`: one stream frame with FN 0 and an
+    all-zero payload (the cleared frame). This failed only once F-021's
+    `no_wrong_data` replaced the old reject alternative.
+  - In each, the first frame delivered is the cleared frame (FN 0, zeros),
+    not the transmitted frame 0.
 - **Observed:** after a frame whose sync burst says stream,
   `decodeFrame()` returns `FrameType::STREAM` even when the frame was not
   decoded. `getStreamFrame()` then returns the previous frame again, or the

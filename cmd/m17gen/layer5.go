@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"log"
+	"maps"
 	"math"
 	"slices"
 
@@ -26,7 +27,6 @@ type bbTx struct {
 	inputs   map[string]any // tx_encode inputs
 	expected map[string]any // tx_decode outputs
 	stages   []string
-	reject   []map[string]any // what "not decoded" looks like
 	secs     []string
 	ann      map[string]any
 }
@@ -47,7 +47,6 @@ func bbTransmissions() []bbTx {
 		expected: map[string]any{"lsf": vector.FromBytes(r.LSF), "lsf_crc_ok": true,
 			"fns": fnList(r.FNs), "payloads": bytesList(r.Payloads), "eos": true},
 		stages: []string{"lsf", "lsf_crc_ok", "fns", "payloads", "eos"},
-		reject: []map[string]any{{"lsf_crc_ok": false}, {"fns": []int{}}},
 		secs:   []string{secStreamMode, secStream},
 		ann:    map[string]any{"layer3_vector": "tx/encode/voice-12-frames"},
 	})
@@ -69,7 +68,6 @@ func bbTransmissions() []bbTx {
 		expected: map[string]any{"lsf": vector.FromBytes(plsf), "lsf_crc_ok": true,
 			"packet_complete": true, "packet_crc_ok": true, "packet_data": vector.FromBytes(data)},
 		stages: []string{"lsf", "lsf_crc_ok", "packet_complete", "packet_crc_ok", "packet_data"},
-		reject: []map[string]any{{"packet_complete": false}, {"packet_crc_ok": false}},
 		secs:   []string{secPacketMode, secPacket},
 		ann:    map[string]any{"layer3_vector": "tx/encode/packet-sms-typical"},
 	})
@@ -260,7 +258,25 @@ func (g *generator) bbInterop(tx bbTx) {
 	}
 }
 
+// interopExpected adds to a transmission's expected outputs what it does not
+// carry, so that no_wrong_data can catch a receiver that delivers it: a
+// packet transmission has no stream frames, a stream has no packet.
+func interopExpected(tx bbTx) (map[string]any, []string) {
+	exp := maps.Clone(tx.expected)
+	stages := slices.Clone(tx.stages)
+	if _, ok := exp["fns"]; !ok {
+		exp["fns"], exp["payloads"] = []int{}, []any{}
+		stages = append(stages, "fns", "payloads")
+	}
+	if _, ok := exp["packet_complete"]; !ok {
+		exp["packet_complete"] = false
+		stages = append(stages, "packet_complete")
+	}
+	return exp, stages
+}
+
 func (g *generator) bbInteropRate(tx bbTx, rate int) {
+	expected, stages := interopExpected(tx)
 	for _, im := range impairments() {
 		b := m17.Baseband{Pulse: m17.NewPulse(rate, 8), PadSymbols: padSymbols, Imp: im.imp}
 		y := b.Modulate(tx.sym)
@@ -279,14 +295,15 @@ func (g *generator) bbInteropRate(tx bbTx, rate int) {
 			ID: id, Layer: 5, Mode: "decode", Op: "baseband_decode",
 			SpecSections: append(slices.Clone(bbSecs), tx.secs...),
 			Description: fmt.Sprintf("%s transmission at %d kHz with %s. The spec sets no tolerance for this, so the receiver "+
-				"may reject it, but must not deliver wrong data.", tx.id, rate/1000, im.desc),
-			Tags:               []string{"baseband", "interop", tx.id},
-			Inputs:             bbInputs(file, rate, len(y)),
-			Expected:           tx.expected,
-			Stages:             tx.stages,
-			Required:           tx.stages,
-			Alternatives:       tx.reject,
-			DecoderExpectation: "corrected_or_reject",
+				"may deliver all of it, part of it or none of it, but everything it delivers must be right "+
+				"(no_wrong_data; FINDINGS.md F-021).", tx.id, rate/1000, im.desc),
+			Tags:     []string{"baseband", "interop", tx.id},
+			Inputs:   bbInputs(file, rate, len(y)),
+			Expected: expected,
+			Stages:   stages,
+			// Nothing is required: missing output is not wrong data.
+			Required:           []string{},
+			DecoderExpectation: "no_wrong_data",
 			Annotations:        ann,
 		}
 		if im.imp.SNRdB != 0 {

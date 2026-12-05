@@ -77,8 +77,9 @@ About 3 × 2 × 2 × 3 = 36 vectors, a few MB.
 ### 4. Interoperability vectors (`baseband_decode`, reported)
 
 Differences between real conforming radios that the spec does not bound.
-`decoder_expectation: corrected_or_reject` (decoded correctly, or not at all)
-and tagged `interop`; the harness reports a table of pass/reject/wrong per
+`decoder_expectation: no_wrong_data` (anything may be lost, nothing delivered
+may be wrong; first `corrected_or_reject`, changed by N1ADJ's decision on
+F-021) and tagged `interop`; the harness reports a table of pass/reject/wrong per
 impairment and level. These become evidence for the F-017/F-019 spec issues.
 
 | Impairment | Levels |

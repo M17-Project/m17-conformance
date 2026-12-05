@@ -151,6 +151,9 @@ No listing text was copied or transliterated into this repository.
 | libm17 | `1.4.4+6da6f3d` | same, adapter uses the documented constants | 694 pass, 0 fail, 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
 | OpenRTX | `95f7c420` | `adapters/openrtx` (cgo, M17 sources built from `git archive`, separate executable); baseband input at 4 s16 per Hz | 298 pass, 3 fail (F-305), 0 error, 629 skip, 10 info of 940 | Phase 3. `crosscheck/openrtx.json` |
 | `github.com/jancona/m17` | v0.10.5 | `adapters/go-m17`, now with Layer 5 through the library's baseband API (`replace` for its alsa fork, F-108) | 826 pass, 24 fail (F-101 ×11, F-104 ×2, F-021/F-110 ×11), 0 error, 71 skip, 19 info of 940 | Phase 3. `crosscheck/go-m17.json` |
+| `github.com/jancona/m17` | v0.10.5 | same, after F-021 (`no_wrong_data` for interop vectors) | 837 pass, 13 fail (F-101 ×11, F-104 ×2), 0 error, 71 skip, 19 info of 940 | `crosscheck/go-m17.json` |
+| OpenRTX | `95f7c420` | same, after F-021 | 297 pass, 4 fail (F-305), 0 error, 629 skip, 10 info of 940 | `crosscheck/openrtx.json` |
+| libm17 | `1.4.4+6da6f3d` | same, after F-021 (no Layer 5) | 694 pass, 0 fail, 0 error, 235 skip, 11 info of 940 | `crosscheck/libm17.json` |
 
 ## Later changes
 

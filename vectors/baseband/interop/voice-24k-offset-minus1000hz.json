@@ -13,7 +13,7 @@
     "2.8 Stream Mode",
     "2.8.1 Stream Frames"
   ],
-  "description": "voice transmission at 24 kHz with carrier frequency offset of -1000 Hz (a constant -1000 Hz after the discriminator). The spec sets no tolerance for this, so the receiver may reject it, but must not deliver wrong data.",
+  "description": "voice transmission at 24 kHz with carrier frequency offset of -1000 Hz (a constant -1000 Hz after the discriminator). The spec sets no tolerance for this, so the receiver may deliver all of it, part of it or none of it, but everything it delivers must be right (no_wrong_data; FINDINGS.md F-021).",
   "tags": [
     "baseband",
     "interop",
@@ -46,6 +46,7 @@
       "bits": 240
     },
     "lsf_crc_ok": true,
+    "packet_complete": false,
     "payloads": [
       {
         "hex": "000102030405060708090a0b0c0d0e0f",
@@ -102,24 +103,11 @@
     "lsf_crc_ok",
     "fns",
     "payloads",
-    "eos"
+    "eos",
+    "packet_complete"
   ],
-  "required": [
-    "lsf",
-    "lsf_crc_ok",
-    "fns",
-    "payloads",
-    "eos"
-  ],
-  "decoder_expectation": "corrected_or_reject",
-  "alternatives": [
-    {
-      "lsf_crc_ok": false
-    },
-    {
-      "fns": []
-    }
-  ],
+  "required": [],
+  "decoder_expectation": "no_wrong_data",
   "annotations": {
     "duration_s": 0.6042083333333333,
     "filter": "RRC alpha 0.5, span 8 symbols, 41 taps (baseband/rrc-taps.json)",

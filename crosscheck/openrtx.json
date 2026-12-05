@@ -41,7 +41,6 @@
     "baseband/interop/voice-24k-deviation-x090",
     "baseband/interop/voice-24k-deviation-x110",
     "baseband/interop/voice-24k-deviation-x120",
-    "baseband/interop/voice-24k-inverted",
     "baseband/interop/voice-24k-noise-15db",
     "baseband/interop/voice-24k-noise-20db",
     "baseband/interop/voice-24k-offset-minus1000hz",

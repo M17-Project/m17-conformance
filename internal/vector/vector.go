@@ -107,7 +107,10 @@ type Vector struct {
 	// compared only when the adapter provides them.
 	Required []string `json:"required"`
 	// DecoderExpectation, for decode vectors: "exact", "corrected",
-	// "flag_error", "reject", "corrected_or_reject" or "unspecified".
+	// "flag_error", "reject", "corrected_or_reject", "no_wrong_data" (all,
+	// part or none of the expected output may be delivered, but what is
+	// delivered must be right; used for interop vectors, F-021) or
+	// "unspecified".
 	DecoderExpectation string `json:"decoder_expectation,omitempty"`
 	// Alternatives are other acceptable results. If the outputs do not match
 	// Expected, the vector still passes when every key of one alternative is

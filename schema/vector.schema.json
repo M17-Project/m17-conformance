@@ -37,7 +37,7 @@
     "stages": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "decoder_expectation": {
-      "enum": ["exact", "corrected", "flag_error", "reject", "corrected_or_reject", "unspecified"]
+      "enum": ["exact", "corrected", "flag_error", "reject", "corrected_or_reject", "no_wrong_data", "unspecified"]
     },
     "alternatives": {
       "description": "Other acceptable results: the vector passes if every key of one alternative is in the outputs with the same value.",

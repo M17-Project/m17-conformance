@@ -394,6 +394,9 @@ func judge(v *vector.Vector, outputs map[string]any, r Result) Result {
 		r.Message = "decoder output recorded; the vector does not define a correct result"
 		return r
 	}
+	if v.DecoderExpectation == "no_wrong_data" {
+		return judgeNoWrongData(v, outputs, r)
+	}
 	for _, stage := range v.Stages {
 		got, ok := outputs[stage]
 		if !ok {

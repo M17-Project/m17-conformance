@@ -41,7 +41,7 @@ RF layer the same way as every other implementation.
 | 4 | `tx_decode` | decode | 15 | Bad packet CRC, missing or extra frames, no EoT, cut-off transmissions, reserved TYPE values |
 | 4 | `bert_receive` | decode | 5 | BERT receiver: sync, joining mid-sequence, error counts |
 | 5 | `baseband_decode` | decode | 36 | Clean baseband from conforming transmitters: 48 and 24 kHz, RRC span 8 and 16, three symbol phases; voice, packet, BERT |
-| 5 | `baseband_decode` | decode | 84 | Interoperability (tag `interop`), at 48 and 24 kHz: frequency offset, clock error, deviation scale, inverted polarity, light noise. Decode correctly or reject; the spec sets no tolerances (F-019) |
+| 5 | `baseband_decode` | decode | 84 | Interoperability (tag `interop`), at 48 and 24 kHz: frequency offset, clock error, deviation scale, inverted polarity, light noise. `no_wrong_data`: anything may be lost, nothing delivered may be wrong; the spec sets no tolerances (F-019, F-021) |
 | 5 | `baseband_encode` | encode | 3 | The implementation's transmitter baseband, measured against stated tolerances; reported, not judged |
 
 Layer 2 encode vectors record every stage, so a failing implementation can see
@@ -294,7 +294,7 @@ every file against them.
 | `expected` | Outputs to compare |
 | `stages` | `expected` keys in processing order |
 | `required` | Keys the adapter must return |
-| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good) or `unspecified` |
+| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good), `no_wrong_data` (deliver all, part or none of it, but everything delivered must be right: interop vectors, F-021) or `unspecified` |
 | `alternatives` | Optional list of other acceptable results; the vector passes if every key of one alternative matches |
 | `tolerances` | For measured results (`baseband_encode`): accepted `min`/`max` per measurement |
 | `seed` | Seed for any randomized part (error positions, random data, noise) |
