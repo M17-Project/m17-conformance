@@ -99,6 +99,9 @@ No listing text was copied or transliterated into this repository.
   `ef3c6b40` and M17Client `68432cfc`. It contains no code, constants or
   algorithm descriptions; one possible OpenRTX issue was flagged without
   detail and was not followed up here. No generator or vector change.
+  N1ADJ later said (2026-12-05) that it is a modulator bug relevant only to
+  OpenRTX's Linux emulator; no details were passed on (FINDINGS.md, the
+  OpenRTX section).
 - **OpenRTX headers read (2026-12-05).** Under the CLAUDE.md exception
   N1ADJ added that day, for the adapter only, at `95f7c420` with
   `git show <commit>:<path>`:

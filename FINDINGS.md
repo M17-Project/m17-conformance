@@ -51,7 +51,7 @@ entry), **noted** (no action proposed).
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
 | F-302 | OpenRTX vs spec | `Modulator` sends a 160 ms preamble (header: 80 ms; spec: 40 ms) | open |
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
-| F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open: ask N1ADJ |
+| F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
 | F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
 
 ---
@@ -660,6 +660,15 @@ M17 headers and the interface survey (PROVENANCE.md). The baseband input
 scale is the adapter's default of 4 s16 units per Hz, with `invertPhase`
 false.
 
+**Transmitter results come from the Linux emulator's code path.** The
+adapter builds with `PLATFORM_LINUX`, the define OpenRTX's Linux emulator
+uses, and that path is where `Modulator` writes its output file. The
+interface survey flagged one possible issue in the Modulator. N1ADJ says
+(2026-12-05) it is a modulator bug that matters only for the Linux
+emulator. Its details were not passed on, so it is unknown whether it
+causes F-302, F-303 or F-304, which were all seen on that path. Treat them
+as emulator-build results, not radio firmware results, until it is known.
+
 Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
 `baseband/interop` vectors at 24 kHz (F-305). Layers 1 to 4 have no failures.
 
@@ -723,8 +732,9 @@ Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
 - **Not known from outside:** whether each platform's radio hardware
   inverts one path, which the per-platform `invertPhase` settings would
   then undo. The harness does not judge polarity for output in s16 units.
-- **Ask N1ADJ:** the interface survey noted "one possible issue" in the
-  Modulator section; it may be this.
+- **Not the survey's flagged issue** (N1ADJ, 2026-12-05). That one is a
+  modulator bug relevant only to the Linux emulator, the same build path as
+  this adapter's (see the note above F-301).
 
 ## F-305: OpenRTX `FrameDecoder` repeats the previous stream frame
 
