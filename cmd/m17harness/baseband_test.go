@@ -62,6 +62,21 @@ func TestJudgeTransmitter(t *testing.T) {
 			t.Errorf("%s: %s %q, want message containing %q", c.name, r.Status, r.Message, c.msg)
 		}
 	}
+
+	// Output in the implementation's own unit: inverted and at s16 level,
+	// but only the unit-free measurements are compared.
+	b := m17.Baseband{Pulse: m17.NewPulse(48000, 8), PadSymbols: 5, Imp: m17.Impairments{Invert: true, DevScale: 9}}
+	f := writeF32(t, b.Modulate(want))
+	r := judgeTransmitter(v, map[string]any{"sample_rate": 48000.0, "unit": "s16"}, f, Result{})
+	if r.Status != Info || !strings.HasPrefix(r.Message, "within all 4 stated tolerances; output in s16") {
+		t.Errorf("s16: %s %q", r.Status, r.Message)
+	}
+	if got := r.Outputs["s16_per_unit"].(float64); math.Abs(got-7200) > 10 {
+		t.Errorf("s16_per_unit %g, want 7200", got)
+	}
+	if _, ok := r.Outputs["hz_per_unit"]; ok {
+		t.Error("hz_per_unit reported for s16 output")
+	}
 }
 
 func TestPrepareInputs(t *testing.T) {

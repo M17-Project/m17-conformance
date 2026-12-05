@@ -121,5 +121,10 @@
     "symbol_phase": 0,
     "symbols": 2880
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/OpenRTX/OpenRTX",
+      "version": "95f7c420"
+    }
+  ]
 }

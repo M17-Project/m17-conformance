@@ -251,14 +251,21 @@ func impairments() []impairment {
 
 // bbInterop: differences between real conforming radios that the spec does
 // not bound (FINDINGS.md F-019). Judged only as "decoded correctly, or not
-// at all"; results are for information.
+// at all"; results are for information. Both sample rates, because receivers
+// take one or the other (OpenRTX and MMDVM sample at 24 kHz) and resampling
+// in an adapter would add a step that is not the implementation's.
 func (g *generator) bbInterop(tx bbTx) {
-	const rate = 48000
+	for _, rate := range bbRates {
+		g.bbInteropRate(tx, rate)
+	}
+}
+
+func (g *generator) bbInteropRate(tx bbTx, rate int) {
 	for _, im := range impairments() {
 		b := m17.Baseband{Pulse: m17.NewPulse(rate, 8), PadSymbols: padSymbols, Imp: im.imp}
 		y := b.Modulate(tx.sym)
 		m, ok := selfCheck(y, rate, tx)
-		id := fmt.Sprintf("baseband/interop/%s-%s", tx.id, im.id)
+		id := fmt.Sprintf("baseband/interop/%s-%dk-%s", tx.id, rate/1000, im.id)
 		file := id + ".f32"
 		g.files[file] = f32(y)
 		ann := bbAnn(tx, b, len(y))
@@ -271,8 +278,8 @@ func (g *generator) bbInterop(tx bbTx) {
 		v := &vector.Vector{
 			ID: id, Layer: 5, Mode: "decode", Op: "baseband_decode",
 			SpecSections: append(slices.Clone(bbSecs), tx.secs...),
-			Description: fmt.Sprintf("%s transmission at 48 kHz with %s. The spec sets no tolerance for this, so the receiver "+
-				"may reject it, but must not deliver wrong data.", tx.id, im.desc),
+			Description: fmt.Sprintf("%s transmission at %d kHz with %s. The spec sets no tolerance for this, so the receiver "+
+				"may reject it, but must not deliver wrong data.", tx.id, rate/1000, im.desc),
 			Tags:               []string{"baseband", "interop", tx.id},
 			Inputs:             bbInputs(file, rate, len(y)),
 			Expected:           tx.expected,

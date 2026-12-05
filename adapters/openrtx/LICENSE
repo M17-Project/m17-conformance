@@ -1,0 +1,11 @@
+adapters/openrtx links code from OpenRTX (https://github.com/OpenRTX/OpenRTX),
+which is licensed under the GNU General Public License, version 3 or later.
+The code in this directory is therefore licensed under the
+
+    GNU General Public License, version 3 or (at your option) any later
+    version (SPDX: GPL-3.0-or-later).
+
+The full licence text is at https://www.gnu.org/licenses/gpl-3.0.txt
+
+This licence covers only this directory. The rest of the repository is MIT
+(code) and CC0 (vectors); nothing outside this directory links OpenRTX.

@@ -2016,6 +2016,10 @@
     {
       "implementation": "github.com/jancona/m17",
       "version": "v0.10.4"
+    },
+    {
+      "implementation": "github.com/OpenRTX/OpenRTX",
+      "version": "95f7c420"
     }
   ]
 }

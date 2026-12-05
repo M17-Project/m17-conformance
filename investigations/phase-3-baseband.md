@@ -89,7 +89,8 @@ impairment and level. These become evidence for the F-017/F-019 spec issues.
 | Inverted polarity | one per transmission |
 | Noise (audio domain, Gaussian, Es/N0 at the matched filter) | 20 dB, 15 dB only (about 0.001% and 1% symbol errors), as a sanity check that decoders do not need a perfect signal. 12 dB (5% symbol errors) was dropped as a quality test |
 
-At 48 kHz, voice and packet transmissions. About 40 vectors.
+At 48 and 24 kHz, voice and packet transmissions: 84 vectors. (First 48 kHz
+only; 24 kHz added for the OpenRTX adapter, whose demodulator takes 24 kHz.)
 
 ### 5. Transmitter checks (`baseband_encode`, reported with a stated tolerance)
 

@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "baseband/interop/packet-24k-deviation-x110",
+  "layer": 5,
+  "mode": "decode",
+  "op": "baseband_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.1 4-level Frequency-shift Keying Modulation",
+    "1.2 Dibit, Symbol, and Frequency-shift",
+    "1.3 4FSK Generation",
+    "1.4 Transmission",
+    "2.9 Packet Mode",
+    "2.9.1 Packet Frames"
+  ],
+  "description": "packet transmission at 24 kHz with deviation scaled by 1.1 (outer symbols at ±2640 Hz). The spec sets no tolerance for this, so the receiver may reject it, but must not deliver wrong data.",
+  "tags": [
+    "baseband",
+    "interop",
+    "packet"
+  ],
+  "inputs": {
+    "sample_rate": 24000,
+    "samples": 4901,
+    "samples_file": "baseband/interop/packet-24k-deviation-x110.f32",
+    "unit": "hz"
+  },
+  "expected": {
+    "lsf": {
+      "hex": "00004b13d10600004b13d12e00000000000000000000000000000000a09f",
+      "bits": 240
+    },
+    "lsf_crc_ok": true,
+    "packet_complete": true,
+    "packet_crc_ok": true,
+    "packet_data": {
+      "hex": "0548656c6c6f2066726f6d20746865204d313720636f6e666f726d616e636520766563746f72732e2037332100",
+      "bits": 360
+    }
+  },
+  "stages": [
+    "lsf",
+    "lsf_crc_ok",
+    "packet_complete",
+    "packet_crc_ok",
+    "packet_data"
+  ],
+  "required": [
+    "lsf",
+    "lsf_crc_ok",
+    "packet_complete",
+    "packet_crc_ok",
+    "packet_data"
+  ],
+  "decoder_expectation": "corrected_or_reject",
+  "alternatives": [
+    {
+      "packet_complete": false
+    },
+    {
+      "packet_crc_ok": false
+    }
+  ],
+  "annotations": {
+    "duration_s": 0.20420833333333333,
+    "filter": "RRC alpha 0.5, span 8 symbols, 41 taps (baseband/rrc-taps.json)",
+    "first_symbol_centre_s": 0.0020833333333333333,
+    "format": "raw little-endian float32, mono, instantaneous frequency deviation in Hz",
+    "impairment": "deviation scaled by 1.1 (outer symbols at ±2640 Hz)",
+    "layer3_vector": "tx/encode/packet-sms-typical",
+    "padding": "10 symbol periods of silence before and after",
+    "reference_receiver": "recovers every symbol (data-aided; FINDINGS.md F-019)",
+    "symbols": 960
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/OpenRTX/OpenRTX",
+      "version": "95f7c420"
+    }
+  ]
+}

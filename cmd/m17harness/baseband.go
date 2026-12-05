@@ -95,6 +95,21 @@ func judgeTransmitter(v *vector.Vector, outputs map[string]any, file string, r R
 		"symbol_rate_ppm": m.SymbolRatePPM,
 	}
 	out := map[string]any{"sample_rate": rate, "samples": len(y)}
+	// An adapter whose implementation states no deviation for its output
+	// reports its samples in its own unit ("s16", say). The level, the
+	// offset and the sign of a deviation then depend on hardware the
+	// implementation does not describe, so they are reported in that unit
+	// and not compared with tolerances stated in Hz.
+	unit, _ := outputs["unit"].(string)
+	notHz := map[string]bool{}
+	if unit != "" && unit != "hz" {
+		out["unit"] = unit
+		notHz = map[string]bool{"hz_per_unit": true, "offset_hz": true, "polarity": true}
+		meas[unit+"_per_unit"] = meas["hz_per_unit"]
+		meas["offset_"+unit] = meas["offset_hz"]
+		delete(meas, "hz_per_unit")
+		delete(meas, "offset_hz")
+	}
 	var keys []string
 	for k := range meas {
 		keys = append(keys, k)
@@ -105,7 +120,7 @@ func judgeTransmitter(v *vector.Vector, outputs map[string]any, file string, r R
 	for _, k := range keys {
 		out[k] = round6(meas[k])
 		tol, ok := v.Tolerances[k]
-		if !ok {
+		if !ok || notHz[k] {
 			continue
 		}
 		if tol.Contains(meas[k]) {
@@ -119,6 +134,9 @@ func judgeTransmitter(v *vector.Vector, outputs map[string]any, file string, r R
 		r.Message = fmt.Sprintf("within all %d stated tolerances", within)
 	} else {
 		r.Message = "outside stated tolerance: " + strings.Join(outside, "; ")
+	}
+	if len(notHz) > 0 {
+		r.Message += fmt.Sprintf("; output in %s, so level, offset and polarity not compared", unit)
 	}
 	return r
 }

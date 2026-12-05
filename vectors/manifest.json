@@ -2,7 +2,7 @@
   "format": 1,
   "spec_version": "2.1.1",
   "spec_commit": "9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3",
-  "count": 898,
+  "count": 940,
   "vectors": [
     {
       "id": "baseband/decode/bert-24k-span16-p000",
@@ -437,8 +437,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-clock-minus100ppm",
-      "path": "baseband/interop/packet-clock-minus100ppm.json",
+      "id": "baseband/interop/packet-24k-clock-minus100ppm",
+      "path": "baseband/interop/packet-24k-clock-minus100ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -449,8 +449,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-clock-minus2000ppm",
-      "path": "baseband/interop/packet-clock-minus2000ppm.json",
+      "id": "baseband/interop/packet-24k-clock-minus2000ppm",
+      "path": "baseband/interop/packet-24k-clock-minus2000ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -461,8 +461,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-clock-minus500ppm",
-      "path": "baseband/interop/packet-clock-minus500ppm.json",
+      "id": "baseband/interop/packet-24k-clock-minus500ppm",
+      "path": "baseband/interop/packet-24k-clock-minus500ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -473,8 +473,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-clock-plus100ppm",
-      "path": "baseband/interop/packet-clock-plus100ppm.json",
+      "id": "baseband/interop/packet-24k-clock-plus100ppm",
+      "path": "baseband/interop/packet-24k-clock-plus100ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -485,8 +485,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-clock-plus2000ppm",
-      "path": "baseband/interop/packet-clock-plus2000ppm.json",
+      "id": "baseband/interop/packet-24k-clock-plus2000ppm",
+      "path": "baseband/interop/packet-24k-clock-plus2000ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -497,8 +497,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-clock-plus500ppm",
-      "path": "baseband/interop/packet-clock-plus500ppm.json",
+      "id": "baseband/interop/packet-24k-clock-plus500ppm",
+      "path": "baseband/interop/packet-24k-clock-plus500ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -509,8 +509,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-deviation-x080",
-      "path": "baseband/interop/packet-deviation-x080.json",
+      "id": "baseband/interop/packet-24k-deviation-x080",
+      "path": "baseband/interop/packet-24k-deviation-x080.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -521,8 +521,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-deviation-x090",
-      "path": "baseband/interop/packet-deviation-x090.json",
+      "id": "baseband/interop/packet-24k-deviation-x090",
+      "path": "baseband/interop/packet-24k-deviation-x090.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -533,8 +533,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-deviation-x110",
-      "path": "baseband/interop/packet-deviation-x110.json",
+      "id": "baseband/interop/packet-24k-deviation-x110",
+      "path": "baseband/interop/packet-24k-deviation-x110.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -545,8 +545,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-deviation-x120",
-      "path": "baseband/interop/packet-deviation-x120.json",
+      "id": "baseband/interop/packet-24k-deviation-x120",
+      "path": "baseband/interop/packet-24k-deviation-x120.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -557,8 +557,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-inverted",
-      "path": "baseband/interop/packet-inverted.json",
+      "id": "baseband/interop/packet-24k-inverted",
+      "path": "baseband/interop/packet-24k-inverted.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -569,8 +569,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-noise-15db",
-      "path": "baseband/interop/packet-noise-15db.json",
+      "id": "baseband/interop/packet-24k-noise-15db",
+      "path": "baseband/interop/packet-24k-noise-15db.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -581,8 +581,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-noise-20db",
-      "path": "baseband/interop/packet-noise-20db.json",
+      "id": "baseband/interop/packet-24k-noise-20db",
+      "path": "baseband/interop/packet-24k-noise-20db.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -593,8 +593,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-minus1000hz",
-      "path": "baseband/interop/packet-offset-minus1000hz.json",
+      "id": "baseband/interop/packet-24k-offset-minus1000hz",
+      "path": "baseband/interop/packet-24k-offset-minus1000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -605,8 +605,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-minus2000hz",
-      "path": "baseband/interop/packet-offset-minus2000hz.json",
+      "id": "baseband/interop/packet-24k-offset-minus2000hz",
+      "path": "baseband/interop/packet-24k-offset-minus2000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -617,8 +617,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-minus250hz",
-      "path": "baseband/interop/packet-offset-minus250hz.json",
+      "id": "baseband/interop/packet-24k-offset-minus250hz",
+      "path": "baseband/interop/packet-24k-offset-minus250hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -629,8 +629,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-minus500hz",
-      "path": "baseband/interop/packet-offset-minus500hz.json",
+      "id": "baseband/interop/packet-24k-offset-minus500hz",
+      "path": "baseband/interop/packet-24k-offset-minus500hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -641,8 +641,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-plus1000hz",
-      "path": "baseband/interop/packet-offset-plus1000hz.json",
+      "id": "baseband/interop/packet-24k-offset-plus1000hz",
+      "path": "baseband/interop/packet-24k-offset-plus1000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -653,8 +653,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-plus2000hz",
-      "path": "baseband/interop/packet-offset-plus2000hz.json",
+      "id": "baseband/interop/packet-24k-offset-plus2000hz",
+      "path": "baseband/interop/packet-24k-offset-plus2000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -665,8 +665,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-plus250hz",
-      "path": "baseband/interop/packet-offset-plus250hz.json",
+      "id": "baseband/interop/packet-24k-offset-plus250hz",
+      "path": "baseband/interop/packet-24k-offset-plus250hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -677,8 +677,8 @@
       ]
     },
     {
-      "id": "baseband/interop/packet-offset-plus500hz",
-      "path": "baseband/interop/packet-offset-plus500hz.json",
+      "id": "baseband/interop/packet-24k-offset-plus500hz",
+      "path": "baseband/interop/packet-24k-offset-plus500hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -689,8 +689,260 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-clock-minus100ppm",
-      "path": "baseband/interop/voice-clock-minus100ppm.json",
+      "id": "baseband/interop/packet-48k-clock-minus100ppm",
+      "path": "baseband/interop/packet-48k-clock-minus100ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-clock-minus2000ppm",
+      "path": "baseband/interop/packet-48k-clock-minus2000ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-clock-minus500ppm",
+      "path": "baseband/interop/packet-48k-clock-minus500ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-clock-plus100ppm",
+      "path": "baseband/interop/packet-48k-clock-plus100ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-clock-plus2000ppm",
+      "path": "baseband/interop/packet-48k-clock-plus2000ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-clock-plus500ppm",
+      "path": "baseband/interop/packet-48k-clock-plus500ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-deviation-x080",
+      "path": "baseband/interop/packet-48k-deviation-x080.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-deviation-x090",
+      "path": "baseband/interop/packet-48k-deviation-x090.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-deviation-x110",
+      "path": "baseband/interop/packet-48k-deviation-x110.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-deviation-x120",
+      "path": "baseband/interop/packet-48k-deviation-x120.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-inverted",
+      "path": "baseband/interop/packet-48k-inverted.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-noise-15db",
+      "path": "baseband/interop/packet-48k-noise-15db.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-noise-20db",
+      "path": "baseband/interop/packet-48k-noise-20db.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-minus1000hz",
+      "path": "baseband/interop/packet-48k-offset-minus1000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-minus2000hz",
+      "path": "baseband/interop/packet-48k-offset-minus2000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-minus250hz",
+      "path": "baseband/interop/packet-48k-offset-minus250hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-minus500hz",
+      "path": "baseband/interop/packet-48k-offset-minus500hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-plus1000hz",
+      "path": "baseband/interop/packet-48k-offset-plus1000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-plus2000hz",
+      "path": "baseband/interop/packet-48k-offset-plus2000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-plus250hz",
+      "path": "baseband/interop/packet-48k-offset-plus250hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/packet-48k-offset-plus500hz",
+      "path": "baseband/interop/packet-48k-offset-plus500hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "packet"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-24k-clock-minus100ppm",
+      "path": "baseband/interop/voice-24k-clock-minus100ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -701,8 +953,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-clock-minus2000ppm",
-      "path": "baseband/interop/voice-clock-minus2000ppm.json",
+      "id": "baseband/interop/voice-24k-clock-minus2000ppm",
+      "path": "baseband/interop/voice-24k-clock-minus2000ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -713,8 +965,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-clock-minus500ppm",
-      "path": "baseband/interop/voice-clock-minus500ppm.json",
+      "id": "baseband/interop/voice-24k-clock-minus500ppm",
+      "path": "baseband/interop/voice-24k-clock-minus500ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -725,8 +977,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-clock-plus100ppm",
-      "path": "baseband/interop/voice-clock-plus100ppm.json",
+      "id": "baseband/interop/voice-24k-clock-plus100ppm",
+      "path": "baseband/interop/voice-24k-clock-plus100ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -737,8 +989,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-clock-plus2000ppm",
-      "path": "baseband/interop/voice-clock-plus2000ppm.json",
+      "id": "baseband/interop/voice-24k-clock-plus2000ppm",
+      "path": "baseband/interop/voice-24k-clock-plus2000ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -749,8 +1001,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-clock-plus500ppm",
-      "path": "baseband/interop/voice-clock-plus500ppm.json",
+      "id": "baseband/interop/voice-24k-clock-plus500ppm",
+      "path": "baseband/interop/voice-24k-clock-plus500ppm.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -761,8 +1013,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-deviation-x080",
-      "path": "baseband/interop/voice-deviation-x080.json",
+      "id": "baseband/interop/voice-24k-deviation-x080",
+      "path": "baseband/interop/voice-24k-deviation-x080.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -773,8 +1025,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-deviation-x090",
-      "path": "baseband/interop/voice-deviation-x090.json",
+      "id": "baseband/interop/voice-24k-deviation-x090",
+      "path": "baseband/interop/voice-24k-deviation-x090.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -785,8 +1037,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-deviation-x110",
-      "path": "baseband/interop/voice-deviation-x110.json",
+      "id": "baseband/interop/voice-24k-deviation-x110",
+      "path": "baseband/interop/voice-24k-deviation-x110.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -797,8 +1049,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-deviation-x120",
-      "path": "baseband/interop/voice-deviation-x120.json",
+      "id": "baseband/interop/voice-24k-deviation-x120",
+      "path": "baseband/interop/voice-24k-deviation-x120.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -809,8 +1061,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-inverted",
-      "path": "baseband/interop/voice-inverted.json",
+      "id": "baseband/interop/voice-24k-inverted",
+      "path": "baseband/interop/voice-24k-inverted.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -821,8 +1073,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-noise-15db",
-      "path": "baseband/interop/voice-noise-15db.json",
+      "id": "baseband/interop/voice-24k-noise-15db",
+      "path": "baseband/interop/voice-24k-noise-15db.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -833,8 +1085,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-noise-20db",
-      "path": "baseband/interop/voice-noise-20db.json",
+      "id": "baseband/interop/voice-24k-noise-20db",
+      "path": "baseband/interop/voice-24k-noise-20db.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -845,8 +1097,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-minus1000hz",
-      "path": "baseband/interop/voice-offset-minus1000hz.json",
+      "id": "baseband/interop/voice-24k-offset-minus1000hz",
+      "path": "baseband/interop/voice-24k-offset-minus1000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -857,8 +1109,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-minus2000hz",
-      "path": "baseband/interop/voice-offset-minus2000hz.json",
+      "id": "baseband/interop/voice-24k-offset-minus2000hz",
+      "path": "baseband/interop/voice-24k-offset-minus2000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -869,8 +1121,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-minus250hz",
-      "path": "baseband/interop/voice-offset-minus250hz.json",
+      "id": "baseband/interop/voice-24k-offset-minus250hz",
+      "path": "baseband/interop/voice-24k-offset-minus250hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -881,8 +1133,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-minus500hz",
-      "path": "baseband/interop/voice-offset-minus500hz.json",
+      "id": "baseband/interop/voice-24k-offset-minus500hz",
+      "path": "baseband/interop/voice-24k-offset-minus500hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -893,8 +1145,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-plus1000hz",
-      "path": "baseband/interop/voice-offset-plus1000hz.json",
+      "id": "baseband/interop/voice-24k-offset-plus1000hz",
+      "path": "baseband/interop/voice-24k-offset-plus1000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -905,8 +1157,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-plus2000hz",
-      "path": "baseband/interop/voice-offset-plus2000hz.json",
+      "id": "baseband/interop/voice-24k-offset-plus2000hz",
+      "path": "baseband/interop/voice-24k-offset-plus2000hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -917,8 +1169,8 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-plus250hz",
-      "path": "baseband/interop/voice-offset-plus250hz.json",
+      "id": "baseband/interop/voice-24k-offset-plus250hz",
+      "path": "baseband/interop/voice-24k-offset-plus250hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -929,8 +1181,260 @@
       ]
     },
     {
-      "id": "baseband/interop/voice-offset-plus500hz",
-      "path": "baseband/interop/voice-offset-plus500hz.json",
+      "id": "baseband/interop/voice-24k-offset-plus500hz",
+      "path": "baseband/interop/voice-24k-offset-plus500hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-clock-minus100ppm",
+      "path": "baseband/interop/voice-48k-clock-minus100ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-clock-minus2000ppm",
+      "path": "baseband/interop/voice-48k-clock-minus2000ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-clock-minus500ppm",
+      "path": "baseband/interop/voice-48k-clock-minus500ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-clock-plus100ppm",
+      "path": "baseband/interop/voice-48k-clock-plus100ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-clock-plus2000ppm",
+      "path": "baseband/interop/voice-48k-clock-plus2000ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-clock-plus500ppm",
+      "path": "baseband/interop/voice-48k-clock-plus500ppm.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-deviation-x080",
+      "path": "baseband/interop/voice-48k-deviation-x080.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-deviation-x090",
+      "path": "baseband/interop/voice-48k-deviation-x090.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-deviation-x110",
+      "path": "baseband/interop/voice-48k-deviation-x110.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-deviation-x120",
+      "path": "baseband/interop/voice-48k-deviation-x120.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-inverted",
+      "path": "baseband/interop/voice-48k-inverted.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-noise-15db",
+      "path": "baseband/interop/voice-48k-noise-15db.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-noise-20db",
+      "path": "baseband/interop/voice-48k-noise-20db.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-minus1000hz",
+      "path": "baseband/interop/voice-48k-offset-minus1000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-minus2000hz",
+      "path": "baseband/interop/voice-48k-offset-minus2000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-minus250hz",
+      "path": "baseband/interop/voice-48k-offset-minus250hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-minus500hz",
+      "path": "baseband/interop/voice-48k-offset-minus500hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-plus1000hz",
+      "path": "baseband/interop/voice-48k-offset-plus1000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-plus2000hz",
+      "path": "baseband/interop/voice-48k-offset-plus2000hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-plus250hz",
+      "path": "baseband/interop/voice-48k-offset-plus250hz.json",
+      "layer": 5,
+      "mode": "decode",
+      "op": "baseband_decode",
+      "tags": [
+        "baseband",
+        "interop",
+        "voice"
+      ]
+    },
+    {
+      "id": "baseband/interop/voice-48k-offset-plus500hz",
+      "path": "baseband/interop/voice-48k-offset-plus500hz.json",
       "layer": 5,
       "mode": "decode",
       "op": "baseband_decode",
@@ -10225,212 +10729,422 @@
       "sha256": "8f37be9f10f67e6422b8f12ac40d786841dd2a18f966f82902d872e70ae46b36"
     },
     {
-      "path": "baseband/interop/packet-clock-minus100ppm.f32",
+      "path": "baseband/interop/packet-24k-clock-minus100ppm.f32",
+      "bytes": 19604,
+      "sha256": "81755e94d36913be94f537f55a1d30e928419efea9980a1273c1ebdd4af3470d"
+    },
+    {
+      "path": "baseband/interop/packet-24k-clock-minus2000ppm.f32",
+      "bytes": 19604,
+      "sha256": "8a05bad9feafb2289a28f589f8f9da8ff6801b0798c61fbff91230cb731bb4c7"
+    },
+    {
+      "path": "baseband/interop/packet-24k-clock-minus500ppm.f32",
+      "bytes": 19604,
+      "sha256": "a25c53bdf580d835b33b60cc20124726792b88303f25fe34a90c71c052334ac9"
+    },
+    {
+      "path": "baseband/interop/packet-24k-clock-plus100ppm.f32",
+      "bytes": 19604,
+      "sha256": "843fce92745e54f41cdb132a984b304bf1547a38fff0c4800f8438c1039a53dd"
+    },
+    {
+      "path": "baseband/interop/packet-24k-clock-plus2000ppm.f32",
+      "bytes": 19604,
+      "sha256": "01db5803061e2c9df1a371047a18b3269f7a1a8a1a29185470619064609d8afe"
+    },
+    {
+      "path": "baseband/interop/packet-24k-clock-plus500ppm.f32",
+      "bytes": 19604,
+      "sha256": "01eab0e104525ddbe8dbc43df38dca4c9169e679babcb1668e5b3b9c3992e097"
+    },
+    {
+      "path": "baseband/interop/packet-24k-deviation-x080.f32",
+      "bytes": 19604,
+      "sha256": "7b08e739eb5bb14df218302d7aadc1ad98e981436ee1a63a75e491ce15288cd2"
+    },
+    {
+      "path": "baseband/interop/packet-24k-deviation-x090.f32",
+      "bytes": 19604,
+      "sha256": "1941e0693b585e436dc988c176ed40e8624781c184e0529d7fbdbbfb3a2243ec"
+    },
+    {
+      "path": "baseband/interop/packet-24k-deviation-x110.f32",
+      "bytes": 19604,
+      "sha256": "9270f1ee8cf10b85c23d8d7a0b42bebe32e9c8a7df45838ee250eb82afa00f21"
+    },
+    {
+      "path": "baseband/interop/packet-24k-deviation-x120.f32",
+      "bytes": 19604,
+      "sha256": "49ec6c9e34567d4d60073f5624848cfbdf4ccb81c7b863d40523c118bba2edaa"
+    },
+    {
+      "path": "baseband/interop/packet-24k-inverted.f32",
+      "bytes": 19604,
+      "sha256": "417f7f5d6b024ab62e01a64debb04a837b8ccaf430cdcfae322d79b63113305d"
+    },
+    {
+      "path": "baseband/interop/packet-24k-noise-15db.f32",
+      "bytes": 19604,
+      "sha256": "63be2625dd63b2217dc3aaf372a2119ddb7d9b0dc6b460a20ca059e6a96c7e4f"
+    },
+    {
+      "path": "baseband/interop/packet-24k-noise-20db.f32",
+      "bytes": 19604,
+      "sha256": "30020946fed3900963ca0ad98d84d20c623613888f207f56fa8f18814d178128"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-minus1000hz.f32",
+      "bytes": 19604,
+      "sha256": "b267e9c77c718e00d5eabb9cd38a9f6842bc095cbbdd8a48769e8b28c7291b47"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-minus2000hz.f32",
+      "bytes": 19604,
+      "sha256": "d52600f264261c8b35c1d121da26c141c11b78b0157d6e6c536991cb3973112b"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-minus250hz.f32",
+      "bytes": 19604,
+      "sha256": "07fc8cfd762e4a0c757adf5c5c1b4beecd35c6f740f3e2c020c12d7bc3aca6b3"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-minus500hz.f32",
+      "bytes": 19604,
+      "sha256": "44ca6778dc394a34b913691a0916bac6fcf2de7d7192728cb5864cf3255df7a7"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-plus1000hz.f32",
+      "bytes": 19604,
+      "sha256": "8753044c3ae74a7e31a1ed3d69261b5421e5c9d1d21b80e421ec3e3c79ff44bf"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-plus2000hz.f32",
+      "bytes": 19604,
+      "sha256": "13067b34e1679ae8cac8c557fae87441dd2a9918c4ab6539fc55eaaf5516f79c"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-plus250hz.f32",
+      "bytes": 19604,
+      "sha256": "7d7da58f8f188868a2087bc655a8ed2870f80f8d6aa5fe273a0a1816a2636a34"
+    },
+    {
+      "path": "baseband/interop/packet-24k-offset-plus500hz.f32",
+      "bytes": 19604,
+      "sha256": "8c43ffa357364446eddb2875bf91918424f2aa3ea71e6c81f0b33912be4fa3b6"
+    },
+    {
+      "path": "baseband/interop/packet-48k-clock-minus100ppm.f32",
       "bytes": 39204,
       "sha256": "1d3949626c08bc60d2c2cc9866208761bb74543b9b401a95550fae744c3184d2"
     },
     {
-      "path": "baseband/interop/packet-clock-minus2000ppm.f32",
+      "path": "baseband/interop/packet-48k-clock-minus2000ppm.f32",
       "bytes": 39204,
       "sha256": "964054cbe9fe221a93b9b3f40bcd2e56088197a70c6c149fee394ffdd843dbef"
     },
     {
-      "path": "baseband/interop/packet-clock-minus500ppm.f32",
+      "path": "baseband/interop/packet-48k-clock-minus500ppm.f32",
       "bytes": 39204,
       "sha256": "760f6fe0ac0814cfff8783e10006e4affe2835ecc398baca04fcf919ed39612a"
     },
     {
-      "path": "baseband/interop/packet-clock-plus100ppm.f32",
+      "path": "baseband/interop/packet-48k-clock-plus100ppm.f32",
       "bytes": 39204,
       "sha256": "d5dfa8c9028da3d2a31bdaf7808a68bb19b6c144c3d645d647ffe8b7cf1acfa6"
     },
     {
-      "path": "baseband/interop/packet-clock-plus2000ppm.f32",
+      "path": "baseband/interop/packet-48k-clock-plus2000ppm.f32",
       "bytes": 39204,
       "sha256": "8a9f4eab3816d25361ff7f5e06a7969a9b4dd75b99f62d95521a07d3361a0e4d"
     },
     {
-      "path": "baseband/interop/packet-clock-plus500ppm.f32",
+      "path": "baseband/interop/packet-48k-clock-plus500ppm.f32",
       "bytes": 39204,
       "sha256": "437f8441b73b007b281acc5c6dff8dd70db4ebd27397a1c69e5fb1345dd3d9bb"
     },
     {
-      "path": "baseband/interop/packet-deviation-x080.f32",
+      "path": "baseband/interop/packet-48k-deviation-x080.f32",
       "bytes": 39204,
       "sha256": "ea32e61c78d2c452fdc0736c8270706715ca52eeae3418bda5953a9615f3c011"
     },
     {
-      "path": "baseband/interop/packet-deviation-x090.f32",
+      "path": "baseband/interop/packet-48k-deviation-x090.f32",
       "bytes": 39204,
       "sha256": "54b0ace911f62bcfa464ea7922461b99bb560f483c63049028a3af819b01ad8d"
     },
     {
-      "path": "baseband/interop/packet-deviation-x110.f32",
+      "path": "baseband/interop/packet-48k-deviation-x110.f32",
       "bytes": 39204,
       "sha256": "85c5f4299bdda58f0fcf20f93941fd4e1cbfd96b910dfcbfe963e54ae5e027f2"
     },
     {
-      "path": "baseband/interop/packet-deviation-x120.f32",
+      "path": "baseband/interop/packet-48k-deviation-x120.f32",
       "bytes": 39204,
       "sha256": "7877bd24f95db1c3950f847229e534024d79b2dcac9d3438ccf20233f2a2370f"
     },
     {
-      "path": "baseband/interop/packet-inverted.f32",
+      "path": "baseband/interop/packet-48k-inverted.f32",
       "bytes": 39204,
       "sha256": "daa504604d0ace5291c9782a5e0ecba7236218ca1b848d47399a27e8ecedcda3"
     },
     {
-      "path": "baseband/interop/packet-noise-15db.f32",
+      "path": "baseband/interop/packet-48k-noise-15db.f32",
       "bytes": 39204,
       "sha256": "982bbf88ad9945370cbd4b76180030d026c175a62b0c02f9616739f966f0d5c1"
     },
     {
-      "path": "baseband/interop/packet-noise-20db.f32",
+      "path": "baseband/interop/packet-48k-noise-20db.f32",
       "bytes": 39204,
       "sha256": "74bbae5dd9dfb79d119e8d692d4f1024440d51540264d2723077e42b3f8f3d2e"
     },
     {
-      "path": "baseband/interop/packet-offset-minus1000hz.f32",
+      "path": "baseband/interop/packet-48k-offset-minus1000hz.f32",
       "bytes": 39204,
       "sha256": "992872816a3b2186020171c135e3c54048a8d5d16805aed54f809b5e8dce787b"
     },
     {
-      "path": "baseband/interop/packet-offset-minus2000hz.f32",
+      "path": "baseband/interop/packet-48k-offset-minus2000hz.f32",
       "bytes": 39204,
       "sha256": "60f70214bf68b11c208aad5df5083d7658ce22ee92f6e161a108f81ffdfbe93f"
     },
     {
-      "path": "baseband/interop/packet-offset-minus250hz.f32",
+      "path": "baseband/interop/packet-48k-offset-minus250hz.f32",
       "bytes": 39204,
       "sha256": "9ba040268a58d9cfcc8a5c5960dc2f82f0c65bde5fc2a046930608e3cb4b97cd"
     },
     {
-      "path": "baseband/interop/packet-offset-minus500hz.f32",
+      "path": "baseband/interop/packet-48k-offset-minus500hz.f32",
       "bytes": 39204,
       "sha256": "0a2fffe6fad19d5b6897756444f01553978df4a6ad681f8714e3704eb2c86149"
     },
     {
-      "path": "baseband/interop/packet-offset-plus1000hz.f32",
+      "path": "baseband/interop/packet-48k-offset-plus1000hz.f32",
       "bytes": 39204,
       "sha256": "8ddee104451bd6bdec7868d6cc64c57e897240a90b3cae4c9c8e53e9fc429ee2"
     },
     {
-      "path": "baseband/interop/packet-offset-plus2000hz.f32",
+      "path": "baseband/interop/packet-48k-offset-plus2000hz.f32",
       "bytes": 39204,
       "sha256": "e44ca530613a268f803155109fb2d92c665d0c49b4d6e33f1829f42bff6cd76a"
     },
     {
-      "path": "baseband/interop/packet-offset-plus250hz.f32",
+      "path": "baseband/interop/packet-48k-offset-plus250hz.f32",
       "bytes": 39204,
       "sha256": "e456fc88e569d3f44bdef47bf58c56c8f2b52e50a7425f103af9a0cf03a7c853"
     },
     {
-      "path": "baseband/interop/packet-offset-plus500hz.f32",
+      "path": "baseband/interop/packet-48k-offset-plus500hz.f32",
       "bytes": 39204,
       "sha256": "ff001a8be5222ad6d55092d52b4779f1073561012d62de95992bf1796bf70800"
     },
     {
-      "path": "baseband/interop/voice-clock-minus100ppm.f32",
+      "path": "baseband/interop/voice-24k-clock-minus100ppm.f32",
+      "bytes": 58004,
+      "sha256": "50fc98539ed1b5c7da93c17b7bcf00e032bef72a1befbff9d030f52d017cd025"
+    },
+    {
+      "path": "baseband/interop/voice-24k-clock-minus2000ppm.f32",
+      "bytes": 58004,
+      "sha256": "433e4df2f3768e3db861b69fcf4cdb2ad615a2c2fa5ab34515a49056be9bcddd"
+    },
+    {
+      "path": "baseband/interop/voice-24k-clock-minus500ppm.f32",
+      "bytes": 58004,
+      "sha256": "7c66f946340ace0ccba7f1d49576158f4b5e7658f81f1ebee232a741d79da579"
+    },
+    {
+      "path": "baseband/interop/voice-24k-clock-plus100ppm.f32",
+      "bytes": 58004,
+      "sha256": "dbd9c3932c4a3beff31d3bf7e4c5c67cd9637c7ae0aa451e8225ddad5753a2c4"
+    },
+    {
+      "path": "baseband/interop/voice-24k-clock-plus2000ppm.f32",
+      "bytes": 58004,
+      "sha256": "aeca91cbf6d4d63581321f08581ee57483a24fcd2844345a310d9e3104867cad"
+    },
+    {
+      "path": "baseband/interop/voice-24k-clock-plus500ppm.f32",
+      "bytes": 58004,
+      "sha256": "a0bbc0aa96f7388c581f363660d3c6edb1ef1ea4f692b9175f0723a6f4fe4f39"
+    },
+    {
+      "path": "baseband/interop/voice-24k-deviation-x080.f32",
+      "bytes": 58004,
+      "sha256": "9b5f833ec46bd673203581b80791576c2020ea5b3049600e463f1d5237311d16"
+    },
+    {
+      "path": "baseband/interop/voice-24k-deviation-x090.f32",
+      "bytes": 58004,
+      "sha256": "f11cf64c92e141964ea9eb52436ed5e2aa1726d6cfd0c9a472b4a2d12966a16f"
+    },
+    {
+      "path": "baseband/interop/voice-24k-deviation-x110.f32",
+      "bytes": 58004,
+      "sha256": "ef453dc5e3a0391b9429bd7f9f22fec5f7a4f6c4923b18141e5562fb0443e8cd"
+    },
+    {
+      "path": "baseband/interop/voice-24k-deviation-x120.f32",
+      "bytes": 58004,
+      "sha256": "5c04e5de7e2860333899e988bf8ae091845b00287d449f19d11ecd6310b78402"
+    },
+    {
+      "path": "baseband/interop/voice-24k-inverted.f32",
+      "bytes": 58004,
+      "sha256": "e686468eabece241188852ed66f07aacb524a3f1959f3ed9579532af7af52cc2"
+    },
+    {
+      "path": "baseband/interop/voice-24k-noise-15db.f32",
+      "bytes": 58004,
+      "sha256": "2fe480b3c7d19cf0df5e35a0c4a08cd52c721e7bd7f18ea04f0bc1bb45fde6a4"
+    },
+    {
+      "path": "baseband/interop/voice-24k-noise-20db.f32",
+      "bytes": 58004,
+      "sha256": "891bcc950471a845a9d10a75e043ad81d65274c61f92dc29dfde02bf9e1b66c4"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-minus1000hz.f32",
+      "bytes": 58004,
+      "sha256": "c0fe6b19bb710de7ceb9f09b758d43a56650d8758af57c72070c75a7dcf0b399"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-minus2000hz.f32",
+      "bytes": 58004,
+      "sha256": "94e787bb461917b11338e8033972f8c889d96ba19ba4cc4dfd76d0eafff5d389"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-minus250hz.f32",
+      "bytes": 58004,
+      "sha256": "2e92ace1cf597f12c587ffdab5a90308f6714a33305f6ca9a59082080ceb5499"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-minus500hz.f32",
+      "bytes": 58004,
+      "sha256": "633c42973de14d78968159d9455ade77054ebdf3cf939726406afa31971c0ad4"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-plus1000hz.f32",
+      "bytes": 58004,
+      "sha256": "1ff680f7f58652cb8b88cac54a32b5104608d4bd30c33cdbc95388a7ead89bf3"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-plus2000hz.f32",
+      "bytes": 58004,
+      "sha256": "b24458ecbcd2c46193d1c855bc8e243f9fd69b007792455a02b5ff869b24c8d4"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-plus250hz.f32",
+      "bytes": 58004,
+      "sha256": "ffd5680cad134467d258f761937717bc9049106550bf6f0157a6f8caab818eea"
+    },
+    {
+      "path": "baseband/interop/voice-24k-offset-plus500hz.f32",
+      "bytes": 58004,
+      "sha256": "5bd633153387d6490e022cfe5205fb3a760f28fb6317f064d3eff880f1880ff2"
+    },
+    {
+      "path": "baseband/interop/voice-48k-clock-minus100ppm.f32",
       "bytes": 116004,
       "sha256": "f6f43d63691faee59aa3ae83edb53b1d0e6eaac705f4d63b3a935dbcbc045d50"
     },
     {
-      "path": "baseband/interop/voice-clock-minus2000ppm.f32",
+      "path": "baseband/interop/voice-48k-clock-minus2000ppm.f32",
       "bytes": 116004,
       "sha256": "4c62d9bca88ff4c12839f8440de3c9f7f3c20e40137f930297f48776d3ac8b74"
     },
     {
-      "path": "baseband/interop/voice-clock-minus500ppm.f32",
+      "path": "baseband/interop/voice-48k-clock-minus500ppm.f32",
       "bytes": 116004,
       "sha256": "71e365d64ad828b349d5db68e2768f117dec71f9f98f43fc46f2ff58459261d2"
     },
     {
-      "path": "baseband/interop/voice-clock-plus100ppm.f32",
+      "path": "baseband/interop/voice-48k-clock-plus100ppm.f32",
       "bytes": 116004,
       "sha256": "8d71d97fe900c19fc91cfc8bb3b1103b0b8b78279ff4aacd52edaf0fdbe94353"
     },
     {
-      "path": "baseband/interop/voice-clock-plus2000ppm.f32",
+      "path": "baseband/interop/voice-48k-clock-plus2000ppm.f32",
       "bytes": 116004,
       "sha256": "043533b6d2267a341dca78a409f84df802a14852d4904b63dfce8d01d182fbe4"
     },
     {
-      "path": "baseband/interop/voice-clock-plus500ppm.f32",
+      "path": "baseband/interop/voice-48k-clock-plus500ppm.f32",
       "bytes": 116004,
       "sha256": "d98adaa402e9b925ccea16fefea177180a4262757ccb2fe8ede48c923b1b651a"
     },
     {
-      "path": "baseband/interop/voice-deviation-x080.f32",
+      "path": "baseband/interop/voice-48k-deviation-x080.f32",
       "bytes": 116004,
       "sha256": "24cdf8ec108314251b2583da63e1eed4bcdce5d6122f6b5b3255734578f48392"
     },
     {
-      "path": "baseband/interop/voice-deviation-x090.f32",
+      "path": "baseband/interop/voice-48k-deviation-x090.f32",
       "bytes": 116004,
       "sha256": "88dbfaa1211183a5d6502431cc23ee7637187851405651b5248b321d1c9aa054"
     },
     {
-      "path": "baseband/interop/voice-deviation-x110.f32",
+      "path": "baseband/interop/voice-48k-deviation-x110.f32",
       "bytes": 116004,
       "sha256": "8a13dc3e8695452ba9652e16be62fe7aacba69a862e4a8c88fde752bb168a4a3"
     },
     {
-      "path": "baseband/interop/voice-deviation-x120.f32",
+      "path": "baseband/interop/voice-48k-deviation-x120.f32",
       "bytes": 116004,
       "sha256": "773edf464f252960a929f393617d2718a01e0976849734fa1b067969c8b26aa1"
     },
     {
-      "path": "baseband/interop/voice-inverted.f32",
+      "path": "baseband/interop/voice-48k-inverted.f32",
       "bytes": 116004,
       "sha256": "1c9b469a9f0797957052053d77132c3277e6c3ae440aa1592f112a9321c040b4"
     },
     {
-      "path": "baseband/interop/voice-noise-15db.f32",
+      "path": "baseband/interop/voice-48k-noise-15db.f32",
       "bytes": 116004,
       "sha256": "78237bdd3ecc2113a17a26f6d7910b0cf6c13df4dea32aafca89a94e11a35741"
     },
     {
-      "path": "baseband/interop/voice-noise-20db.f32",
+      "path": "baseband/interop/voice-48k-noise-20db.f32",
       "bytes": 116004,
       "sha256": "fb66f1143ba10adfc4408a3d31c941adf83a13b742d9ec57fecfd1a1a195b2c0"
     },
     {
-      "path": "baseband/interop/voice-offset-minus1000hz.f32",
+      "path": "baseband/interop/voice-48k-offset-minus1000hz.f32",
       "bytes": 116004,
       "sha256": "df9d885a65c2ac9b8f440ca9b09e9e7fb3ff8c25212002429e94b8398e7122a2"
     },
     {
-      "path": "baseband/interop/voice-offset-minus2000hz.f32",
+      "path": "baseband/interop/voice-48k-offset-minus2000hz.f32",
       "bytes": 116004,
       "sha256": "d2e7e86b768343cab2eacd9e22e92ced339bd7bf3d9e7e5c7f5aa0ca0f8d1a27"
     },
     {
-      "path": "baseband/interop/voice-offset-minus250hz.f32",
+      "path": "baseband/interop/voice-48k-offset-minus250hz.f32",
       "bytes": 116004,
       "sha256": "c55b6ab671f1437b3779aaf7a0fd3af1a7f6a81ba3e7f3540689ddc79a0c9568"
     },
     {
-      "path": "baseband/interop/voice-offset-minus500hz.f32",
+      "path": "baseband/interop/voice-48k-offset-minus500hz.f32",
       "bytes": 116004,
       "sha256": "e9ab61708758aad0d4c5b71816dedade5e29bc8ee45d49c4f99d3eec2476f553"
     },
     {
-      "path": "baseband/interop/voice-offset-plus1000hz.f32",
+      "path": "baseband/interop/voice-48k-offset-plus1000hz.f32",
       "bytes": 116004,
       "sha256": "8d536cc369dfb2a350e00a6e30debb28cf7651d45b354d163e1c2752a702f106"
     },
     {
-      "path": "baseband/interop/voice-offset-plus2000hz.f32",
+      "path": "baseband/interop/voice-48k-offset-plus2000hz.f32",
       "bytes": 116004,
       "sha256": "73bdd419768d265fdc0b6c8ee33da255f757a9e3f3cb3f6bcff2f4efae8585b7"
     },
     {
-      "path": "baseband/interop/voice-offset-plus250hz.f32",
+      "path": "baseband/interop/voice-48k-offset-plus250hz.f32",
       "bytes": 116004,
       "sha256": "39d5479be97bd0bea9c326194d3d8467d5c1e850f309149bdb89fa43a24532e2"
     },
     {
-      "path": "baseband/interop/voice-offset-plus500hz.f32",
+      "path": "baseband/interop/voice-48k-offset-plus500hz.f32",
       "bytes": 116004,
       "sha256": "c81af4143f5e39f35193c6abf79fa7dca7cd59c362274483dcf721467b311ea0"
     },

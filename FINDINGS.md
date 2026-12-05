@@ -34,6 +34,7 @@ entry), **noted** (no action proposed).
 | F-017 | Spec ambiguity | RRC filter gain, and where the ±0.8/±2.4 kHz deviations are measured | open |
 | F-018 | Spec ambiguity | RRC filter is only partly fixed ("recommended", "should", no tap formula) | open |
 | F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
+| F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | open |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
@@ -47,6 +48,11 @@ entry), **noted** (no action proposed).
 | F-204 | libm17 API | Uncorrectable words are reported only by undocumented sentinel values | fixed in 6da6f3d (documented) |
 | F-206 | libm17 vs vectors | `golay24_sdecode` leaves 0.19% of 4-error words unflagged, including every one for data `0xFFF` | fixed in 6da6f3d |
 | F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
+| F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
+| F-302 | OpenRTX vs spec | `Modulator` sends a 160 ms preamble (header: 80 ms; spec: 40 ms) | open |
+| F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
+| F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open: ask N1ADJ |
+| F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
 
 ---
 
@@ -329,6 +335,20 @@ Found while reading; these areas get vectors in Phase 2.
   `investigations/phase-3-baseband.md`.
 - **Candidate spec issue:** minimum receiver requirements, or at least the
   frequency and clock tolerances a transmitter must meet.
+
+## F-020: Preamble length
+
+- **Spec:** §1.4.1: "Every transmission shall start with a preamble, which
+  shall consist of 40 ms (192 symbols) of alternating outer symbols". §2.8.2,
+  the Stream Superframes figure: "PREAMBLE | ≥ 40 ms".
+- **Inconsistency:** exactly 40 ms, or at least 40 ms? A longer preamble
+  gives a receiver more time to settle and does no harm to one that locks
+  on the sync burst, so ≥ 40 ms looks like the intent.
+- **Vectors:** the generator sends 192 symbols. `baseband_encode` is
+  reported against tolerances, not judged, and a transmitter whose preamble
+  is longer shows up as extra symbols before the expected ones (F-302).
+- **Candidate spec issue:** make §1.4.1 say "at least 40 ms", or the figure
+  say "40 ms".
 
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 
@@ -632,6 +652,112 @@ Found while reading; these areas get vectors in Phase 2.
   43,524,096 four-error patterns and still corrects every 0-3 error pattern.
   Both `fff-4err` vectors pass.
 
+## OpenRTX (F-301 to F-305)
+
+OpenRTX upstream `95f7c420` (2026-12-05). The M17 sources were built from
+`git archive` of that commit and not read. The adapter was written from the
+M17 headers and the interface survey (PROVENANCE.md). The baseband input
+scale is the adapter's default of 4 s16 units per Hz, with `invertPhase`
+false.
+
+Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
+`baseband/interop` vectors at 24 kHz (F-305). Layers 1 to 4 have no failures.
+
+## F-301: OpenRTX callsign text for special addresses
+
+- `Callsign` turns the broadcast address `FFFFFFFFFFFF` into the text "ALL"
+  and the zero address into "INVALID"; `Callsign("ALL")` and
+  `Callsign("INVALID")` encode to those addresses. The header documents
+  neither; both were found by round trips.
+- The standard encodings of the callsigns ALL (`000000004CE1`) and INVALID
+  also decode to "ALL" and "INVALID". As text, the special addresses and
+  those two callsigns look the same, although `call_t` keeps them apart.
+- **Spec:** §2.5.1 and the Address Encoding appendix define the addresses;
+  how an application shows them as text is left to it.
+- **Adapter:** reads "ALL" as broadcast and "INVALID" as reserved. All
+  `callsign/` vectors then pass; none uses those two callsigns.
+- **Effect:** small. A station that is really called ALL would be shown, and
+  may be handled, as broadcast; no one can be called INVALID.
+
+## F-302: OpenRTX preamble is 160 ms
+
+- **Vectors:** `baseband/encode/voice`, `baseband/encode/packet` (reported
+  against tolerances, not judged).
+- **Observed:** the `Modulator` output has 768 symbols (160 ms) of
+  alternating outer symbols before the LSF sync burst. The reference
+  receiver finds the expected transmission starting 576 symbols (0.12 s)
+  into the output.
+- **Header:** `sendPreamble()`: "Send an 80ms long transmission preamble."
+  The adapter calls it once. Why the output is twice that long was not
+  investigated (source not read).
+- **Spec:** §1.4.1, "shall consist of 40 ms (192 symbols)"; ≥ 40 ms in
+  §2.8.2 (F-020).
+- **Effect on interoperability:** probably none. A longer preamble only
+  delays the start. It conforms if ≥ 40 ms is the intent.
+
+## F-303: OpenRTX transmission ends before the EoT marker does
+
+- **Vectors:** `baseband/encode/voice` and `baseband/encode/packet`, with
+  `symbol_errors` 4 against a stated tolerance of 0. They are symbols
+  188–191 of the final frame, the EoT marker.
+- **Observed:** the `Modulator` output stops at the end of the EoT frame's
+  sample block. The last 4 symbols' pulses would peak after that (the
+  shaping filter's delay), so those symbols are cut short or missing.
+  `stop()` does not add them.
+- **Spec:** §1.4.5: the EoT marker is 192 symbols repeating the EoT pattern.
+- **Effect on interoperability:** small. A receiver that needs the whole EoT
+  marker could miss it. The `rms_error` of 0.060 on the packet vector (stated
+  tolerance 0.05) also comes from the cut-off tail.
+
+## F-304: OpenRTX transmit and receive use opposite signs at the sample level
+
+- **Observed:**
+  - `Modulator` with `invertPhase(false)` outputs a +3 symbol as negative s16
+    samples. The reference receiver measures polarity −1 at about 7,250 s16
+    per symbol unit, so ±3 is about ∓21,800.
+  - `Demodulator::sample(s, false)` decodes every clean 24 kHz vector with
+    +3 as positive samples, the spec's polarity (§1.2). It decodes none of
+    them with `invertPhase` true.
+  - OpenRTX's own output, fed back to its own demodulator with the same
+    `invertPhase` setting, would therefore be inverted.
+- **Not known from outside:** whether each platform's radio hardware
+  inverts one path, which the per-platform `invertPhase` settings would
+  then undo. The harness does not judge polarity for output in s16 units.
+- **Ask N1ADJ:** the interface survey noted "one possible issue" in the
+  Modulator section; it may be this.
+
+## F-305: OpenRTX `FrameDecoder` repeats the previous stream frame
+
+- **Vectors failing:**
+  - `baseband/interop/voice-24k-clock-plus2000ppm`: FNs 0, 1, 1, 1, …;
+    10 frames repeat the one before.
+  - `baseband/interop/voice-24k-clock-minus2000ppm`: FNs 0, 0, 0, 0, 7, 7, 9,
+    9, 0x800B; 5 repeats.
+  - `baseband/interop/packet-24k-inverted`: two stream frames with FN 0 and
+    an all-zero payload, from a packet transmission.
+- **Observed:** after a frame whose sync burst says stream,
+  `decodeFrame()` returns `FrameType::STREAM` even when the frame was not
+  decoded. `getStreamFrame()` then returns the previous frame again, or the
+  cleared frame when there was none. The repeats match the previous frame in
+  both FN and payload, which a real stream never does. When a frame failed,
+  the header documents no way to tell. (`FrameDecoder.hpp` declares a
+  `MAX_STREAM_BIT_ERRORS` constant; whether it is involved is unknown.)
+- **Inverted input:** the LSF sync burst, inverted, is the stream sync burst
+  (and an inverted stream burst is the LSF burst). So an inverted
+  transmission arrives as stream frames, or as LSFs that fail their CRC. The
+  voice case is rejected because its LSFs fail the CRC. In the packet case
+  the reported stream frames are the problem.
+- **Adapter:** reports what an application calling the API would get, every
+  `STREAM` result with `getStreamFrame()`. It also reports
+  `openrtx_repeated_stream_frames` as a diagnostic. Dropping the repeats in
+  the adapter would make OpenRTX look better than its API is.
+- **Spec:** silent on receiver behaviour (F-019). The vectors' only demand is
+  no wrong data.
+- **Effect on interoperability:** a radio receiving a weak or off-frequency
+  signal could play a voice frame twice, or play a frame that never
+  arrived, instead of a gap. Clean signals, ±1000 ppm and every frequency
+  offset up to ±2 kHz decode correctly.
+
 ---
 
 ## Not findings
@@ -645,6 +771,17 @@ Found while reading; these areas get vectors in Phase 2.
   receiver, no BERT frame decoder, no unpunctured convolutional encoder, and
   no receiver for whole transmissions (so it skips all of Layer 3 and the
   transmission-level Layer 4 vectors).
+- OpenRTX skips:
+  - Layer 1 units, other than CRC and callsigns, which the adapter does
+    not wrap.
+  - BERT: `FrameDecoder` has no BERT frame type.
+  - `stream_decode`: the LICH is decoded only internally, to rebuild the LSF.
+  - Symbol-level `tx_encode` and `preamble`: the preamble exists only as
+    baseband.
+  - 48 kHz receive vectors: `Demodulator` takes 24 kHz only.
+  - The adapter classifies no frames itself. For symbol input it packs each
+    192-symbol block with OpenRTX's `setSymbol`, converts it with `softBit`,
+    and lets `FrameDecoder` find the type from the sync burst.
 - `viterbi/*-random-*` (9 vectors) are past the correction limit, and
   `callsign/decode/extended-*` (2) are left to the developer by the spec;
   all 11 are recorded, not judged.

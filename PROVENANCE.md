@@ -99,6 +99,35 @@ No listing text was copied or transliterated into this repository.
   `ef3c6b40` and M17Client `68432cfc`. It contains no code, constants or
   algorithm descriptions; one possible OpenRTX issue was flagged without
   detail and was not followed up here. No generator or vector change.
+- **OpenRTX headers read (2026-12-05).** Under the CLAUDE.md exception
+  N1ADJ added that day, for the adapter only, at `95f7c420` with
+  `git show <commit>:<path>`:
+  - read in full: `openrtx/include/protocols/M17/` `Datatypes.hpp`,
+    `Constants.hpp`, `Demodulator.hpp`, `Modulator.hpp`, `FrameDecoder.hpp`,
+    `FrameEncoder.hpp`, `LinkSetupFrame.hpp`, `StreamFrame.hpp`,
+    `PacketFrame.hpp`, `PacketFramer.hpp`, `PacketDeframer.hpp`,
+    `SmsPacket.hpp`, `Callsign.hpp`, and `openrtx/include/core/crc.h`;
+  - declaration lines only, by `grep`: `Utils.hpp`, `Golay.hpp`,
+    `Viterbi.hpp`, `Interleaver.hpp`, `Decorrelator.hpp`,
+    `CodePuncturing.hpp`, `ConvolutionalEncoder.hpp`, `Prbs.hpp`, plus the
+    doc comments of `setSymbol` and `softBit` in `Utils.hpp`. These headers
+    hold template code, and the declaration grep also showed a few body
+    lines (Viterbi cost tables, PRBS taps, interleaver constants). None was
+    used: the generator was finished before, and the adapter calls the
+    templates rather than copying them.
+
+  No `.cpp`/`.c`, test or platform file was read. `make openrtx` compiles the
+  M17 sources (except `MessageSource.cpp`), `core/crc.c` and `core/dsp.cpp`
+  unread, as the survey lists them. The headers they include from outside
+  the M17 directory (`core/dsp.h`, `core/audio_path.h`, `core/audio_stream.h`,
+  `core/gps.h`) were compiled but not read. So the seven audio functions
+  the survey names are stubbed by name only (`adapters/openrtx/stubs.c`).
+- **Generator change for OpenRTX (2026-12-05).** The interop vectors were
+  48 kHz only, so none could reach OpenRTX's 24 kHz demodulator. They are
+  now made at 24 kHz as well, and their ids gain the rate (for example
+  `baseband/interop/voice-48k-inverted`). This adds a sample rate the spec
+  allows. No expected value changed, and nothing was changed to match an
+  OpenRTX output.
 
 ## Cross-checks run
 
@@ -112,6 +141,7 @@ No listing text was copied or transliterated into this repository.
 | libm17 | `1.4.3+49c3010` | same | 681 pass, 13 fail (F-204), 0 error, 112 skip, 11 info of 817 | F-201..F-203 and F-205 fixed upstream. Superseded |
 | libm17 | `1.4.3+49c3010` | same, adapter maps the F-204 sentinels | 692 pass, 2 fail (F-206), 0 error, 112 skip, 11 info of 817 | Superseded |
 | libm17 | `1.4.4+6da6f3d` | same, adapter uses the documented constants | 694 pass, 0 fail, 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
+| OpenRTX | `95f7c420` | `adapters/openrtx` (cgo, M17 sources built from `git archive`, separate executable); baseband input at 4 s16 per Hz | 298 pass, 3 fail (F-305), 0 error, 629 skip, 10 info of 940 | Phase 3. `crosscheck/openrtx.json` |
 
 ## Later changes
 
