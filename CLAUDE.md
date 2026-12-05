@@ -28,12 +28,19 @@ covers how to work here.
   algorithm, but don't paste or transliterate them into this repo. Write the
   code from the prose, tables and equations. Data tables (puncture patterns,
   Golay matrices, sync words) are facts you may encode, with a section cite.
-- **The one exception, for the libm17 adapter only:** you may read libm17's
-  README and its public API header(s), meaning the ones a user of the library
-  includes. Read them only to learn function signatures and data layouts. Never
-  read `.c` files, internal headers, tests or examples. Never use the header to
-  settle a disagreement. Record in `PROVENANCE.md` which files were read and
-  when.
+- **Exceptions, for adapters only** (N1ADJ, 2026-12-03 and 2026-12-05):
+  - **libm17:** its README and its public API header(s), meaning the ones a
+    user of the library includes.
+  - **OpenRTX:** the M17 headers `openrtx/include/protocols/M17/*.hpp` and
+    `openrtx/include/core/crc.h`, at the pinned commit (read with
+    `git show <commit>:<path>`), as listed by the interface survey
+    (`investigations/survey-baseband-apis.md`). Not `.cpp`/`.c` files, other
+    headers, tests (`tests/`) or platform code; the build may compile sources
+    named in the survey without them being read.
+
+  Read them only to learn function signatures and data layouts. Never use a
+  header to settle a disagreement. Record in `PROVENANCE.md` which files were
+  read and when.
 - **Other implementations are black boxes.** Run them only as separate programs
   through an adapter. When outputs disagree, don't read their source to find
   out why. Record it in `FINDINGS.md` and ask N1ADJ.
