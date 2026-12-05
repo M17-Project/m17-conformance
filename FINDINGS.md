@@ -776,6 +776,10 @@ Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
   signal could play a voice frame twice, or play a frame that never
   arrived, instead of a gap. Clean signals, ±1000 ppm and every frequency
   offset up to ±2 kHz decode correctly.
+- **Standalone repro (2026-12-05):** `FrameEncoder` and `FrameDecoder`
+  alone, with a stream frame corrupted after its sync word, show the same
+  thing: `STREAM` returned, previous frame repeated. Report drafted in
+  `investigations/F-305-openrtx-report.md` for N1ADJ to send.
 
 ---
 
