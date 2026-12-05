@@ -100,8 +100,13 @@ No listing text was copied or transliterated into this repository.
   algorithm descriptions; one possible OpenRTX issue was flagged without
   detail and was not followed up here. No generator or vector change.
   N1ADJ later said (2026-12-05) that it is a modulator bug relevant only to
-  OpenRTX's Linux emulator; no details were passed on (FINDINGS.md, the
-  OpenRTX section).
+  OpenRTX's Linux emulator, then passed on the survey session's write-up.
+  That write-up describes OpenRTX code outside the headers: `Modulator`'s
+  `start()`/`stop()`/`terminate()`, `rtx.cpp`, `audio_codec.c` and the
+  audio path and stream ID allocation. It is about platform plumbing, not
+  M17 processing. It changed no generator code, vector or adapter
+  behaviour; the adapter gained only a comment. Summary in FINDINGS.md,
+  the OpenRTX section.
 - **OpenRTX headers read (2026-12-05).** Under the CLAUDE.md exception
   N1ADJ added that day, for the adapter only, at `95f7c420` with
   `git show <commit>:<path>`:

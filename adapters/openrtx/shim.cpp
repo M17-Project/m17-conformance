@@ -309,6 +309,11 @@ void ortx_rx_baseband(const int16_t *samples, size_t n, int invert, ortx_rx_resu
 	d.terminate();
 }
 
+// On a PLATFORM_LINUX build, start() opens no audio path or stream, and
+// stop()/terminate() release IDs that were never assigned (the survey's
+// flagged issue; FINDINGS.md, OpenRTX section). Here those calls reach the
+// no-op stubs in stubs.c. init() comes before start() so the modulator's
+// state is set rather than left as whatever the stack held.
 static int txSend(const std::vector<frame_t> &frames)
 {
 	Modulator m;

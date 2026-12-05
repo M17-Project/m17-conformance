@@ -660,14 +660,24 @@ M17 headers and the interface survey (PROVENANCE.md). The baseband input
 scale is the adapter's default of 4 s16 units per Hz, with `invertPhase`
 false.
 
-**Transmitter results come from the Linux emulator's code path.** The
-adapter builds with `PLATFORM_LINUX`, the define OpenRTX's Linux emulator
-uses, and that path is where `Modulator` writes its output file. The
-interface survey flagged one possible issue in the Modulator. N1ADJ says
-(2026-12-05) it is a modulator bug that matters only for the Linux
-emulator. Its details were not passed on, so it is unknown whether it
-causes F-302, F-303 or F-304, which were all seen on that path. Treat them
-as emulator-build results, not radio firmware results, until it is known.
+**Transmitter results come from the `PLATFORM_LINUX` build.** The adapter
+builds with `PLATFORM_LINUX`, the define OpenRTX's Linux emulator uses. On
+that build `Modulator` writes its samples to a file; on a radio they go
+through the audio stream API instead. F-302 to F-304 were seen in the file
+output. Whether the radio path sends the same samples was not checked.
+
+The survey's flagged Modulator issue (detail passed on by N1ADJ,
+2026-12-05) is about audio stream ownership, not samples:
+- On a `PLATFORM_LINUX` build, `start()` skips opening the audio path and
+  stream but still marks the modulator running.
+- `stop()` and `terminate()` then release a path and stop a stream whose
+  IDs were never assigned. In the emulator that can stop whichever stream
+  holds slot 0, likely the microphone input.
+- Radio builds are not affected.
+
+It does not explain F-302 to F-304, and it does not affect this adapter.
+The adapter calls `init()` before `start()`, and the stray calls reach its
+no-op stubs. This is not a conformance finding and is not tracked here.
 
 Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
 `baseband/interop` vectors at 24 kHz (F-305). Layers 1 to 4 have no failures.
@@ -732,9 +742,8 @@ Results: 298 pass, 3 fail, 629 skipped, 10 recorded. The 3 failures are all
 - **Not known from outside:** whether each platform's radio hardware
   inverts one path, which the per-platform `invertPhase` settings would
   then undo. The harness does not judge polarity for output in s16 units.
-- **Not the survey's flagged issue** (N1ADJ, 2026-12-05). That one is a
-  modulator bug relevant only to the Linux emulator, the same build path as
-  this adapter's (see the note above F-301).
+- **Not the survey's flagged issue**, which concerns audio stream IDs in
+  the Linux emulator (see the note above F-301).
 
 ## F-305: OpenRTX `FrameDecoder` repeats the previous stream frame
 
