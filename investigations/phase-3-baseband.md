@@ -1,4 +1,4 @@
-# Phase 3: Layer 5 baseband, reading and proposals
+# Phase 3: Layer 5 baseband, reading and plan
 
 Spec 2.1.1 (pinned `9ae2874d`), Physical Layer chapter, read 2026-12-04.
 Nothing else in the spec mentions sampling, filtering, receivers or noise.
@@ -26,55 +26,113 @@ Nothing else in the spec mentions sampling, filtering, receivers or noise.
 - **F-019:** no receiver requirements at all: sensitivity, frequency or clock
   tolerance, polarity.
 
-## Proposals (need N1ADJ's decisions)
+## Goal (N1ADJ, 2026-12-05)
 
-1. **Signal domain.** Files hold the FM *discriminator output* (what a radio's
-   9600-baud data port gives), real float32 LE mono, as REQUIREMENTS.md says.
-   Units: symbol units after the TX RRC (±1/±3 at the ideal sample points
-   once the receiver's RRC is applied), with 800 Hz per unit stated in the
-   sidecar. *Alternative:* also generate complex IQ files (FM modulated),
-   which is where noise is physically added; see 3.
-2. **Filter.** Standard RRC impulse response, alpha 0.5, span 8 symbols,
-   odd length (81 taps at 48 kHz, 41 at 24 kHz), no window, unit energy
-   (F-017 reading (b)). Taps written to `vectors/baseband/rrc-48k.json` and
-   `rrc-24k.json` and checked by unit tests (symmetry, energy, raised-cosine
-   zero crossings within a stated tolerance).
-3. **Noise / SNR.** Two options:
-   - (a) Gaussian noise added to the discriminator output, SNR stated as
-     Es/N0 in the matched-filter domain. Simple and exactly defined, but not
-     what a radio sees: real FM demodulator noise is not Gaussian and has a
-     threshold.
-   - (b) FM-modulate to complex baseband, add complex Gaussian noise at a
-     stated C/N in a stated bandwidth (e.g. 9 kHz), then discriminate.
-     Physically realistic; the discriminator becomes part of the generator,
-     so it has to be written and documented too.
-   I recommend (b) for the noise vectors and (a) not at all, but (a) is less
-   work.
-4. **Impairments** (values to confirm):
-   - Noise: C/N (or Es/N0) in steps, e.g. 30, 20, 15, 12, 10, 8 dB.
-   - Frequency offset: after the discriminator this is a DC offset. ±100,
-     ±250, ±500, ±1000 Hz (2.5 ppm at 440 MHz is about 1.1 kHz).
-   - Symbol timing: the first sample at a fraction of a symbol (0.1, 0.25,
-     0.5), and a symbol clock error of ±100 and ±500 ppm.
-   - Deviation: ×0.8, ×0.9, ×1.1, ×1.2.
-   - Inverted polarity.
-   - Each on the Layer 3 voice, packet and BERT transmissions, with fixed
-     noise seeds and padding (silence) before and after.
-5. **Judging (F-019).** Clean baseband at either rate: `exact`, the same
-   expected outputs as the Layer 3 `tx_decode` vectors. Impaired:
-   `corrected_or_reject`; the harness also reports a pass rate per
-   impairment and level, for information.
-6. **Transport.** Samples are binary, so the harness passes the adapter the
-   file path (`inputs.samples_file`, relative to `vectors/`) and the sidecar
-   fields (`sample_rate`, `gain`, ...) inline. New op `baseband_decode`.
-7. **Size.** 48 kHz float32 is 192 kB per second. With around 3 transmissions
-   × 2 rates × 25 impairment levels × about 0.6 s, the set is about 15-20 MB.
-   Fine for git, or keep large files out with a size budget.
+Layer 5 tests conformance for interoperability, not implementation quality.
+Two questions only: does a receiver decode every signal a conforming
+transmitter may send, and does a transmitter send a signal every conforming
+receiver can decode? Noise performance is quality (the spec sets none,
+F-019), so it is not a focus.
 
-## Adapters
+## Plan
 
-- go-m17: has modem code that demodulates from samples (read for the adapter
-  only after the generator is committed).
-- libm17: the public header exports RRC tap tables (`rrc_taps_10_poly`,
-  `rrc_taps_5_poly`) and float-symbol decoders, but no sync search or timing
-  recovery as far as the header shows. Probably skips most baseband vectors.
+### 1. Signal format
+
+- Files hold the modulating signal: what goes into the FM modulator at a
+  transmitter, and what comes out of the discriminator at a receiver. Real
+  float32 little-endian, mono, one `.f32` file per vector plus the JSON
+  vector as its sidecar.
+- Unit: instantaneous frequency deviation in **Hz**, the unit of the §1.2
+  table. Under the F-017 reading (b), the receiver's matched RRC returns
+  ±800 Hz and ±2400 Hz at symbol centres.
+- Each file has 10 symbol periods of silence (0 Hz) before and after the
+  transmission, so filter transients are complete.
+
+### 2. Reference filter (generator)
+
+Standard RRC impulse response, alpha 0.5, odd length, no window, unit energy
+(sum of squares 1), so TX RRC then RX RRC is a raised cosine with peak 1.
+Taps published as vectors (`baseband/rrc/*`) and unit-tested: symmetry,
+energy, and the raised cosine's zero crossings at other symbol instants
+within a stated tolerance (the truncation error).
+
+### 3. Receiver vectors (`baseband_decode`, judged)
+
+Clean transmissions that a conforming transmitter may send. Expected outputs
+are the Layer 3 `tx_decode` ones (LSF, FNs, payloads; packet data; BERT
+contents), `decoder_expectation: exact`.
+
+| Variant | Values | Why it is conforming |
+| --- | --- | --- |
+| Sample rate | 48 kHz (10 sps), 24 kHz (5 sps) | §1.3 only recommends 48 kHz |
+| Filter span | 8 symbols; 16 symbols | §1.3 "at least 8" |
+| Symbol phase | first symbol at 0, 0.25, 0.5 of a symbol after a sample | always arbitrary in practice |
+
+On the Layer 3 voice (12 frames), packet (SMS) and BERT transmissions.
+About 3 × 2 × 2 × 3 = 36 vectors, a few MB.
+
+### 4. Interoperability vectors (`baseband_decode`, reported)
+
+Differences between real conforming radios that the spec does not bound.
+`decoder_expectation: corrected_or_reject` (decoded correctly, or not at all)
+and tagged `interop`; the harness reports a table of pass/reject/wrong per
+impairment and level. These become evidence for the F-017/F-019 spec issues.
+
+| Impairment | Levels |
+| --- | --- |
+| Frequency offset (a DC offset after the discriminator) | ±250, ±500, ±1000, ±2000 Hz |
+| Symbol clock error | ±100, ±500, ±2000 ppm |
+| Deviation scale | ×0.8, ×0.9, ×1.1, ×1.2 |
+| Inverted polarity | one per transmission |
+| Noise (audio domain, Gaussian, Es/N0 at the matched filter) | 20 dB, 12 dB only, as a sanity check that decoders do not need a perfect signal |
+
+At 48 kHz, voice and packet transmissions. About 40 vectors.
+
+### 5. Transmitter checks (`baseband_encode`, reported with a stated tolerance)
+
+The adapter writes its implementation's baseband (Hz, its own sample rate,
+stated in the output) for a Layer 3 `tx_encode` input. The harness passes it
+through the reference receiver (RRC matched filter, symbol timing found by
+correlation with the known symbols, sampled at symbol centres) and checks:
+
+| Check | Tolerance (stated, not from the spec) |
+| --- | --- |
+| Symbols: every decision equals the Layer 3 expected symbol | exact |
+| Polarity: +3 is a positive deviation | exact |
+| Deviation scale: fitted Hz per symbol unit | 800 Hz ±10% (720-880) |
+| Symbol accuracy: RMS error of the samples from the fitted levels | ≤ 5% of the outer level |
+| Shaping: power above 3.6 kHz (the RRC band edge, (1+alpha)·2400) | ≤ 1% of the total |
+| Symbol rate: fitted rate | 4800 ±100 ppm |
+
+Results are `info`, never `fail`, until the spec gives tolerances; the report
+lists each measured value against its tolerance. The tolerances are recorded
+in the vector so they can change without changing the method.
+
+### 6. Harness and adapters
+
+- `baseband_decode` inputs: `samples_file` (path relative to `vectors/`),
+  `sample_rate`, `unit: "hz"`. Outputs: as `tx_decode`.
+- `baseband_encode` inputs: as `tx_encode`, plus `output_file` (a path the
+  harness chooses). Outputs: `sample_rate`.
+- New judge for transmitter checks in the harness (MIT). The reference
+  receiver lives in `internal/m17` and is unit-tested on the generator's own
+  output, which must measure exactly 800 Hz, 0 symbol errors and RMS error
+  near 0.
+- go-m17: its modem code modulates and demodulates samples; adapter work
+  after the generator is committed, as before. libm17: the header exports
+  RRC tap tables and float-symbol decoders but no sync or timing recovery;
+  it may support `baseband_encode` (its `gen_*` output through its RRC
+  taps) and skip decoding.
+
+### 7. Dropped
+
+- RF-domain noise (FM modulation, IF filter, discriminator in the generator):
+  measures quality, and adds test-bench assumptions the spec does not make.
+- A sweep of noise levels.
+- IQ files. Can be added later without changing the format.
+
+### 8. Spec issues to raise (after review)
+
+F-017 (what the deviation table measures, filter gain) and F-019 (frequency,
+clock and deviation tolerances; polarity) are the interoperability gaps;
+section 4 and 5 results will support them.

@@ -315,12 +315,13 @@ Found while reading; these areas get vectors in Phase 2.
   polarity (+3 is a positive deviation); nothing says whether a receiver
   should also accept an inverted signal, which some radios' discriminator
   outputs produce.
-- **Effect:** impairment vectors (noise, frequency offset, timing offset,
-  deviation error, inverted polarity) cannot be judged on spec grounds.
-  Proposed: an impaired transmission is `corrected_or_reject` (decode it
-  correctly or not at all; never return wrong data as good, which the CRCs
-  make checkable), and the harness reports per-impairment pass rates for
-  information.
+- **Effect:** impairment vectors (frequency offset, clock error, deviation
+  error, inverted polarity, noise) cannot be judged on spec grounds. They are
+  `corrected_or_reject` and tagged `interop`, and the harness reports
+  per-impairment results for information. Transmitter checks (deviation,
+  polarity, shaping, symbol rate) are reported against tolerances this
+  project states, not judged (N1ADJ, 2026-12-05). See
+  `investigations/phase-3-baseband.md`.
 - **Candidate spec issue:** minimum receiver requirements, or at least the
   frequency and clock tolerances a transmitter must meet.
 
