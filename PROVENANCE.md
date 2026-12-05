@@ -92,6 +92,13 @@ No listing text was copied or transliterated into this repository.
   public entry points, signatures, sample formats, build notes and
   licences, and N1ADJ reviews it before it is used here. Nothing from those
   implementations has been read in this repository.
+- **API survey report read (2026-12-05).** N1ADJ passed on the report
+  (`~/projects/m17-api-survey.md`, outside this repository). It lists entry
+  points, signatures, headers, sample formats, build notes and licences for
+  OpenRTX `95f7c420`, MMDVM `b2cf283b`, MMDVM_HS `e54aee48`, MMDVMHost
+  `ef3c6b40` and M17Client `68432cfc`. It contains no code, constants or
+  algorithm descriptions; one possible OpenRTX issue was flagged without
+  detail and was not followed up here. No generator or vector change.
 
 ## Cross-checks run
 
