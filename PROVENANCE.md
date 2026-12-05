@@ -70,6 +70,12 @@ No listing text was copied or transliterated into this repository.
   library from outside (F-204); neither is in the header. A scratch C program
   then ran every 0-4 error pattern on every data word through the public API
   (F-206). No generator or vector change.
+- **libm17 `6da6f3d` (2026-12-05).** SP5WWP released fixes for F-204 and
+  F-206; N1ADJ pulled them into the local clone. Read: the commit's subject
+  line and `git diff 49c3010 6da6f3d -- README.md m17.h` (the README did not
+  change). The adapter now uses the header's named error constants, with
+  fallbacks so it still builds against older headers. The exhaustive Golay
+  check was re-run. CI pin moved to `6da6f3d`. No generator or vector change.
 
 ## Cross-checks run
 
@@ -81,7 +87,8 @@ No listing text was copied or transliterated into this repository.
 | `github.com/jancona/m17` | v0.10.4 | same, adapter extended to packets and transmissions | 729 pass, 13 fail (F-101 ×11, F-104 ×2), 58 skip, 17 info of 817 | Phase 2. `crosscheck/go-m17.json` |
 | libm17 | `1.0.9+5b3ea2f` | `adapters/libm17` (cgo, static `libm17.a`, separate executable) | 637 pass, 15 fail, 42 error, 112 skip, 11 info of 817 | F-201..F-204. Superseded |
 | libm17 | `1.4.3+49c3010` | same | 681 pass, 13 fail (F-204), 0 error, 112 skip, 11 info of 817 | F-201..F-203 and F-205 fixed upstream. Superseded |
-| libm17 | `1.4.3+49c3010` | same, adapter maps the F-204 sentinels | 692 pass, 2 fail (F-206), 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
+| libm17 | `1.4.3+49c3010` | same, adapter maps the F-204 sentinels | 692 pass, 2 fail (F-206), 0 error, 112 skip, 11 info of 817 | Superseded |
+| libm17 | `1.4.4+6da6f3d` | same, adapter uses the documented constants | 694 pass, 0 fail, 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
 
 ## Later changes
 

@@ -40,8 +40,8 @@ entry), **noted** (no action proposed).
 | F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
 | F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
 | F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
-| F-204 | libm17 API | Uncorrectable words are reported only by undocumented sentinel values | reported to SP5WWP (docs); adapter maps them |
-| F-206 | libm17 vs vectors | `golay24_sdecode` leaves 0.19% of 4-error words unflagged, including every one for data `0xFFF` | open |
+| F-204 | libm17 API | Uncorrectable words are reported only by undocumented sentinel values | fixed in 6da6f3d (documented) |
+| F-206 | libm17 vs vectors | `golay24_sdecode` leaves 0.19% of 4-error words unflagged, including every one for data `0xFFF` | fixed in 6da6f3d |
 | F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
 
 ---
@@ -507,6 +507,11 @@ Found while reading; these areas get vectors in Phase 2.
   otherwise, change the adapter and re-run.
 - **After mapping:** 11 of the 13 vectors pass. The other two,
   `golay/decode/fff-4err-1` and `-2`, are F-206.
+- **Fixed in `6da6f3d` (libm17 1.4.4, 2026-12-05):** `m17.h` now names both
+  values (`M17_GOLAY_UNCORRECTABLE`, `M17_LICH_CNT_INVALID`) and documents
+  the error returns of the decoders, `decode_LICH`, `extract_LICH`,
+  `gen_frame*`, `set_LSF*`, `encode_callsign_*` and
+  `get_LSF_meta_position`. The adapter now uses the named constants.
 
 ## F-205: libm17 header and library differ
 
@@ -539,8 +544,11 @@ Found while reading; these areas get vectors in Phase 2.
 - Cause not investigated (source not read). The pattern suggests the
   uncorrectable check and the top four data bits interact, but that is a
   guess from outside.
-- **Reported:** draft `investigations/F-206-libm17-golay-report.md` for
-  N1ADJ to send to SP5WWP.
+- **Reported:** `investigations/F-206-libm17-golay-report.md`, sent to
+  SP5WWP by N1ADJ.
+- **Fixed in `6da6f3d` (libm17 1.4.4):** the same exhaustive check flags all
+  43,524,096 four-error patterns and still corrects every 0-3 error pattern.
+  Both `fff-4err` vectors pass.
 
 ---
 

@@ -33,7 +33,7 @@ jobs:
   libm17:
     runs-on: ubuntu-latest
     env:
-      LIBM17_COMMIT: 49c3010ab180108286178051be882947ecc14e74
+      LIBM17_COMMIT: 6da6f3dfdda7f38d4b7f31f4ceca11f38ca1817b
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -46,7 +46,7 @@ jobs:
           git -C "$RUNNER_TEMP/libm17" checkout -q FETCH_HEAD
       - run: make libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
       - run: make harness adapter-libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
-      # Known disagreements (FINDINGS.md F-206) are reported, not fatal.
+      # Disagreements are reported, not fatal, as for go-m17.
       - name: harness (libm17)
         continue-on-error: true
         run: ./bin/m17harness run -adapter ./bin/adapter-libm17 -json harness-libm17.json

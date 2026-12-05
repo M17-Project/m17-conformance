@@ -115,6 +115,8 @@
     "golay/decode/fff-2err",
     "golay/decode/fff-3err-1",
     "golay/decode/fff-3err-2",
+    "golay/decode/fff-4err-1",
+    "golay/decode/fff-4err-2",
     "golay/encode/all-ones",
     "golay/encode/all-zeros",
     "golay/encode/pattern-123",
@@ -694,5 +696,5 @@
     "viterbi/stream-isolated-4",
     "viterbi/stream-isolated-8"
   ],
-  "version": "1.4.3+49c3010"
+  "version": "1.4.4+6da6f3d"
 }

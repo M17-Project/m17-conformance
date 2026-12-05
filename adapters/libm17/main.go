@@ -23,6 +23,17 @@ package main
 // 1.4 on; casting through void* builds against both headers.
 static int8_t adapter_encode_callsign(uint8_t out[6], const char *in) { return encode_callsign_bytes(out, (void *)in); }
 static void adapter_decode_callsign(char *out, const uint8_t in[6]) { decode_callsign_bytes((void *)out, in); }
+
+// Error values, documented in m17.h from libm17 1.4.4; earlier versions
+// return the same values without naming them (FINDINGS.md F-204).
+#ifndef M17_GOLAY_UNCORRECTABLE
+#define M17_GOLAY_UNCORRECTABLE ((uint16_t)0xFFFF)
+#endif
+#ifndef M17_LICH_CNT_INVALID
+#define M17_LICH_CNT_INVALID ((uint8_t)0xFF)
+#endif
+static const uint16_t adapter_golay_uncorrectable = M17_GOLAY_UNCORRECTABLE;
+static const uint8_t adapter_lich_cnt_invalid = M17_LICH_CNT_INVALID;
 */
 import "C"
 
@@ -345,14 +356,12 @@ func handle(req request) (map[string]any, error) {
 			return nil, err
 		}
 		s := soft(cw) // element 0 is the most significant bit
-		// Observed, not documented (libm17 1.4.3, FINDINGS.md F-204):
-		// golay24_sdecode returns 0xFFFF for an uncorrectable word and the
-		// 12 data bits otherwise.
-		r := uint64(C.golay24_sdecode(&s[0]))
-		if r > 0xFFF {
+		// m17.h: the 12 data bits, or M17_GOLAY_UNCORRECTABLE.
+		r := C.golay24_sdecode(&s[0])
+		if r == C.adapter_golay_uncorrectable {
 			return map[string]any{"uncorrectable": true}, nil
 		}
-		return map[string]any{"data": uintOut(r, 12), "uncorrectable": false}, nil
+		return map[string]any{"data": uintOut(uint64(r), 12), "uncorrectable": false}, nil
 
 	case "conv_encode":
 		return nil, unsupported("libm17's encoders return punctured bits only")
@@ -604,9 +613,9 @@ func streamDecode(req request) (map[string]any, error) {
 		"fn":      uintOut(uint64(fn), 16),
 		"payload": bytesOut(goBytes(data[:])),
 	}
-	// Observed, not documented (libm17 1.4.3, FINDINGS.md F-204): an
-	// uncorrectable LICH sets lich_cnt to 255 and the chunk to zeros.
-	if cnt > 5 {
+	// m17.h: lich_cnt is M17_LICH_CNT_INVALID if the LICH could not be
+	// decoded; "discard the LICH chunk unless *lich_cnt is 0..5".
+	if cnt == C.adapter_lich_cnt_invalid || cnt > 5 {
 		out["lich_ok"] = false
 	} else {
 		out["lich_ok"] = true
