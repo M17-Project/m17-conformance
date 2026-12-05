@@ -533,8 +533,14 @@ Found while reading; these areas get vectors in Phase 2.
   are flagged; the rest are silently decoded, and four times in five to the
   wrong data. In the LICH that means a wrong LSF chunk accepted as good.
 - **Spec:** silent (F-004); the flag is this project's requirement.
-- Cause not investigated (source not read). The `0xFFF` pattern suggests the
-  flag check and the data `0xFFF` interact, but that is a guess from outside.
+  - Every unflagged result is a data word from `0xF00` to `0xFFF` (all
+    83,568). No 4-error pattern decoding to a word below `0xF00` escapes
+    the flag.
+- Cause not investigated (source not read). The pattern suggests the
+  uncorrectable check and the top four data bits interact, but that is a
+  guess from outside.
+- **Reported:** draft `investigations/F-206-libm17-golay-report.md` for
+  N1ADJ to send to SP5WWP.
 
 ---
 
