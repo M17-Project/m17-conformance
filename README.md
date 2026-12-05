@@ -40,6 +40,9 @@ RF layer the same way as every other implementation.
 | 4 | `packet_frame_decode` | decode | 8 | Packet frames with bit errors |
 | 4 | `tx_decode` | decode | 15 | Bad packet CRC, missing or extra frames, no EoT, cut-off transmissions, reserved TYPE values |
 | 4 | `bert_receive` | decode | 5 | BERT receiver: sync, joining mid-sequence, error counts |
+| 5 | `baseband_decode` | decode | 36 | Clean baseband from conforming transmitters: 48 and 24 kHz, RRC span 8 and 16, three symbol phases; voice, packet, BERT |
+| 5 | `baseband_decode` | decode | 42 | Interoperability (tag `interop`): frequency offset, clock error, deviation scale, inverted polarity, light noise. Decode correctly or reject; the spec sets no tolerances (F-019) |
+| 5 | `baseband_encode` | encode | 3 | The implementation's transmitter baseband, measured against stated tolerances; reported, not judged |
 
 Layer 2 encode vectors record every stage, so a failing implementation can see
 where it first diverges:
@@ -194,6 +197,26 @@ Rules:
 | `bert_receive` | `bits` (received bit stream) | **`synced`**, **`errors`** |
 | `tx_encode` | `mode` (`stream`, `packet`, `bert`); `lsf` and `payloads` (stream), `lsf` and `data` (packet), or `frames` (BERT) | **`symbols`**: preamble to EoT |
 | `tx_decode` | `symbols` | `lsf`, `lsf_crc_ok`, `lsf_complete_frame` (late entry), `fns`, `payloads`, `eos`, `packet_complete`, `packet_crc_ok`, `packet_data`, `bert_contents`; which are required depends on the vector |
+| `baseband_decode` | `samples_file` (absolute path; the harness resolves it), `sample_rate`, `samples` (count), `unit` (`hz`) | as `tx_decode` |
+| `baseband_encode` | as `tx_encode`, plus `sample_rate` (a preference) and `output_file` (a path chosen by the harness) | **`sample_rate`** actually used. Write the baseband to `output_file` |
+
+#### Baseband (Layer 5)
+
+Sample files are raw little-endian float32, mono: the modulating signal of
+the FM transmitter, which is also the receiver's discriminator output, in
+**Hz of instantaneous deviation** (spec §1.2: symbol +1 is +800 Hz, +3 is
++2400 Hz). Each file has 10 symbol periods of silence before and after.
+The generator's RRC filter (alpha 0.5) is normalised so that a matched RRC
+returns ±800 and ±2400 Hz at symbol centres; its taps are in
+`vectors/baseband/rrc-taps.json` (FINDINGS.md F-017, F-018).
+
+For `baseband_encode`, the harness passes the adapter's file through a
+reference receiver: RRC matched filter, symbol timing and rate found by
+correlation with the expected symbols, and a least-squares fit. It reports
+`symbol_errors`, `polarity`, `hz_per_unit`, `offset_hz`, `rms_error`,
+`out_of_band` (power above 3.6 kHz) and `symbol_rate_ppm` against the
+vector's `tolerances`. The spec gives no tolerances, so these are this
+project's and the result is always `info`.
 
 [`adapters/go-m17/main.go`](adapters/go-m17/main.go) is a complete worked
 example. It is a separate Go module so that the generator never depends on the
@@ -233,7 +256,8 @@ every file against them.
 | `required` | Keys the adapter must return |
 | `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good) or `unspecified` |
 | `alternatives` | Optional list of other acceptable results; the vector passes if every key of one alternative matches |
-| `seed` | Seed for any randomized part (error positions, random data) |
+| `tolerances` | For measured results (`baseband_encode`): accepted `min`/`max` per measurement |
+| `seed` | Seed for any randomized part (error positions, random data, noise) |
 | `annotations` | Human-readable notes: callsigns, TYPE fields, error positions. Adapters must not use them |
 | `cross_checked_with` | Implementations and versions whose output matched |
 
@@ -246,6 +270,11 @@ make vectors
 ```bash
 make check
 ```
+
+Baseband sample files and the RRC table are listed in the manifest's
+`data_files` with their sizes and SHA-256. Samples are rounded to 1/1024 Hz
+so the files are byte-identical on every platform (checked on arm64 and
+amd64).
 
 `make vectors` regenerates `vectors/` from `cmd/m17gen`. Output is
 deterministic: random data and error positions use fixed seeds, recorded in

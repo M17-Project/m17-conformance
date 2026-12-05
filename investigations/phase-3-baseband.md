@@ -50,8 +50,11 @@ F-019), so it is not a focus.
 
 ### 2. Reference filter (generator)
 
-Standard RRC impulse response, alpha 0.5, odd length, no window, unit energy
-(sum of squares 1), so TX RRC then RX RRC is a raised cosine with peak 1.
+Standard RRC impulse response, alpha 0.5, odd length, no window, scaled so
+the sum of squares equals the samples per symbol, so TX RRC then RX RRC
+(scaled by 1/sps) is a raised cosine with peak 1 at any sample rate.
+(Implemented: unit energy alone would make the Hz scale depend on the
+sample rate.)
 Taps published as vectors (`baseband/rrc/*`) and unit-tested: symmetry,
 energy, and the raised cosine's zero crossings at other symbol instants
 within a stated tolerance (the truncation error).
@@ -84,7 +87,7 @@ impairment and level. These become evidence for the F-017/F-019 spec issues.
 | Symbol clock error | ±100, ±500, ±2000 ppm |
 | Deviation scale | ×0.8, ×0.9, ×1.1, ×1.2 |
 | Inverted polarity | one per transmission |
-| Noise (audio domain, Gaussian, Es/N0 at the matched filter) | 20 dB, 12 dB only, as a sanity check that decoders do not need a perfect signal |
+| Noise (audio domain, Gaussian, Es/N0 at the matched filter) | 20 dB, 15 dB only (about 0.001% and 1% symbol errors), as a sanity check that decoders do not need a perfect signal. 12 dB (5% symbol errors) was dropped as a quality test |
 
 At 48 kHz, voice and packet transmissions. About 40 vectors.
 

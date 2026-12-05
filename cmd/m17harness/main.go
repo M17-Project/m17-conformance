@@ -268,7 +268,7 @@ func run(args []string) int {
 		go func() {
 			defer wg.Done()
 			for i := range ch {
-				results[i] = runOne(*adapter, adapterArgs, vs[i], *timeout)
+				results[i] = runOne(*adapter, adapterArgs, vs[i], sel.vectors, *timeout)
 			}
 		}()
 	}
@@ -332,10 +332,18 @@ type adapterResponse struct {
 	Error       string         `json:"error"`
 }
 
-func runOne(adapter string, args []string, v *vector.Vector, timeout time.Duration) Result {
+func runOne(adapter string, args []string, v *vector.Vector, vectorsDir string, timeout time.Duration) Result {
 	r := Result{ID: v.ID, Layer: v.Layer, Mode: v.Mode, Op: v.Op}
+	inputs, outFile, err := prepareInputs(v, vectorsDir)
+	if err != nil {
+		r.Status, r.Message = Error, err.Error()
+		return r
+	}
+	if outFile != "" {
+		defer os.RemoveAll(filepath.Dir(outFile))
+	}
 	req, _ := json.Marshal(map[string]any{
-		"protocol": protocolVersion, "id": v.ID, "op": v.Op, "mode": v.Mode, "inputs": v.Inputs,
+		"protocol": protocolVersion, "id": v.ID, "op": v.Op, "mode": v.Mode, "inputs": inputs,
 	})
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
@@ -343,7 +351,7 @@ func runOne(adapter string, args []string, v *vector.Vector, timeout time.Durati
 	cmd.Stdin = bytes.NewReader(req)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	err := cmd.Run()
+	err = cmd.Run()
 	if ctx.Err() != nil {
 		r.Status, r.Message = Error, "timed out"
 		return r
@@ -365,6 +373,9 @@ func runOne(adapter string, args []string, v *vector.Vector, timeout time.Durati
 	case resp.Unsupported != "":
 		r.Status, r.Message = Skip, resp.Unsupported
 		return r
+	}
+	if v.Op == "baseband_encode" {
+		return judgeTransmitter(v, resp.Outputs, outFile, r)
 	}
 	return judge(v, resp.Outputs, r)
 }

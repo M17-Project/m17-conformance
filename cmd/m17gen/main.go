@@ -9,6 +9,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -61,10 +62,13 @@ const (
 	secInterleave = "F Interleaving"
 	secPRBS       = "G.1 PRBS Generation"
 	secPRBSRx     = "G.2 PRBS Receiver"
+	sec4FSK       = "1.1 4-level Frequency-shift Keying Modulation"
+	sec4FSKGen    = "1.3 4FSK Generation"
 )
 
 type generator struct {
 	vectors    []*vector.Vector
+	files      map[string][]byte // data files by path relative to the output
 	ids        map[string]bool
 	crossCheck map[string][]vector.CrossCheck
 }
@@ -104,7 +108,7 @@ func main() {
 	cc := flag.String("crosscheck", "crosscheck", "directory of recorded cross-check results")
 	flag.Parse()
 
-	g := &generator{ids: map[string]bool{}}
+	g := &generator{ids: map[string]bool{}, files: map[string][]byte{}}
 	var err error
 	g.crossCheck, err = loadCrossChecks(*cc)
 	if err != nil {
@@ -115,6 +119,7 @@ func main() {
 	g.layer2()
 	g.layer3()
 	g.layer4()
+	g.layer5()
 
 	if err := g.write(*out); err != nil {
 		log.Fatal(err)
@@ -142,7 +147,7 @@ func (g *generator) write(out string) error {
 			}
 			return err
 		}
-		if !d.IsDir() && strings.HasSuffix(p, ".json") {
+		if !d.IsDir() && (strings.HasSuffix(p, ".json") || strings.HasSuffix(p, ".f32")) {
 			return os.Remove(p)
 		}
 		return nil
@@ -176,6 +181,22 @@ func (g *generator) write(out string) error {
 		man.Vectors = append(man.Vectors, vector.ManifestEntry{
 			ID: v.ID, Path: v.Path(), Layer: v.Layer, Mode: v.Mode, Op: v.Op, Tags: v.Tags, Profile: v.Profile,
 		})
+	}
+	paths := make([]string, 0, len(g.files))
+	for p := range g.files {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	for _, rel := range paths {
+		b := g.files[rel]
+		p := filepath.Join(out, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(p, b, 0o644); err != nil {
+			return err
+		}
+		man.DataFiles = append(man.DataFiles, vector.DataFile{Path: rel, Bytes: len(b), SHA256: fmt.Sprintf("%x", sha256.Sum256(b))})
 	}
 	// Remove directories left empty by deleted vectors.
 	removeEmptyDirs(out)

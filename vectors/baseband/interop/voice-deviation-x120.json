@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "id": "baseband/interop/voice-deviation-x120",
+  "layer": 5,
+  "mode": "decode",
+  "op": "baseband_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.1 4-level Frequency-shift Keying Modulation",
+    "1.2 Dibit, Symbol, and Frequency-shift",
+    "1.3 4FSK Generation",
+    "1.4 Transmission",
+    "2.8 Stream Mode",
+    "2.8.1 Stream Frames"
+  ],
+  "description": "voice transmission at 48 kHz with deviation scaled by 1.2 (outer symbols at ±2880 Hz). The spec sets no tolerance for this, so the receiver may reject it, but must not deliver wrong data.",
+  "tags": [
+    "baseband",
+    "interop",
+    "voice"
+  ],
+  "inputs": {
+    "sample_rate": 48000,
+    "samples": 29001,
+    "samples_file": "baseband/interop/voice-deviation-x120.f32",
+    "unit": "hz"
+  },
+  "expected": {
+    "eos": true,
+    "fns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      32779
+    ],
+    "lsf": {
+      "hex": "1202bccecaed00004b13d106000500000000000000000000000000009212",
+      "bits": 240
+    },
+    "lsf_crc_ok": true,
+    "payloads": [
+      {
+        "hex": "000102030405060708090a0b0c0d0e0f",
+        "bits": 128
+      },
+      {
+        "hex": "101112131415161718191a1b1c1d1e1f",
+        "bits": 128
+      },
+      {
+        "hex": "202122232425262728292a2b2c2d2e2f",
+        "bits": 128
+      },
+      {
+        "hex": "303132333435363738393a3b3c3d3e3f",
+        "bits": 128
+      },
+      {
+        "hex": "404142434445464748494a4b4c4d4e4f",
+        "bits": 128
+      },
+      {
+        "hex": "505152535455565758595a5b5c5d5e5f",
+        "bits": 128
+      },
+      {
+        "hex": "606162636465666768696a6b6c6d6e6f",
+        "bits": 128
+      },
+      {
+        "hex": "707172737475767778797a7b7c7d7e7f",
+        "bits": 128
+      },
+      {
+        "hex": "808182838485868788898a8b8c8d8e8f",
+        "bits": 128
+      },
+      {
+        "hex": "909192939495969798999a9b9c9d9e9f",
+        "bits": 128
+      },
+      {
+        "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+        "bits": 128
+      },
+      {
+        "hex": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+        "bits": 128
+      }
+    ]
+  },
+  "stages": [
+    "lsf",
+    "lsf_crc_ok",
+    "fns",
+    "payloads",
+    "eos"
+  ],
+  "required": [
+    "lsf",
+    "lsf_crc_ok",
+    "fns",
+    "payloads",
+    "eos"
+  ],
+  "decoder_expectation": "corrected_or_reject",
+  "alternatives": [
+    {
+      "lsf_crc_ok": false
+    },
+    {
+      "fns": []
+    }
+  ],
+  "annotations": {
+    "duration_s": 0.6041875,
+    "filter": "RRC alpha 0.5, span 8 symbols, 81 taps (baseband/rrc-taps.json)",
+    "first_symbol_centre_s": 0.0020833333333333333,
+    "format": "raw little-endian float32, mono, instantaneous frequency deviation in Hz",
+    "impairment": "deviation scaled by 1.2 (outer symbols at ±2880 Hz)",
+    "layer3_vector": "tx/encode/voice-12-frames",
+    "padding": "10 symbol periods of silence before and after",
+    "reference_receiver": "recovers every symbol (data-aided; FINDINGS.md F-019)",
+    "symbols": 2880
+  },
+  "cross_checked_with": []
+}

@@ -114,6 +114,9 @@ type Vector struct {
 	// present in the outputs with the same value. Used where more than one
 	// result conforms, for example "the right frame, or a rejection".
 	Alternatives []map[string]any `json:"alternatives,omitempty"`
+	// Tolerances give the accepted range of each measured output, for
+	// vectors whose result is a measurement (baseband transmitter checks).
+	Tolerances map[string]Range `json:"tolerances,omitempty"`
 	// Seed for any randomized part of the vector (error positions, noise).
 	Seed *int64 `json:"seed,omitempty"`
 	// Annotations are for people: human-readable forms of the inputs and
@@ -160,6 +163,24 @@ func (v *Vector) Validate() error {
 	return nil
 }
 
+// Range is an accepted interval; a missing bound is open.
+type Range struct {
+	Min *float64 `json:"min,omitempty"`
+	Max *float64 `json:"max,omitempty"`
+}
+
+// Contains reports whether v is within the range.
+func (r Range) Contains(v float64) bool {
+	return (r.Min == nil || v >= *r.Min) && (r.Max == nil || v <= *r.Max)
+}
+
+// DataFile lists a file that is not a vector: baseband samples or a table.
+type DataFile struct {
+	Path   string `json:"path"`
+	Bytes  int    `json:"bytes"`
+	SHA256 string `json:"sha256"`
+}
+
 // ManifestEntry lists one vector in manifest.json.
 type ManifestEntry struct {
 	ID      string   `json:"id"`
@@ -178,4 +199,5 @@ type Manifest struct {
 	SpecCommit  string          `json:"spec_commit"`
 	Count       int             `json:"count"`
 	Vectors     []ManifestEntry `json:"vectors"`
+	DataFiles   []DataFile      `json:"data_files,omitempty"`
 }

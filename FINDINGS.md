@@ -285,11 +285,15 @@ Found while reading; these areas get vectors in Phase 2.
   (b) the deviation per symbol unit, so the ideal values appear after the
   receiver's matched RRC (full raised cosine, zero ISI). The filter's gain is
   not stated either, so (b) also needs a normalisation.
-- **Proposed reading:** (b). Taps normalised to unit energy (sum of squares 1)
-  so that TX RRC followed by RX RRC is a raised cosine with peak 1, and the
-  symbol values ±1, ±3 return exactly at symbol centres; 800 Hz per symbol
-  unit. Baseband vectors state the gain in their sidecar. Not yet confirmed
-  with N1ADJ.
+- **Generator's reading:** (b). At s samples per symbol the taps are scaled
+  so their sum of squares is s (unit energy times √s). The transmitter's
+  RRC followed by the receiver's, scaled by 1/s, is then a raised cosine with
+  peak 1 at any sample rate: the matched filter returns ±800 Hz and ±2400 Hz
+  at symbol centres, and the transmitted signal itself swings to roughly
+  those deviations, as a radio's would. Samples are in Hz; the taps are
+  published in `vectors/baseband/rrc-taps.json`. The transmitter checks fit
+  the deviation scale, so they accept any filter gain that puts the symbols
+  at 800 Hz per unit after a matched filter.
 - **Candidate spec issue:** say which reading is meant and give the filter
   gain.
 
