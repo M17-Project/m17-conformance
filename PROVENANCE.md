@@ -85,6 +85,14 @@ No listing text was copied or transliterated into this repository.
 | (this commit) | Layer 5 generator: `internal/m17/baseband.go` (RRC pulse from the textbook formula, modulator, impairments, data-aided reference receiver) written from §1.1-1.3 and standard DSP, with no implementation consulted. Tests check the filter's raised-cosine response, the receiver's measurements on known transmitters, and the noise level. No adapter has been extended for baseband yet: per the rules, go-m17's modem code is read only after this commit. |
 | — | go-m17 v0.10.4 `modem` package read for the adapter (`modem.go`, `transform.go`, `sx1255_dsp.go`, `dummy_modem.go`, the `NewCC1200` constructor, the head of `cmd/modem-emulator/emulator.go`). No public baseband entry point (F-107); adapter unchanged. |
 
+- **API survey (2026-12-05).** To find which implementations have a
+  testable baseband interface, N1ADJ is having a separate session, outside
+  this repository, survey OpenRTX and the M17-Project MMDVM forks
+  (`investigations/survey-baseband-apis.md`). Its report is limited to
+  public entry points, signatures, sample formats, build notes and
+  licences, and N1ADJ reviews it before it is used here. Nothing from those
+  implementations has been read in this repository.
+
 ## Cross-checks run
 
 | Implementation | Version | How run | Result | Record |
