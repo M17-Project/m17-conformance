@@ -40,7 +40,8 @@ entry), **noted** (no action proposed).
 | F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
 | F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
 | F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
-| F-204 | libm17 API | Uncorrectable words are reported only by undocumented sentinel values; the adapter missed them | open: adapter |
+| F-204 | libm17 API | Uncorrectable words are reported only by undocumented sentinel values | reported to SP5WWP (docs); adapter maps them |
+| F-206 | libm17 vs vectors | `golay24_sdecode` leaves 0.19% of 4-error words unflagged, including every one for data `0xFFF` | open |
 | F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
 
 ---
@@ -499,10 +500,13 @@ Found while reading; these areas get vectors in Phase 2.
     adapter's calls.
   - With 5 errors the decoder returns a wrong codeword (60 of 60), as any
     bounded-distance decoder must; not a finding.
-- **Now:** the 13 failures are an adapter limitation, not a library bug. To
-  do (N1ADJ): whether the adapter may map `> 0xFFF` to `uncorrectable` and
-  `lich_cnt > 5` to `lich_ok: false` from observed behaviour, and whether to
-  ask upstream to document the sentinels.
+- **Decision (N1ADJ, 2026-12-04):** the adapter maps a result above `0xFFF`
+  to `uncorrectable: true` and `lich_cnt > 5` to `lich_ok: false`, from
+  observed behaviour. N1ADJ asked SP5WWP to document the values
+  (`investigations/F-204-libm17-doc-request.md`). If the documentation says
+  otherwise, change the adapter and re-run.
+- **After mapping:** 11 of the 13 vectors pass. The other two,
+  `golay/decode/fff-4err-1` and `-2`, are F-206.
 
 ## F-205: libm17 header and library differ
 
@@ -510,6 +514,27 @@ Found while reading; these areas get vectors in Phase 2.
   and `update_LSF_CRC`; the CMake build's `libm17.a` does not define them
   (seen with `nm`). The adapter does not use them. Noted.
 - **Upstream `49c3010`:** fixed; all are defined.
+
+## F-206: libm17 Golay decoder misses some 4-error words
+
+- **libm17 `49c3010`.** Vectors failing: `golay/decode/fff-4err-1` and
+  `fff-4err-2` (expected `uncorrectable: true`; `golay24_sdecode` returns
+  `0x0FFF`, not the `0xFFFF` it uses to flag a word, F-204).
+- **Exhaustive check** (a scratch C program against the built library, public
+  API only, hard inputs `0x0000`/`0xFFFF`, every data word):
+  - 0 to 3 errors: all 9,424,896 patterns corrected.
+  - 4 errors: of 43,524,096 patterns, 43,440,528 are flagged. 83,568 (0.19%)
+    are not: 69,640 return a **different** data word, 13,928 return the
+    transmitted one.
+  - Data `0xFFF` is never flagged: all 10,626 of its 4-error patterns
+    return `0x0FFF`. Every other data word is flagged for most patterns.
+- **Why it matters:** a hard-decision word with 4 errors is equally far
+  (distance 4) from six codewords, so no decoder can choose among them. Most
+  are flagged; the rest are silently decoded, and four times in five to the
+  wrong data. In the LICH that means a wrong LSF chunk accepted as good.
+- **Spec:** silent (F-004); the flag is this project's requirement.
+- Cause not investigated (source not read). The `0xFFF` pattern suggests the
+  flag check and the data `0xFFF` interact, but that is a guess from outside.
 
 ---
 

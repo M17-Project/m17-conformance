@@ -64,6 +64,12 @@ No listing text was copied or transliterated into this repository.
   calls them through two C shims that cast via `void *` and build against
   either header. No generator or vector change. N1ADJ then updated the
   clone's local `master` to `49c3010`, so `make libm17` builds it by default.
+- **libm17 sentinels (2026-12-04).** With N1ADJ's approval the adapter maps
+  `golay24_sdecode` results above `0xFFF` to `uncorrectable` and `lich_cnt`
+  above 5 to `lich_ok: false`. These values were found by probing the built
+  library from outside (F-204); neither is in the header. A scratch C program
+  then ran every 0-4 error pattern on every data word through the public API
+  (F-206). No generator or vector change.
 
 ## Cross-checks run
 
@@ -74,7 +80,8 @@ No listing text was copied or transliterated into this repository.
 | `github.com/jancona/m17` | v0.10.4 | same | 613 pass, 11 fail (all F-101), 12 skip, 11 info of 647 | F-102 and F-103 fixes released. Superseded by Phase 2 |
 | `github.com/jancona/m17` | v0.10.4 | same, adapter extended to packets and transmissions | 729 pass, 13 fail (F-101 ×11, F-104 ×2), 58 skip, 17 info of 817 | Phase 2. `crosscheck/go-m17.json` |
 | libm17 | `1.0.9+5b3ea2f` | `adapters/libm17` (cgo, static `libm17.a`, separate executable) | 637 pass, 15 fail, 42 error, 112 skip, 11 info of 817 | F-201..F-204. Superseded |
-| libm17 | `1.4.3+49c3010` | same | 681 pass, 13 fail (F-204), 0 error, 112 skip, 11 info of 817 | F-201..F-203 and F-205 fixed upstream. `crosscheck/libm17.json` |
+| libm17 | `1.4.3+49c3010` | same | 681 pass, 13 fail (F-204), 0 error, 112 skip, 11 info of 817 | F-201..F-203 and F-205 fixed upstream. Superseded |
+| libm17 | `1.4.3+49c3010` | same, adapter maps the F-204 sentinels | 692 pass, 2 fail (F-206), 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
 
 ## Later changes
 

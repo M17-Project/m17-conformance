@@ -345,9 +345,14 @@ func handle(req request) (map[string]any, error) {
 			return nil, err
 		}
 		s := soft(cw) // element 0 is the most significant bit
-		// golay24_sdecode returns the data only: it has no way to report an
-		// uncorrectable word.
-		return map[string]any{"data": uintOut(uint64(C.golay24_sdecode(&s[0])), 12)}, nil
+		// Observed, not documented (libm17 1.4.3, FINDINGS.md F-204):
+		// golay24_sdecode returns 0xFFFF for an uncorrectable word and the
+		// 12 data bits otherwise.
+		r := uint64(C.golay24_sdecode(&s[0]))
+		if r > 0xFFF {
+			return map[string]any{"uncorrectable": true}, nil
+		}
+		return map[string]any{"data": uintOut(r, 12), "uncorrectable": false}, nil
 
 	case "conv_encode":
 		return nil, unsupported("libm17's encoders return punctured bits only")
@@ -595,12 +600,20 @@ func streamDecode(req request) (map[string]any, error) {
 	var fn C.uint16_t
 	var cnt C.uint8_t
 	C.decode_str_frame(&data[0], &lich[0], &fn, &cnt, &ps[0])
-	return map[string]any{
-		"lich_cnt":   int(cnt),
-		"lich_chunk": bytesOut(goBytes(lich[:5])),
-		"fn":         uintOut(uint64(fn), 16),
-		"payload":    bytesOut(goBytes(data[:])),
-	}, nil
+	out := map[string]any{
+		"fn":      uintOut(uint64(fn), 16),
+		"payload": bytesOut(goBytes(data[:])),
+	}
+	// Observed, not documented (libm17 1.4.3, FINDINGS.md F-204): an
+	// uncorrectable LICH sets lich_cnt to 255 and the chunk to zeros.
+	if cnt > 5 {
+		out["lich_ok"] = false
+	} else {
+		out["lich_ok"] = true
+		out["lich_cnt"] = int(cnt)
+		out["lich_chunk"] = bytesOut(goBytes(lich[:5]))
+	}
+	return out, nil
 }
 
 // packetContents builds the 26 bytes gen_frame and conv_encode_packet_frame
