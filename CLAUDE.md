@@ -61,8 +61,10 @@ covers how to work here.
 PRs or comments on other projects, and don't post findings anywhere, without
 N1ADJ's approval.
 
-Work stays local for now. Commit to local branches, but never `git push`,
-add remotes, or open PRs until N1ADJ says otherwise.
+The remote is the **private** GitHub repo `jancona/m17-conformance`
+(N1ADJ, 2026-12-05). Push to it only when N1ADJ asks. Don't add other
+remotes, make the repo public, or open PRs until N1ADJ says so. N1ADJ
+decides who gets access, and may share `FINDINGS.md` with them.
 
 ## Layout
 
