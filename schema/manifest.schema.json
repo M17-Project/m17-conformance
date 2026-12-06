@@ -26,6 +26,20 @@
           "profile": { "type": "string" }
         }
       }
+    },
+    "data_files": {
+      "description": "Files other than vectors: baseband samples (raw little-endian float32) and filter tables. Paths are relative to the vectors directory.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "bytes", "sha256"],
+        "properties": {
+          "path": { "type": "string" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
     }
   }
 }

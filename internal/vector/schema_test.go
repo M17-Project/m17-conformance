@@ -1,7 +1,9 @@
 package vector
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -55,15 +57,34 @@ func TestVectorsMatchSchema(t *testing.T) {
 	for _, e := range m.Vectors {
 		listed[e.Path] = true
 	}
+	data := map[string]bool{}
+	for _, f := range m.DataFiles {
+		data[f.Path] = true
+		b, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(f.Path)))
+		if err != nil {
+			t.Errorf("data file %s: %v", f.Path, err)
+			continue
+		}
+		if len(b) != f.Bytes || fmt.Sprintf("%x", sha256.Sum256(b)) != f.SHA256 {
+			t.Errorf("data file %s: size or hash does not match the manifest", f.Path)
+		}
+	}
 
 	n := 0
 	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".json") || filepath.Base(p) == "manifest.json" {
+		if err != nil || d.IsDir() || filepath.Base(p) == "manifest.json" || filepath.Base(p) == "LICENSE" {
 			return err
 		}
-		n++
 		rel, _ := filepath.Rel(dir, p)
 		rel = filepath.ToSlash(rel)
+		if data[rel] {
+			return nil
+		}
+		if !strings.HasSuffix(p, ".json") {
+			t.Errorf("%s is neither a vector nor a listed data file", rel)
+			return nil
+		}
+		n++
 		if !listed[rel] {
 			t.Errorf("%s is not in manifest.json", rel)
 		}
@@ -82,6 +103,9 @@ func TestVectorsMatchSchema(t *testing.T) {
 		}
 		if err := v.Validate(); err != nil {
 			t.Error(err)
+		}
+		if f, ok := v.Inputs["samples_file"].(string); ok && !data[f] {
+			t.Errorf("%s: samples_file %s is not a listed data file", rel, f)
 		}
 		checkBits(t, rel, v.Inputs)
 		checkBits(t, rel, v.Expected)

@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "id": "baseband/decode/bert-24k-span16-p050",
+  "layer": 5,
+  "mode": "decode",
+  "op": "baseband_decode",
+  "spec_version": "2.1.1",
+  "spec_sections": [
+    "1.1 4-level Frequency-shift Keying Modulation",
+    "1.2 Dibit, Symbol, and Frequency-shift",
+    "1.3 4FSK Generation",
+    "1.4 Transmission",
+    "2.10 BERT Mode",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "Clean bert transmission as baseband at 24000 Hz (5 samples per symbol), RRC span 16 symbols, first symbol 0.5 of a symbol period after a sample. All within what spec 2.1.1 §1.3 allows; a receiver must decode it.",
+  "tags": [
+    "baseband",
+    "bert"
+  ],
+  "inputs": {
+    "sample_rate": 24000,
+    "samples": 5860,
+    "samples_file": "baseband/decode/bert-24k-span16-p050.f32",
+    "unit": "hz"
+  },
+  "expected": {
+    "bert_contents": [
+      {
+        "hex": "08c272ac37a6e450ad3f6496fc9a9980c651a5fd163acb3c78",
+        "bits": 197
+      },
+      {
+        "hex": "ba0d6dd82d7d540a57977039d27aea243385ed9a1de1ff07b8",
+        "bits": 197
+      },
+      {
+        "hex": "c5cc8253b479f362a471b57131100846139561bd37228569f8",
+        "bits": 197
+      },
+      {
+        "hex": "6496fc9a9980c651a5fd163acb3c7dd06b6ec16beaa052bcb8",
+        "bits": 197
+      }
+    ]
+  },
+  "stages": [
+    "bert_contents"
+  ],
+  "required": [
+    "bert_contents"
+  ],
+  "decoder_expectation": "exact",
+  "annotations": {
+    "duration_s": 0.24416666666666667,
+    "filter": "RRC alpha 0.5, span 16 symbols, 81 taps (baseband/rrc-taps.json)",
+    "first_symbol_centre_s": 0.0021875,
+    "format": "raw little-endian float32, mono, instantaneous frequency deviation in Hz",
+    "layer3_vector": "tx/encode/bert-4-frames",
+    "note": "Depends on the PRBS9 initial state: the spec says 'a state of 1' without saying which cell holds the 1. These vectors read it as cell 1 (the input end) = 1. See FINDINGS F-013.",
+    "padding": "10 symbol periods of silence before and after",
+    "symbol_phase": 0.5,
+    "symbols": 1152
+  },
+  "cross_checked_with": []
+}

@@ -8,8 +8,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       # go vet, unit tests (incl. spec-published values), JSON Schema
@@ -21,7 +21,7 @@ jobs:
       - name: harness (go-m17)
         continue-on-error: true
         run: ./bin/m17harness run -adapter ./bin/adapter-go-m17 -json harness-go-m17.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: harness-reports
@@ -35,8 +35,8 @@ jobs:
     env:
       LIBM17_COMMIT: 6da6f3dfdda7f38d4b7f31f4ceca11f38ca1817b
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - name: fetch libm17
@@ -50,7 +50,7 @@ jobs:
       - name: harness (libm17)
         continue-on-error: true
         run: ./bin/m17harness run -adapter ./bin/adapter-libm17 -json harness-libm17.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: harness-reports-libm17

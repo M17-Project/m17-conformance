@@ -34,5 +34,10 @@
     "data_bytes": 823,
     "text_bytes": 821
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/OpenRTX/OpenRTX",
+      "version": "95f7c420"
+    }
+  ]
 }

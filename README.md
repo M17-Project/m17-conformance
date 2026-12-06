@@ -40,6 +40,9 @@ RF layer the same way as every other implementation.
 | 4 | `packet_frame_decode` | decode | 8 | Packet frames with bit errors |
 | 4 | `tx_decode` | decode | 15 | Bad packet CRC, missing or extra frames, no EoT, cut-off transmissions, reserved TYPE values |
 | 4 | `bert_receive` | decode | 5 | BERT receiver: sync, joining mid-sequence, error counts |
+| 5 | `baseband_decode` | decode | 36 | Clean baseband from conforming transmitters: 48 and 24 kHz, RRC span 8 and 16, three symbol phases; voice, packet, BERT |
+| 5 | `baseband_decode` | decode | 84 | Interoperability (tag `interop`), at 48 and 24 kHz: frequency offset, clock error, deviation scale, inverted polarity, light noise. `no_wrong_data`: anything may be lost, nothing delivered may be wrong; the spec sets no tolerances (F-019, F-021) |
+| 5 | `baseband_encode` | encode | 3 | The implementation's transmitter baseband, measured against stated tolerances; reported, not judged |
 
 Layer 2 encode vectors record every stage, so a failing implementation can see
 where it first diverges:
@@ -194,6 +197,37 @@ Rules:
 | `bert_receive` | `bits` (received bit stream) | **`synced`**, **`errors`** |
 | `tx_encode` | `mode` (`stream`, `packet`, `bert`); `lsf` and `payloads` (stream), `lsf` and `data` (packet), or `frames` (BERT) | **`symbols`**: preamble to EoT |
 | `tx_decode` | `symbols` | `lsf`, `lsf_crc_ok`, `lsf_complete_frame` (late entry), `fns`, `payloads`, `eos`, `packet_complete`, `packet_crc_ok`, `packet_data`, `bert_contents`; which are required depends on the vector |
+| `baseband_decode` | `samples_file` (absolute path; the harness resolves it), `sample_rate`, `samples` (count), `unit` (`hz`) | as `tx_decode` |
+| `baseband_encode` | as `tx_encode`, plus `sample_rate` (a preference) and `output_file` (a path chosen by the harness) | **`sample_rate`** actually used. Write the baseband to `output_file` |
+
+#### Baseband (Layer 5)
+
+Sample files are raw little-endian float32, mono: the modulating signal of
+the FM transmitter, which is also the receiver's discriminator output, in
+**Hz of instantaneous deviation** (spec §1.2: symbol +1 is +800 Hz, +3 is
++2400 Hz). Each file has 10 symbol periods of silence before and after.
+The generator's RRC filter (alpha 0.5) is normalised so that a matched RRC
+returns ±800 and ±2400 Hz at symbol centres; its taps are in
+`vectors/baseband/rrc-taps.json` (FINDINGS.md F-017, F-018).
+
+For `baseband_encode`, the harness passes the adapter's file through a
+reference receiver: RRC matched filter, symbol timing and rate found by
+correlation with the expected symbols, and a least-squares fit. It reports
+`symbol_errors`, `polarity`, `hz_per_unit`, `offset_hz`, `rms_error`,
+`out_of_band` (power above 3.6 kHz) and `symbol_rate_ppm` against the
+vector's `tolerances`. The spec gives no tolerances, so these are this
+project's and the result is always `info`.
+
+An implementation that states no deviation for its output can report its
+samples in its own unit: the adapter returns `"unit": "s16"` (say) with
+`sample_rate`. The harness then reports the level and offset in that unit
+(`s16_per_unit`, `offset_s16`) and does not compare level, offset or
+polarity with the Hz tolerances, since they depend on hardware the
+implementation does not describe.
+
+The go-m17 adapter runs Layer 5 through the library's baseband API (v0.10.5
+on), in Hz at the vectors' rates; [`adapters/go-m17/baseband.go`](adapters/go-m17/baseband.go)
+shows how a Hz-native implementation is wired up.
 
 [`adapters/go-m17/main.go`](adapters/go-m17/main.go) is a complete worked
 example. It is a separate Go module so that the generator never depends on the
@@ -214,6 +248,35 @@ make libm17 LIBM17_SRC=~/projects/libm17 LIBM17_REV=HEAD
 make run-libm17
 ```
 
+### OpenRTX
+
+[`adapters/openrtx`](adapters/openrtx) links OpenRTX's M17 code with cgo, so
+it is GPL-3.0-or-later (its own `LICENSE`). `make openrtx` unpacks a commit
+of a local clone (default the pinned `95f7c420`) into `bin/openrtx/` and
+compiles the M17 sources, `core/crc.c` and `core/dsp.cpp` with
+`-DPLATFORM_LINUX`, as the interface survey describes. A small C++ shim
+(`shim.cpp`) wraps the classes; it was written from the M17 headers only.
+
+```bash
+make openrtx OPENRTX_SRC=~/projects/openrtx/OpenRTX
+```
+
+```bash
+make run-openrtx
+```
+
+- **Receive:** `Demodulator` takes s16 at 24 kHz, so 48 kHz receive vectors
+  are skipped. The headers give no input level. The adapter converts Hz to
+  s16 at 4 units per Hz by default (`-scale`), and every clean 24 kHz
+  vector decodes from 0.05 to 9 units per Hz; above about 9.5 the samples
+  clip. `-invert` sets `invertPhase`.
+- **Transmit:** `Modulator` writes native-endian s16 at 48 kHz to the fixed
+  file `/tmp/m17_output.raw` on this build. The adapter holds a lock file
+  while it uses it, since the harness runs vectors in parallel, and reports
+  the samples as `"unit": "s16"`.
+- Ops OpenRTX has no entry point for are skipped (FINDINGS.md, "Not
+  findings"); results are in F-301 to F-305.
+
 ## Vector format
 
 One JSON file per vector, at `vectors/<id>.json`, listed in
@@ -231,9 +294,10 @@ every file against them.
 | `expected` | Outputs to compare |
 | `stages` | `expected` keys in processing order |
 | `required` | Keys the adapter must return |
-| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good) or `unspecified` |
+| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good), `no_wrong_data` (deliver all, part or none of it, but everything delivered must be right: interop vectors, F-021) or `unspecified` |
 | `alternatives` | Optional list of other acceptable results; the vector passes if every key of one alternative matches |
-| `seed` | Seed for any randomized part (error positions, random data) |
+| `tolerances` | For measured results (`baseband_encode`): accepted `min`/`max` per measurement |
+| `seed` | Seed for any randomized part (error positions, random data, noise) |
 | `annotations` | Human-readable notes: callsigns, TYPE fields, error positions. Adapters must not use them |
 | `cross_checked_with` | Implementations and versions whose output matched |
 
@@ -246,6 +310,11 @@ make vectors
 ```bash
 make check
 ```
+
+Baseband sample files and the RRC table are listed in the manifest's
+`data_files` with their sizes and SHA-256. Samples are rounded to 1/1024 Hz
+so the files are byte-identical on every platform (checked on arm64 and
+amd64).
 
 `make vectors` regenerates `vectors/` from `cmd/m17gen`. Output is
 deterministic: random data and error positions use fixed seeds, recorded in
@@ -281,7 +350,8 @@ Projects with any licence must be able to use these vectors safely. So:
    implementation through its adapter, a separate executable talking JSON. The
    adapter for `github.com/jancona/m17` (Apache-2.0) was written after the
    generator was committed, and no expected value was changed afterwards.
-   For the libm17 adapter only its README and public header were read.
+   For the libm17 adapter only its README and public header were read; for
+   the OpenRTX adapter, only its M17 headers and `core/crc.h`.
 5. **Disagreements are recorded, not hidden.** Where an implementation and the
    generator disagree, neither is changed to match; the difference goes to
    `FINDINGS.md`.
@@ -298,6 +368,8 @@ internal/vector/    vector format, schema tests
 cmd/m17gen/         the generator
 cmd/m17harness/     the harness
 adapters/go-m17/    adapter for github.com/jancona/m17 (own Go module)
+adapters/libm17/    adapter for libm17 (GPL-2.0-or-later, cgo)
+adapters/openrtx/   adapter for OpenRTX's M17 code (GPL-3.0-or-later, cgo)
 crosscheck/         recorded cross-check results, read by the generator
 schema/             JSON Schemas
 vectors/            the vectors (CC0) and manifest.json

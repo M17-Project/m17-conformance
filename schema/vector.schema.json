@@ -37,12 +37,22 @@
     "stages": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
     "decoder_expectation": {
-      "enum": ["exact", "corrected", "flag_error", "reject", "corrected_or_reject", "unspecified"]
+      "enum": ["exact", "corrected", "flag_error", "reject", "corrected_or_reject", "no_wrong_data", "unspecified"]
     },
     "alternatives": {
       "description": "Other acceptable results: the vector passes if every key of one alternative is in the outputs with the same value.",
       "type": "array",
       "items": { "$ref": "#/$defs/values", "minProperties": 1 }
+    },
+    "tolerances": {
+      "description": "For measured outputs: the accepted range of each measurement. Stated by this project where the spec gives none; results against them are reported, not judged.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+      }
     },
     "seed": { "type": "integer" },
     "annotations": { "type": "object" },
@@ -89,7 +99,7 @@
           { "type": "array", "items": { "$ref": "#/$defs/bits" } },
           { "type": "array", "items": { "type": "integer" } },
           { "type": "string" },
-          { "type": "integer" },
+          { "type": "number" },
           { "type": "boolean" }
         ]
       }

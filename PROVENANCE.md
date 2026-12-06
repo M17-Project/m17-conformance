@@ -77,6 +77,66 @@ No listing text was copied or transliterated into this repository.
   fallbacks so it still builds against older headers. The exhaustive Golay
   check was re-run. CI pin moved to `6da6f3d`. No generator or vector change.
 
+## Phase 3 (2026-12-04 to 2026-12-05)
+
+| Commit | What |
+| --- | --- |
+| `8b9ae08` | Physical layer chapter (§1.1-1.4) read; F-017-F-019. Nothing else in the spec covers sampling or receivers. |
+| (this commit) | Layer 5 generator: `internal/m17/baseband.go` (RRC pulse from the textbook formula, modulator, impairments, data-aided reference receiver) written from §1.1-1.3 and standard DSP, with no implementation consulted. Tests check the filter's raised-cosine response, the receiver's measurements on known transmitters, and the noise level. No adapter has been extended for baseband yet: per the rules, go-m17's modem code is read only after this commit. |
+| — | go-m17 v0.10.4 `modem` package read for the adapter (`modem.go`, `transform.go`, `sx1255_dsp.go`, `dummy_modem.go`, the `NewCC1200` constructor, the head of `cmd/modem-emulator/emulator.go`). No public baseband entry point (F-107); adapter unchanged. |
+
+- **API survey (2026-12-05).** To find which implementations have a
+  testable baseband interface, N1ADJ is having a separate session, outside
+  this repository, survey OpenRTX and the M17-Project MMDVM forks
+  (`investigations/survey-baseband-apis.md`). Its report is limited to
+  public entry points, signatures, sample formats, build notes and
+  licences, and N1ADJ reviews it before it is used here. Nothing from those
+  implementations has been read in this repository.
+- **API survey report read (2026-12-05).** N1ADJ passed on the report
+  (`~/projects/m17-api-survey.md`, outside this repository). It lists entry
+  points, signatures, headers, sample formats, build notes and licences for
+  OpenRTX `95f7c420`, MMDVM `b2cf283b`, MMDVM_HS `e54aee48`, MMDVMHost
+  `ef3c6b40` and M17Client `68432cfc`. It contains no code, constants or
+  algorithm descriptions; one possible OpenRTX issue was flagged without
+  detail and was not followed up here. No generator or vector change.
+  N1ADJ later said (2026-12-05) that it is a modulator bug relevant only to
+  OpenRTX's Linux emulator, then passed on the survey session's write-up.
+  That write-up describes OpenRTX code outside the headers: `Modulator`'s
+  `start()`/`stop()`/`terminate()`, `rtx.cpp`, `audio_codec.c` and the
+  audio path and stream ID allocation. It is about platform plumbing, not
+  M17 processing. It changed no generator code, vector or adapter
+  behaviour; the adapter gained only a comment. Summary in FINDINGS.md,
+  the OpenRTX section.
+- **OpenRTX headers read (2026-12-05).** Under the CLAUDE.md exception
+  N1ADJ added that day, for the adapter only, at `95f7c420` with
+  `git show <commit>:<path>`:
+  - read in full: `openrtx/include/protocols/M17/` `Datatypes.hpp`,
+    `Constants.hpp`, `Demodulator.hpp`, `Modulator.hpp`, `FrameDecoder.hpp`,
+    `FrameEncoder.hpp`, `LinkSetupFrame.hpp`, `StreamFrame.hpp`,
+    `PacketFrame.hpp`, `PacketFramer.hpp`, `PacketDeframer.hpp`,
+    `SmsPacket.hpp`, `Callsign.hpp`, and `openrtx/include/core/crc.h`;
+  - declaration lines only, by `grep`: `Utils.hpp`, `Golay.hpp`,
+    `Viterbi.hpp`, `Interleaver.hpp`, `Decorrelator.hpp`,
+    `CodePuncturing.hpp`, `ConvolutionalEncoder.hpp`, `Prbs.hpp`, plus the
+    doc comments of `setSymbol` and `softBit` in `Utils.hpp`. These headers
+    hold template code, and the declaration grep also showed a few body
+    lines (Viterbi cost tables, PRBS taps, interleaver constants). None was
+    used: the generator was finished before, and the adapter calls the
+    templates rather than copying them.
+
+  No `.cpp`/`.c`, test or platform file was read. `make openrtx` compiles the
+  M17 sources (except `MessageSource.cpp`), `core/crc.c` and `core/dsp.cpp`
+  unread, as the survey lists them. The headers they include from outside
+  the M17 directory (`core/dsp.h`, `core/audio_path.h`, `core/audio_stream.h`,
+  `core/gps.h`) were compiled but not read. So the seven audio functions
+  the survey names are stubbed by name only (`adapters/openrtx/stubs.c`).
+- **Generator change for OpenRTX (2026-12-05).** The interop vectors were
+  48 kHz only, so none could reach OpenRTX's 24 kHz demodulator. They are
+  now made at 24 kHz as well, and their ids gain the rate (for example
+  `baseband/interop/voice-48k-inverted`). This adds a sample rate the spec
+  allows. No expected value changed, and nothing was changed to match an
+  OpenRTX output.
+
 ## Cross-checks run
 
 | Implementation | Version | How run | Result | Record |
@@ -89,6 +149,11 @@ No listing text was copied or transliterated into this repository.
 | libm17 | `1.4.3+49c3010` | same | 681 pass, 13 fail (F-204), 0 error, 112 skip, 11 info of 817 | F-201..F-203 and F-205 fixed upstream. Superseded |
 | libm17 | `1.4.3+49c3010` | same, adapter maps the F-204 sentinels | 692 pass, 2 fail (F-206), 0 error, 112 skip, 11 info of 817 | Superseded |
 | libm17 | `1.4.4+6da6f3d` | same, adapter uses the documented constants | 694 pass, 0 fail, 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
+| OpenRTX | `95f7c420` | `adapters/openrtx` (cgo, M17 sources built from `git archive`, separate executable); baseband input at 4 s16 per Hz | 298 pass, 3 fail (F-305), 0 error, 629 skip, 10 info of 940 | Phase 3. `crosscheck/openrtx.json` |
+| `github.com/jancona/m17` | v0.10.5 | `adapters/go-m17`, now with Layer 5 through the library's baseband API (`replace` for its alsa fork, F-108) | 826 pass, 24 fail (F-101 ×11, F-104 ×2, F-021/F-110 ×11), 0 error, 71 skip, 19 info of 940 | Phase 3. `crosscheck/go-m17.json` |
+| `github.com/jancona/m17` | v0.10.5 | same, after F-021 (`no_wrong_data` for interop vectors) | 837 pass, 13 fail (F-101 ×11, F-104 ×2), 0 error, 71 skip, 19 info of 940 | `crosscheck/go-m17.json` |
+| OpenRTX | `95f7c420` | same, after F-021 | 297 pass, 4 fail (F-305), 0 error, 629 skip, 10 info of 940 | `crosscheck/openrtx.json` |
+| libm17 | `1.4.4+6da6f3d` | same, after F-021 (no Layer 5) | 694 pass, 0 fail, 0 error, 235 skip, 11 info of 940 | `crosscheck/libm17.json` |
 
 ## Later changes
 
@@ -118,6 +183,17 @@ No listing text was copied or transliterated into this repository.
   `FINDINGS.md` F-102. The adapter moved to v0.10.4 with no code change, the
   harness was re-recorded, and `make vectors` changed only
   `cross_checked_with`. No expected value or label changed.
+
+- **go-m17 baseband API (2026-12-05).** For F-107, a separate session in the
+  go-m17 repository exported the library's existing baseband receiver and
+  transmitter (branch `baseband-api`, released by N1ADJ as v0.10.5). Its
+  brief: expose, don't change the DSP; don't read this repository's
+  `internal/` or `cmd/` or the vectors' expected values (README only); don't
+  read libm17, OpenRTX or other implementations. In this session, the branch
+  was checked only for its exported signatures, doc comments and file list,
+  and that it builds and its tests pass. Its implementation was not read. The
+  adapter's new `baseband.go` uses only the exported API. No generator or
+  vector change.
 
 ## Notes for reviewers
 

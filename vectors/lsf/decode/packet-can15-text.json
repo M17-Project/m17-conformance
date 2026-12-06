@@ -103,11 +103,15 @@
   "cross_checked_with": [
     {
       "implementation": "github.com/jancona/m17",
-      "version": "v0.10.4"
+      "version": "v0.10.5"
     },
     {
       "implementation": "github.com/M17-Project/libm17",
       "version": "1.4.4+6da6f3d"
+    },
+    {
+      "implementation": "github.com/OpenRTX/OpenRTX",
+      "version": "95f7c420"
     }
   ]
 }
