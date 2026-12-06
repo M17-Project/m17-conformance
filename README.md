@@ -58,7 +58,8 @@ frames follow the same path with P3 and P2 puncturing.
 
 Layer 4 vectors where the spec does not say what a receiver should do are
 marked `unspecified`: every implementation's output is recorded, none is
-judged. `FINDINGS.md` lists the open questions.
+judged. `FINDINGS.md` lists the open questions; closed and fixed ones are in
+`FINDINGS-closed.md`.
 
 ## Quick start
 
@@ -281,7 +282,7 @@ make run-openrtx
 
 [`adapters/pym17`](adapters/pym17) imports pyM17, so it is AGPL-3.0-or-later
 (its own `LICENSE`). `make adapter-pym17` installs a commit of a local clone
-(default the pinned `3d9e47e4`) into a venv under `bin/pym17/` and writes
+(default the pinned `3c00348a`, 0.3.1) into a venv under `bin/pym17/` and writes
 `bin/adapter-pym17`, which runs the adapter with that venv's Python.
 
 ```bash
@@ -293,7 +294,7 @@ make run-pym17 PYM17_SRC=~/projects/pyM17
 - **Transmit:** `phy.modulate` at 48 or 24 kHz, reported as `"unit":
   "symbol"`. **Receive** is skipped: pyM17 leaves symbol timing recovery to
   the caller.
-- Results are in FINDINGS.md F-401 and F-402.
+- Results are in FINDINGS.md F-402 and FINDINGS-closed.md F-401 (fixed in 0.3.1).
 
 ### m17rt
 
@@ -413,5 +414,6 @@ crosscheck/         recorded cross-check results, read by the generator
 schema/             JSON Schemas
 vectors/            the vectors (CC0) and manifest.json
 FINDINGS.md         disagreements and spec ambiguities
+FINDINGS-closed.md  findings that were closed or fixed
 PROVENANCE.md       provenance log
 ```

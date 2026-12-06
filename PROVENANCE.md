@@ -12,7 +12,7 @@ another implementation is run.
 | `REQUIREMENTS.md` | Project document | What to cover | Its numbers were treated as hints, never as values |
 | `github.com/jancona/m17` v0.10.3 (commit `8059410`), then v0.10.4 (`ce1aa7b`) | Apache-2.0 | Reference adapter `adapters/go-m17` only | Source read to write the adapter, **after** the generator was committed; run as a separate program |
 | libm17 (`M17-Project/libm17`) commit `5b3ea2f` (local clone), then upstream `master` `49c3010` (fetched into the clone 2026-12-03) | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
-| pyM17 (`M17-Project/pyM17`) commit `3d9e47e4` (pyM17 0.3.0), cloned 2026-12-05 | AGPL-3.0 | `adapters/pym17` only (AGPL, own `LICENSE`) | `README.md` and `python -m pydoc` output for the public modules (signatures, docstrings, constants) read; no `.py` file, test, example or tool opened. Installed from `git archive` of the commit into a venv (`make adapter-pym17`); run only by the adapter |
+| pyM17 (`M17-Project/pyM17`) commit `3d9e47e4` (pyM17 0.3.0), cloned 2026-12-05, then `3c00348a` (0.3.1, fetched 2026-12-06; nothing re-read, only run) | AGPL-3.0 | `adapters/pym17` only (AGPL, own `LICENSE`) | `README.md` and `python -m pydoc` output for the public modules (signatures, docstrings, constants) read; no `.py` file, test, example or tool opened. Installed from `git archive` of the commit into a venv (`make adapter-pym17`); run only by the adapter |
 | m17rt (`thombles/m17rt`) commit `3fde2966`, cloned 2026-12-05 | MIT | `adapters/m17rt` only | `README.TXT`, `m17core/README.md`, `m17app/README.md`, the workspace `Cargo.toml` and the `cargo doc` pages of `m17core` (signatures and doc comments; the generated source pages not opened) read; no `.rs` file opened. Fetched by Cargo at that `rev` |
 
 No other implementation (M17_Implementations, Codec2, m17-fme, mvoice,
@@ -157,7 +157,8 @@ No listing text was copied or transliterated into this repository.
 | `github.com/jancona/m17` | v0.10.5 | same, after F-021 (`no_wrong_data` for interop vectors) | 837 pass, 13 fail (F-101 ×11, F-104 ×2), 0 error, 71 skip, 19 info of 940 | `crosscheck/go-m17.json` |
 | OpenRTX | `95f7c420` | same, after F-021 | 297 pass, 4 fail (F-305), 0 error, 629 skip, 10 info of 940 | `crosscheck/openrtx.json` |
 | libm17 | `1.4.4+6da6f3d` | same, after F-021 (no Layer 5) | 694 pass, 0 fail, 0 error, 235 skip, 11 info of 940 | `crosscheck/libm17.json` |
-| pyM17 | `0.3.0+3d9e47e` | `adapters/pym17` (Python, separate executable via `bin/adapter-pym17`) | 385 pass, 8 fail (F-401 ×2, F-402 ×6), 0 error, 528 skip, 19 info of 940 | `crosscheck/pym17.json` |
+| pyM17 | `0.3.0+3d9e47e` | `adapters/pym17` (Python, separate executable via `bin/adapter-pym17`) | 385 pass, 8 fail (F-401 ×2, F-402 ×6), 0 error, 528 skip, 19 info of 940 | Superseded |
+| pyM17 | `0.3.1+3c00348` | same | 387 pass, 6 fail (F-402), 0 error, 528 skip, 19 info of 940 | F-401 fixed upstream. `crosscheck/pym17.json` |
 | m17rt | `m17core@3fde2966` | `adapters/m17rt` (Rust, separate executable); baseband input at 3739/800 s16 per Hz | 120 pass, 0 fail, 0 error, 816 skip, 4 info of 940 | `crosscheck/m17rt.json` |
 
 ## Later changes
@@ -185,7 +186,7 @@ No listing text was copied or transliterated into this repository.
   `golay.go` diff and the exported Golay signatures were read, and a scratch
   program (not in this repository) ran the released module exhaustively
   against a reference encoder written from Appendix D; results in
-  `FINDINGS.md` F-102. The adapter moved to v0.10.4 with no code change, the
+  `FINDINGS-closed.md` F-102. The adapter moved to v0.10.4 with no code change, the
   harness was re-recorded, and `make vectors` changed only
   `cross_checked_with`. No expected value or label changed.
 

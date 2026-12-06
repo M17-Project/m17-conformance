@@ -1,6 +1,6 @@
 # Prompt: investigate F-102 (jancona/m17 Golay decoder)
 
-**Done 2026-12-03.** Result in FINDINGS.md F-102.
+**Done 2026-12-03.** Result in FINDINGS-closed.md F-102.
 
 Paste everything below the line into a Claude Code session started in
 `~/projects/m17`. Start from `master`, not from `viterbi-ml-fix`, unless I say

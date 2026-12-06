@@ -106,7 +106,7 @@ run-openrtx: harness adapter-openrtx
 ## working tree, which may hold other changes) into a venv, and write
 ## bin/adapter-pym17, which runs the AGPL adapter with that venv's Python.
 PYM17_SRC ?= $(HOME)/projects/pyM17
-PYM17_REV ?= 3d9e47e4a9dc0595d8ad27acdaa7ba35edd883ac
+PYM17_REV ?= 3c00348a3c6a0950aabf1b49f9253c31f59d6fe1
 PYM17_COMMIT = $(shell git -C $(PYM17_SRC) rev-parse --short=8 $(PYM17_REV))
 PYM17_DIR = $(CURDIR)/$(BIN)/pym17/$(PYM17_COMMIT)
 PYTHON3 ?= python3

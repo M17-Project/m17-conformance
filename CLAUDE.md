@@ -66,7 +66,8 @@ covers how to work here.
 
 ## Privacy of findings
 
-`FINDINGS.md` is not public until N1ADJ has reviewed it. Don't open issues,
+`FINDINGS.md` (and `FINDINGS-closed.md`, where closed and fixed findings
+move) is not public until N1ADJ has reviewed it. Don't open issues,
 PRs or comments on other projects, and don't post findings anywhere, without
 N1ADJ's approval.
 
@@ -94,7 +95,8 @@ crosscheck/         harness -record output; the generator reads it to fill
                     cross_checked_with
 schema/             JSON Schemas for vectors and manifest
 vectors/            generated data (CC0); manifest.json at top
-FINDINGS.md  PROVENANCE.md  README.md  LICENSE (MIT)  vectors/LICENSE (CC0)
+FINDINGS.md  FINDINGS-closed.md  PROVENANCE.md  README.md
+LICENSE (MIT)  vectors/LICENSE (CC0)
 ```
 
 ## Generator

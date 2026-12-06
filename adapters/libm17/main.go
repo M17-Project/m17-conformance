@@ -25,7 +25,7 @@ static int8_t adapter_encode_callsign(uint8_t out[6], const char *in) { return e
 static void adapter_decode_callsign(char *out, const uint8_t in[6]) { decode_callsign_bytes((void *)out, in); }
 
 // Error values, documented in m17.h from libm17 1.4.4; earlier versions
-// return the same values without naming them (FINDINGS.md F-204).
+// return the same values without naming them (FINDINGS-closed.md F-204).
 #ifndef M17_GOLAY_UNCORRECTABLE
 #define M17_GOLAY_UNCORRECTABLE ((uint16_t)0xFFFF)
 #endif
