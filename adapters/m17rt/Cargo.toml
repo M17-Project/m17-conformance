@@ -1,0 +1,15 @@
+[package]
+name = "adapter-m17rt"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "m17-conformance adapter for m17rt's m17core crate"
+publish = false
+
+[dependencies]
+# m17rt at the commit this project tests (PROVENANCE.md). Only the public
+# API, learned from the README and `cargo doc`, is used.
+m17core = { git = "https://github.com/thombles/m17rt", rev = "3fde29661c3ef3c6d7f56461245108adf701baf4" }
+serde_json = "1"
+
+[workspace]

@@ -39,8 +39,16 @@
       "version": "1.4.4+6da6f3d"
     },
     {
+      "implementation": "github.com/thombles/m17rt",
+      "version": "m17core@3fde2966"
+    },
+    {
       "implementation": "github.com/OpenRTX/OpenRTX",
       "version": "95f7c420"
+    },
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.0+3d9e47e"
     }
   ]
 }

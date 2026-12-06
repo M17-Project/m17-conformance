@@ -57,6 +57,9 @@ entry), **noted** (no action proposed).
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
 | F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
 | F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
+| F-401 | pyM17 vs project | Golay soft decoder leaves some 4-error words unflagged, as libm17 did before 1.4.4 (F-206) | open |
+| F-402 | pyM17 vs spec | Data type specifiers of 128 and up are written as one raw byte, not UTF-8; 256 and up raise | open |
+| F-501 | m17rt receiver | Decodes nothing at ±1000 Hz frequency offset or more; loses voice frames at −500 Hz | open |
 
 ---
 
@@ -907,6 +910,107 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
   thing: `STREAM` returned, previous frame repeated. Report drafted in
   `investigations/F-305-openrtx-report.md` for N1ADJ to send.
 
+## pyM17 (F-401, F-402)
+
+pyM17 0.3.0, `M17-Project/pyM17` commit `3d9e47e4` (2026-11-18), AGPL-3.0.
+Installed from `git archive` of that commit into a venv (`make
+adapter-pym17`). The adapter was written from the README and `pydoc` output
+only (PROVENANCE.md).
+
+**Not independent of libm17.** Its README says version 0.2 was "ported from
+libm17 and gr-m17" and that its tests compare it with libm17's output. A
+pass by both says less than a pass by two separate implementations, and
+F-401 is libm17's F-206 again.
+
+Results: 385 pass, 8 fail, 528 skipped, 19 recorded. The failures are F-401
+(2) and F-402 (6).
+- **Layers 2 to 4:** no failures. Frame decoding goes through
+  `decode_lsf`, `decode_stream` and `decode_packet`, and whole
+  transmissions through `Receiver`.
+- **Layer 5:** transmit only. `phy.modulate` gives the shaped baseband in
+  the symbols' own unit. The harness measured 1.0009 units per symbol unit
+  and no symbol errors on both encode vectors, so at 800 Hz per unit it is
+  at the spec's deviation. Receive is skipped: the README leaves symbol
+  timing recovery to the caller.
+
+## F-401: pyM17 Golay decoder misses some 4-error words
+
+- **Vectors failing:** `golay/decode/fff-4err-1` and `fff-4err-2`. Both
+  expect `uncorrectable: true`. `golay24_soft_decode` returns `0xFFF`; its
+  docstring says it returns None "if uncorrectable or ambiguous".
+- **Check** (scratch script, public API only, hard inputs `0`/`0xFFFF`):
+  - 0 to 3 errors: all 148,736 patterns for 64 random data words corrected.
+  - Data `0xFFF`: none of its 10,626 four-error patterns is flagged. All
+    return `0xFFF`.
+  - 200,000 random 4-error patterns over all data words: 199,605 flagged,
+    63 return the transmitted word, 332 return a **different** one. Every
+    unflagged result is a data word from `0xF00` up.
+- **Same pattern as libm17 `49c3010` (F-206):** about 0.2% unflagged, four
+  in five of those to wrong data, all at `0xF00` and above, and `0xFFF`
+  never flagged. That fits the README's account of the port. libm17 fixed it
+  in 1.4.4 (`6da6f3d`).
+- **Spec:** silent (F-004). The flag is this project's requirement.
+- **Why it matters:** in the LICH, a wrong chunk is accepted as good.
+
+## F-402: pyM17 data type specifiers are one byte
+
+- **Vectors failing:** `packet/specifier/000080` (expected `c280`, got
+  `80`). For `0007ff`, `000800`, `00ffff`, `010000` and `1fffff`,
+  `build_packet` raises "bytes must be in range(0, 256)".
+- **Spec:** §3.3.2: the specifier "is a variable-length encoding using the
+  same format as UTF-8".
+- **pyM17:** `build_packet(protocol: int, data)` writes `protocol` as one
+  byte. `Packet(protocol, data, crc_ok)` from the receiver carries one
+  protocol byte, with any further specifier bytes left at the start of
+  `data`. (Not read from source: the pydoc and the outputs show it.)
+- **Effect:** none for today's defined protocols, which are all below 0x80.
+  Values 0x80 to 0xFF go out as a byte that is not valid UTF-8 and is read
+  differently by a UTF-8 receiver. The adapter's packet vectors pass because
+  it hands pyM17 the specifier bytes inside the data (`packet/encode/
+  specifier-4byte`).
+- **Reading:** follow §3.3.2, or limit the API to 0 to 127 and say so.
+  Compare F-104 (go-m17) and F-015.
+
+## m17rt (F-501)
+
+m17rt `thombles/m17rt` commit `3fde2966` (2025-07-24), MIT. The adapter
+(`adapters/m17rt`, Rust) depends on the `m17core` crate at that commit
+through Cargo's `git` and `rev`. It was written from the README files and
+`cargo doc` output only (PROVENANCE.md).
+
+m17core's public API is the CRC, addresses, the modem and the TNC. Its
+coding steps are internal to the modem, and the modem takes samples, so
+only Layer 1 CRC and callsign vectors and Layer 5 can be run.
+
+Results: 120 pass, 0 fail, 816 skipped, 4 recorded.
+- **Receive:** `SoftDemodulator` takes i16 at 48 kHz, so the 24 kHz
+  vectors are skipped. m17rt states no level for its samples. The adapter
+  scales Hz to i16 at 3739/800 (about 4.67) units per Hz, the level of
+  m17rt's own transmitter as the harness measured it. Every clean 48 kHz
+  decode vector passes at any scale from 0.5 to 8.
+- **Transmit:** `SoftModulator` and `SoftTnc`, driven by a simulated sound
+  card, send packet and voice with no symbol errors at 3739 to 3741 s16 per
+  symbol unit. The EoT is complete (compare F-109, F-303).
+- **Interop (48 kHz, `no_wrong_data`):** no wrong data in any vector.
+  Complete at ±100 and ±500 ppm, deviation ×0.8 to ×1.2, ±250 Hz, packet
+  at ±500 Hz, and 20 dB SNR (voice 11 of 12 frames). Nothing at ±2000 ppm
+  or inverted. 15 dB SNR: packet nothing, voice 3 of 12 frames. Offsets in
+  F-501.
+
+## F-501: m17rt receiver loses frequency offsets of ±1000 Hz
+
+- **Vectors:** `baseband/interop/{packet,voice}-48k-offset-*` (pass under
+  `no_wrong_data`, with partial or no delivery).
+- **Seen:** at ±1000 Hz and ±2000 Hz nothing is decoded, packet or voice.
+  At −500 Hz, voice delivers 10 of 12 frames; at +500 Hz all 12. Packet
+  decodes completely at ±500 Hz.
+- **Spec:** sets no receiver tolerance (F-019), so this is not a
+  conformance failure.
+- **Comparison:** go-m17 also decodes nothing at ±1000 Hz (F-110). OpenRTX
+  decodes up to ±2000 Hz at 24 kHz. A DC offset this size is what an
+  uncorrected crystal error at UHF can produce, so it affects
+  interoperability between radios.
+
 ---
 
 ## Not findings
@@ -931,6 +1035,18 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
   - The adapter classifies no frames itself. For symbol input it packs each
     192-symbol block with OpenRTX's `setSymbol`, converts it with `softBit`,
     and lets `FrameDecoder` find the type from the sync burst.
+- pyM17 skips:
+  - `puncture`, `interleave`, `deinterleave`, `randomize`, `derandomize`
+    and `symbols_to_bits`: pyM17 does these only inside combined steps
+    (`conv_encode`, `phy.bits_to_symbols`, `phy.symbols_to_soft`). Its
+    `lsf/`, `stream/` and `packet/` results cover them.
+  - BERT, other than `bert_frame_encode`: no PRBS9 generator, BERT
+    decoder or BERT receiver.
+  - Baseband receive: no symbol timing recovery.
+  - The adapter maps dibits to symbols through pyM17's exported
+    `SYMBOL_MAP`, as the go-m17 adapter does.
+- m17rt skips everything but CRC, callsigns and 48 kHz baseband (see its
+  section), and BERT.
 - `viterbi/*-random-*` (9 vectors) are past the correction limit, and
   `callsign/decode/extended-*` (2) are left to the developer by the spec;
   all 11 are recorded, not judged.

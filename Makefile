@@ -2,7 +2,7 @@ GO      ?= go
 BIN     := bin
 TMPGEN  := $(shell mktemp -d 2>/dev/null || echo /tmp/m17gen-check)
 
-.PHONY: all vectors check test vet regen-check harness adapters run-go libm17 adapter-libm17 run-libm17 openrtx adapter-openrtx run-openrtx clean
+.PHONY: all vectors check test vet regen-check harness adapters run-go libm17 adapter-libm17 run-libm17 openrtx adapter-openrtx run-openrtx adapter-pym17 run-pym17 adapter-m17rt run-m17rt clean
 
 all: check harness
 
@@ -101,6 +101,42 @@ adapter-openrtx:
 ## run-openrtx: run every vector against the OpenRTX adapter
 run-openrtx: harness adapter-openrtx
 	$(BIN)/m17harness run -adapter $(BIN)/adapter-openrtx
+
+## adapter-pym17: install pyM17 from a commit of a local clone (never its
+## working tree, which may hold other changes) into a venv, and write
+## bin/adapter-pym17, which runs the AGPL adapter with that venv's Python.
+PYM17_SRC ?= $(HOME)/projects/pyM17
+PYM17_REV ?= 3d9e47e4a9dc0595d8ad27acdaa7ba35edd883ac
+PYM17_COMMIT = $(shell git -C $(PYM17_SRC) rev-parse --short=8 $(PYM17_REV))
+PYM17_DIR = $(CURDIR)/$(BIN)/pym17/$(PYM17_COMMIT)
+PYTHON3 ?= python3
+
+adapter-pym17:
+	@test -n "$(PYM17_COMMIT)" || (echo "no pyM17 clone at $(PYM17_SRC)"; exit 1)
+	mkdir -p $(PYM17_DIR)/src
+	git -C $(PYM17_SRC) archive $(PYM17_REV) | tar -x -C $(PYM17_DIR)/src
+	test -x $(PYM17_DIR)/venv/bin/python || $(PYTHON3) -m venv $(PYM17_DIR)/venv
+	$(PYM17_DIR)/venv/bin/pip install -q --disable-pip-version-check "$(PYM17_DIR)/src[dsp]"
+	printf '#!/bin/sh\nexec "%s" -I "%s" -commit=%s "$$@"\n' \
+		"$(PYM17_DIR)/venv/bin/python" "$(CURDIR)/adapters/pym17/adapter.py" "$(PYM17_COMMIT)" > $(BIN)/adapter-pym17
+	chmod +x $(BIN)/adapter-pym17
+
+## run-pym17: run every vector against the pyM17 adapter
+run-pym17: harness adapter-pym17
+	$(BIN)/m17harness run -adapter $(BIN)/adapter-pym17
+
+## adapter-m17rt: build the m17rt adapter (MIT). Cargo fetches m17core at
+## the commit pinned in adapters/m17rt/Cargo.toml.
+M17RT_REV := $(shell sed -n 's/.*rev = "\([0-9a-f]*\)".*/\1/p' adapters/m17rt/Cargo.toml)
+
+adapter-m17rt:
+	cd adapters/m17rt && M17RT_COMMIT=$(shell echo $(M17RT_REV) | cut -c1-8) \
+		cargo build -q --release --target-dir $(CURDIR)/$(BIN)/m17rt-target
+	cp $(BIN)/m17rt-target/release/adapter-m17rt $(BIN)/adapter-m17rt
+
+## run-m17rt: run every vector against the m17rt adapter
+run-m17rt: harness adapter-m17rt
+	$(BIN)/m17harness run -adapter $(BIN)/adapter-m17rt
 
 clean:
 	rm -rf $(BIN)

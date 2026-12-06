@@ -1014,6 +1014,10 @@
     {
       "implementation": "github.com/OpenRTX/OpenRTX",
       "version": "95f7c420"
+    },
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.0+3d9e47e"
     }
   ]
 }

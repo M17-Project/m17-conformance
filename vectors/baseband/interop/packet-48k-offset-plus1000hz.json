@@ -66,6 +66,10 @@
     {
       "implementation": "github.com/jancona/m17",
       "version": "v0.10.5"
+    },
+    {
+      "implementation": "github.com/thombles/m17rt",
+      "version": "m17core@3fde2966"
     }
   ]
 }

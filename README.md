@@ -277,6 +277,42 @@ make run-openrtx
 - Ops OpenRTX has no entry point for are skipped (FINDINGS.md, "Not
   findings"); results are in F-301 to F-305.
 
+### pyM17
+
+[`adapters/pym17`](adapters/pym17) imports pyM17, so it is AGPL-3.0-or-later
+(its own `LICENSE`). `make adapter-pym17` installs a commit of a local clone
+(default the pinned `3d9e47e4`) into a venv under `bin/pym17/` and writes
+`bin/adapter-pym17`, which runs the adapter with that venv's Python.
+
+```bash
+make run-pym17 PYM17_SRC=~/projects/pyM17
+```
+
+- pyM17 was ported from libm17 (its README), so agreement between them is
+  not independent.
+- **Transmit:** `phy.modulate` at 48 or 24 kHz, reported as `"unit":
+  "symbol"`. **Receive** is skipped: pyM17 leaves symbol timing recovery to
+  the caller.
+- Results are in FINDINGS.md F-401 and F-402.
+
+### m17rt
+
+[`adapters/m17rt`](adapters/m17rt) is a Rust crate (MIT) using the `m17core`
+crate of m17rt at the commit pinned in its `Cargo.toml`.
+
+```bash
+make run-m17rt
+```
+
+- Only CRC, callsigns and 48 kHz baseband are reachable: m17core's coding
+  steps are internal to its modem, which works on samples.
+- **Receive:** `SoftDemodulator`, then `SoftTnc` for whole packets. Input is
+  scaled to i16 at 3739/800 units per Hz by default (`-scale`), the level of
+  m17rt's own transmitter.
+- **Transmit:** `SoftTnc` and `SoftModulator` with a simulated sound card,
+  reported as `"unit": "s16"`.
+- Results are in FINDINGS.md F-501.
+
 ## Vector format
 
 One JSON file per vector, at `vectors/<id>.json`, listed in
@@ -351,7 +387,8 @@ Projects with any licence must be able to use these vectors safely. So:
    adapter for `github.com/jancona/m17` (Apache-2.0) was written after the
    generator was committed, and no expected value was changed afterwards.
    For the libm17 adapter only its README and public header were read; for
-   the OpenRTX adapter, only its M17 headers and `core/crc.h`.
+   the OpenRTX adapter, only its M17 headers and `core/crc.h`; for pyM17 and
+   m17rt, only their READMEs and generated API docs.
 5. **Disagreements are recorded, not hidden.** Where an implementation and the
    generator disagree, neither is changed to match; the difference goes to
    `FINDINGS.md`.
@@ -370,6 +407,8 @@ cmd/m17harness/     the harness
 adapters/go-m17/    adapter for github.com/jancona/m17 (own Go module)
 adapters/libm17/    adapter for libm17 (GPL-2.0-or-later, cgo)
 adapters/openrtx/   adapter for OpenRTX's M17 code (GPL-3.0-or-later, cgo)
+adapters/pym17/     adapter for pyM17 (AGPL-3.0-or-later, Python)
+adapters/m17rt/     adapter for m17rt's m17core (MIT, Rust)
 crosscheck/         recorded cross-check results, read by the generator
 schema/             JSON Schemas
 vectors/            the vectors (CC0) and manifest.json

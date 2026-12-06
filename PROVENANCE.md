@@ -12,9 +12,12 @@ another implementation is run.
 | `REQUIREMENTS.md` | Project document | What to cover | Its numbers were treated as hints, never as values |
 | `github.com/jancona/m17` v0.10.3 (commit `8059410`), then v0.10.4 (`ce1aa7b`) | Apache-2.0 | Reference adapter `adapters/go-m17` only | Source read to write the adapter, **after** the generator was committed; run as a separate program |
 | libm17 (`M17-Project/libm17`) commit `5b3ea2f` (local clone), then upstream `master` `49c3010` (fetched into the clone 2026-12-03) | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
+| pyM17 (`M17-Project/pyM17`) commit `3d9e47e4` (pyM17 0.3.0), cloned 2026-12-05 | AGPL-3.0 | `adapters/pym17` only (AGPL, own `LICENSE`) | `README.md` and `python -m pydoc` output for the public modules (signatures, docstrings, constants) read; no `.py` file, test, example or tool opened. Installed from `git archive` of the commit into a venv (`make adapter-pym17`); run only by the adapter |
+| m17rt (`thombles/m17rt`) commit `3fde2966`, cloned 2026-12-05 | MIT | `adapters/m17rt` only | `README.TXT`, `m17core/README.md`, `m17app/README.md`, the workspace `Cargo.toml` and the `cargo doc` pages of `m17core` (signatures and doc comments; the generated source pages not opened) read; no `.rs` file opened. Fetched by Cargo at that `rev` |
 
-No other implementation (OpenRTX, M17_Implementations, Codec2, m17-fme,
-mvoice, mrefd, MMDVM forks) has been opened, read, searched or run.
+No other implementation (M17_Implementations, Codec2, m17-fme, mvoice,
+mrefd, MMDVM forks) has been opened, read, searched or run. OpenRTX: see
+Phase 3.
 No web search or web page was used.
 
 ## Code listings in the spec
@@ -154,6 +157,8 @@ No listing text was copied or transliterated into this repository.
 | `github.com/jancona/m17` | v0.10.5 | same, after F-021 (`no_wrong_data` for interop vectors) | 837 pass, 13 fail (F-101 ×11, F-104 ×2), 0 error, 71 skip, 19 info of 940 | `crosscheck/go-m17.json` |
 | OpenRTX | `95f7c420` | same, after F-021 | 297 pass, 4 fail (F-305), 0 error, 629 skip, 10 info of 940 | `crosscheck/openrtx.json` |
 | libm17 | `1.4.4+6da6f3d` | same, after F-021 (no Layer 5) | 694 pass, 0 fail, 0 error, 235 skip, 11 info of 940 | `crosscheck/libm17.json` |
+| pyM17 | `0.3.0+3d9e47e` | `adapters/pym17` (Python, separate executable via `bin/adapter-pym17`) | 385 pass, 8 fail (F-401 ×2, F-402 ×6), 0 error, 528 skip, 19 info of 940 | `crosscheck/pym17.json` |
+| m17rt | `m17core@3fde2966` | `adapters/m17rt` (Rust, separate executable); baseband input at 3739/800 s16 per Hz | 120 pass, 0 fail, 0 error, 816 skip, 4 info of 940 | `crosscheck/m17rt.json` |
 
 ## Later changes
 
@@ -194,6 +199,18 @@ No listing text was copied or transliterated into this repository.
   and that it builds and its tests pass. Its implementation was not read. The
   adapter's new `baseband.go` uses only the exported API. No generator or
   vector change.
+
+- **pyM17 and m17rt (2026-12-05).** N1ADJ asked for adapters for both and
+  set what may be read (CLAUDE.md): README and `pydoc` output for pyM17,
+  README and `cargo doc` output for m17rt, at the pinned commits. The
+  `cargo doc` pages were read as text extracted from the item pages; the
+  `src/` pages rustdoc also generates were not opened. Cargo keeps its own
+  checkout of m17rt under `~/.cargo/git`; it was not opened. The repositories'
+  licences were taken from GitHub's metadata. The spec's KISS appendix moved
+  to a separate document in spec 1.4.0, which this project does not pin, so
+  the m17rt adapter uses its TNC only for whole packets, whose layout the
+  `KissFrame::new_full_packet` doc comment gives. No generator or vector
+  change: `make vectors` changed only `cross_checked_with`.
 
 ## Notes for reviewers
 

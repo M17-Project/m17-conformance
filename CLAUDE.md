@@ -18,7 +18,9 @@ covers how to work here.
 - **Never open, grep, read or search these**, even for "just checking":
   `~/projects/libm17`, `~/projects/openrtx`, `~/projects/M17_Implementations`,
   `~/projects/codec2`, `~/projects/m17-fme`, `~/projects/mvoice`,
-  `~/projects/mrefd`, or any other M17/Codec2 implementation. Don't run
+  `~/projects/mrefd`, `~/projects/pyM17`, `~/projects/m17rt`, Cargo's copy
+  of m17rt under `~/.cargo/git`, the unpacked sources under `bin/` (OpenRTX,
+  libm17, pyM17), or any other M17/Codec2 implementation. Don't run
   repo-wide `grep`/`find` from `~/projects`. Don't web-search for or fetch
   implementation source (GitHub code, gists, blog posts with code).
 - **The spec's prose is GFDL 1.3. Its code listings are GPLv2.** The listings
@@ -37,9 +39,16 @@ covers how to work here.
     (`investigations/survey-baseband-apis.md`). Not `.cpp`/`.c` files, other
     headers, tests (`tests/`) or platform code; the build may compile sources
     named in the survey without them being read.
+  - **pyM17** (N1ADJ, 2026-12-05): its README and the output of
+    `python -m pydoc` for its public modules (signatures and docstrings, no
+    function bodies), at the pinned commit. Not the `.py` files themselves,
+    tests or examples.
+  - **m17rt** (N1ADJ, 2026-12-05): its README and its generated API docs
+    (`cargo doc`, signatures and doc comments, no function bodies), at the
+    pinned commit. Not the `.rs` files themselves, tests or examples.
 
   Read them only to learn function signatures and data layouts. Never use a
-  header to settle a disagreement. Record in `PROVENANCE.md` which files were
+  header or doc to settle a disagreement. Record in `PROVENANCE.md` which files were
   read and when.
 - **Other implementations are black boxes.** Run them only as separate programs
   through an adapter. When outputs disagree, don't read their source to find
@@ -78,6 +87,9 @@ adapters/go-m17/    adapter for github.com/jancona/m17 (its own Go module)
 adapters/libm17/    (Phase 2) adapter for libm17. It links libm17, so it is
                     GPL-2.0-or-later with its own LICENSE. Nothing outside
                     this dir links it.
+adapters/pym17/     adapter for pyM17. It imports pyM17, so it is
+                    AGPL-3.0-or-later with its own LICENSE.
+adapters/m17rt/     adapter for m17rt (its own Cargo crate, MIT)
 crosscheck/         harness -record output; the generator reads it to fill
                     cross_checked_with
 schema/             JSON Schemas for vectors and manifest
