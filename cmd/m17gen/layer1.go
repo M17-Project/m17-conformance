@@ -421,7 +421,7 @@ func (g *generator) viterbi() {
 			// distance, so every hard-decision ML decoder that starts and ends
 			// in state 0 must return it, whatever its tie-breaking.
 			// (Until 2026-12-03 this checked two tie-breaking rules instead,
-			// which does not prove uniqueness; see FINDINGS.md F-103.)
+			// which does not prove uniqueness; see FINDINGS-closed.md F-103.)
 			corrected := reflect.DeepEqual(got, info) && dist == len(positions) && closest == 1
 			v := &vector.Vector{
 				ID: fmt.Sprintf("viterbi/%s-%s", k.name, lv.name), Layer: 1, Mode: "decode", Op: "viterbi_decode",
