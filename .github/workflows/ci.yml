@@ -16,10 +16,8 @@ jobs:
       # validation, and committed vectors == fresh generation
       - run: make check
       - run: make harness
-      # Known disagreements are listed in FINDINGS.md, so this step reports
-      # but does not fail the build until they are resolved.
+      # go-m17 passes every judged vector, so any failure is a regression.
       - name: harness (go-m17)
-        continue-on-error: true
         run: ./bin/m17harness run -adapter ./bin/adapter-go-m17 -json harness-go-m17.json
       - uses: actions/upload-artifact@v7
         if: always()
@@ -46,9 +44,8 @@ jobs:
           git -C "$RUNNER_TEMP/libm17" checkout -q FETCH_HEAD
       - run: make libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
       - run: make harness adapter-libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
-      # Disagreements are reported, not fatal, as for go-m17.
+      # libm17 passes every vector it runs, so any failure is a regression.
       - name: harness (libm17)
-        continue-on-error: true
         run: ./bin/m17harness run -adapter ./bin/adapter-libm17 -json harness-libm17.json
       - uses: actions/upload-artifact@v7
         if: always()
