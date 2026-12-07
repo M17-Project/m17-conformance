@@ -221,7 +221,7 @@
   "cross_checked_with": [
     {
       "implementation": "github.com/jancona/m17",
-      "version": "v0.10.5"
+      "version": "v0.10.6"
     },
     {
       "implementation": "github.com/M17-Project/libm17",

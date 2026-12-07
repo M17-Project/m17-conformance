@@ -86,7 +86,11 @@ func basebandEncode(req request) (map[string]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		if y, err = modem.PacketBaseband(*newPacket(m17.NewLSFFromBytes(lsfBytes), data)); err != nil {
+		p, err := newPacket(m17.NewLSFFromBytes(lsfBytes), data)
+		if err != nil {
+			return nil, err
+		}
+		if y, err = modem.PacketBaseband(*p); err != nil {
 			return nil, err
 		}
 	case "stream":
