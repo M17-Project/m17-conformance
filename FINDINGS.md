@@ -44,7 +44,7 @@ implementation changed and the vectors pass) are in
 | F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
 | F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
 | F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
-| F-108 | go-m17 build | `modem` package does not build as a dependency: `go.mod` replaces `yobert/alsa`, which applies only in the main module | open |
+| F-108 | go-m17 build | `modem` package does not build as a dependency: `go.mod` replaces `yobert/alsa`, which applies only in the main module | decided: depend on `jancona/alsa` |
 | F-109 | go-m17 transmitter | The last 4 symbols of the EoT marker are not in the baseband output (as OpenRTX, F-303) | open |
 | F-110 | go-m17 receiver | Decodes nothing at ±1000 Hz frequency offset or more (OpenRTX: ±2000 Hz) | open |
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
@@ -476,6 +476,9 @@ Found while reading; these areas get vectors in Phase 2.
 - **Suggestion:** depend on the fork by its own module path, or get the
   methods upstream, so the `modem` package (and now its baseband API) can be
   imported without the workaround.
+- **Decided (N1ADJ, 2026-12-07):** give the fork its own module path,
+  `github.com/jancona/alsa`, depend on that, and remove the `replace`.
+  Prompt: `investigations/F-108-109-modem.md`.
 
 ## F-109: go-m17 transmission ends before the EoT marker does
 
