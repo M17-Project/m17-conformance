@@ -160,6 +160,7 @@ No listing text was copied or transliterated into this repository.
 | pyM17 | `0.3.0+3d9e47e` | `adapters/pym17` (Python, separate executable via `bin/adapter-pym17`) | 385 pass, 8 fail (F-401 ×2, F-402 ×6), 0 error, 528 skip, 19 info of 940 | Superseded |
 | pyM17 | `0.3.1+3c00348` | same | 387 pass, 6 fail (F-402), 0 error, 528 skip, 19 info of 940 | F-401 fixed upstream. `crosscheck/pym17.json` |
 | m17rt | `m17core@3fde2966` | `adapters/m17rt` (Rust, separate executable); baseband input at 3739/800 s16 per Hz | 120 pass, 0 fail, 0 error, 816 skip, 4 info of 940 | `crosscheck/m17rt.json` |
+| `github.com/jancona/m17` | v0.10.6 | `adapters/go-m17`, no `replace` (F-108); packet data split with the library's `DecodePacketType` | 850 pass, 0 fail, 0 error, 71 skip, 19 info of 940 | F-101, F-104, F-106, F-108, F-109, F-110 fixed. `crosscheck/go-m17.json` |
 
 ## Later changes
 
@@ -212,6 +213,25 @@ No listing text was copied or transliterated into this repository.
   the m17rt adapter uses its TNC only for whole packets, whose layout the
   `KissFrame::new_full_packet` doc comment gives. No generator or vector
   change: `make vectors` changed only `cross_checked_with`.
+
+- **go-m17 v0.10.6 (2026-12-07).** Four separate sessions in the go-m17
+  repository worked from prompts in `investigations/` (F-101; F-104, F-105
+  and F-106; F-108 and F-109; F-110). They were told not to read libm17,
+  OpenRTX, pyM17, m17rt or the spec's code listings, and the last three not
+  to read this repository's `internal/` or `cmd/m17gen/`; they could read
+  vector files and run the harness through a scratch copy of the adapter.
+  The F-110 session did not look for other receivers' designs. One also
+  changed `~/projects/alsa` (N1ADJ's fork of `yobert/alsa`, not an M17
+  implementation) to give it its own module path. N1ADJ merged them as PRs
+  #30 and #31 and tagged v0.10.6 (`a484597`). In this session, the fix
+  branches were read as commit messages and session reports, plus the tests
+  in `modem/baseband_test.go` where the two PRs conflicted. They were
+  combined, tested and rebased here for the PRs. Also read here: `NewLSF` in
+  v0.10.5 `lsf.go` (to check F-105, which turned out to be a misreading)
+  and the `go doc` of `DecodePacketType`. The adapter moved to v0.10.6:
+  `go.mod` lost the alsa `replace`, and `newPacket` calls
+  `DecodePacketType`. No generator or vector change: `make vectors` changed
+  only `cross_checked_with`.
 
 ## Notes for reviewers
 
