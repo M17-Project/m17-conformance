@@ -14,6 +14,7 @@ entries still hold.
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
 | F-107 | go-m17 API | No public API to decode or produce baseband samples; Layer 5 cannot be run | fixed in v0.10.5 |
+| F-105 | go-m17 vs spec | `NewPacket` was thought to set a reserved Data Type; it does not | closed: misread |
 | F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
 | F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
 | F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
@@ -167,6 +168,25 @@ entries still hold.
   and SX1255 modems use the same functions. The adapter now runs Layer 5:
   97 pass, 11 fail (F-021, F-110), 13 skip (BERT), 2 info (F-109). After
   F-021's decision: 108 pass, 0 fail.
+
+## F-105: go-m17 `NewPacket` sets a reserved field
+
+- **Found reading the library**, not by a vector: `NewPacket` builds its LSF
+  with `NewLSF(..., LSFTypePacket, LSFDataTypeData, 0)`, so every packet LSF it
+  makes has Data Type 01 (TYPE `0x0002`).
+- **Spec:** §3.3.1: Data Type is Reserved in Packet Mode, and §3.1.2:
+  reserved bits "shall be set to zero by the transmitter".
+- **Effect:** none on conforming receivers, which ignore the field
+  (`robust/type/packet-reserved-fields-set`). Suggest Data Type 00.
+- **Closed (2026-12-07): not a bug; this entry misread the code.**
+  `NewLSF` (v0.10.5 `lsf.go`) clears the Data Type argument when the LSF type
+  is Packet (`LSFTypePacket` is 0: "Data Type is only defined for stream
+  mode"), so `NewPacket` has always sent TYPE `0x0000`. Found by the go-m17
+  fix session, checked here against the v0.10.5 source. Its branch passes
+  `LSFDataTypeReserved` explicitly and adds a test of TYPE against §3.3.1,
+  with no change on air. Side note from that session: the gateway's echo and
+  info replies reuse the received LSF, so they send back any reserved bits
+  the sender set.
 
 ## F-201: libm17 `decode_LSF` aborts
 

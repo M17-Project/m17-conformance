@@ -42,7 +42,6 @@ implementation changed and the vectors pass) are in
 | F-021 | Vector design | Interop vectors counted "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | decided: `no_wrong_data` |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
 | F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
-| F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
 | F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
 | F-108 | go-m17 build | `modem` package does not build as a dependency: `go.mod` replaces `yobert/alsa`, which applies only in the main module | decided: depend on `jancona/alsa` |
 | F-109 | go-m17 transmitter | The last 4 symbols of the EoT marker are not in the baseband output (as OpenRTX, F-303) | open |
@@ -440,16 +439,6 @@ Found while reading; these areas get vectors in Phase 2.
   protocol IDs are all below 0x80, so nothing breaks today. Suggest encoding
   the bit layout directly, or limiting the type to valid runes and saying so.
   See F-015.
-
-## F-105: go-m17 `NewPacket` sets a reserved field
-
-- **Found reading the library**, not by a vector: `NewPacket` builds its LSF
-  with `NewLSF(..., LSFTypePacket, LSFDataTypeData, 0)`, so every packet LSF it
-  makes has Data Type 01 (TYPE `0x0002`).
-- **Spec:** §3.3.1: Data Type is Reserved in Packet Mode, and §3.1.2:
-  reserved bits "shall be set to zero by the transmitter".
-- **Effect:** none on conforming receivers, which ignore the field
-  (`robust/type/packet-reserved-fields-set`). Suggest Data Type 00.
 
 ## F-106: go-m17 LICH_CNT follows FN
 
