@@ -242,7 +242,7 @@ it. It builds libm17 from a commit of a local clone, never the clone's working
 tree:
 
 ```bash
-make libm17 LIBM17_SRC=~/projects/libm17 LIBM17_REV=HEAD
+make libm17 LIBM17_SRC=/path/to/libm17 LIBM17_REV=HEAD
 ```
 
 ```bash
@@ -259,7 +259,7 @@ compiles the M17 sources, `core/crc.c` and `core/dsp.cpp` with
 (`shim.cpp`) wraps the classes; it was written from the M17 headers only.
 
 ```bash
-make openrtx OPENRTX_SRC=~/projects/openrtx/OpenRTX
+make openrtx OPENRTX_SRC=/path/to/OpenRTX
 ```
 
 ```bash
@@ -286,7 +286,7 @@ make run-openrtx
 `bin/adapter-pym17`, which runs the adapter with that venv's Python.
 
 ```bash
-make run-pym17 PYM17_SRC=~/projects/pyM17
+make run-pym17 PYM17_SRC=/path/to/pyM17
 ```
 
 - pyM17 was ported from libm17 (its README), so agreement between them is
