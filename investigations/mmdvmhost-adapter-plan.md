@@ -1,6 +1,9 @@
 # Plan: an MMDVMHost adapter, built and run in the bookworm VM
 
-Status: **draft for N1ADJ** (2026-12-07). Nothing here has been started.
+Status: **decided** (N1ADJ, 2026-12-07). Decision 1: the M17-Project fork
+at its HEAD, `c6d0a9f7`, not `ef3c6b40`. Decisions 2 to 5 as proposed.
+Steps 1 to 3 done (Layer 1 units: FINDINGS.md, MMDVMHost section). Step 4
+waits for a documented network format.
 
 ## Goal
 

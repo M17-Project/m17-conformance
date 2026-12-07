@@ -314,6 +314,27 @@ make run-m17rt
   reported as `"unit": "s16"`.
 - Results are in FINDINGS.md F-501.
 
+### MMDVMHost
+
+[`adapters/mmdvmhost`](adapters/mmdvmhost) links MMDVMHost's M17 classes, so
+it is GPL-2.0-only (its own `LICENSE`). MMDVMHost is a Linux program, so the
+adapter is built and run in a Linux VM: `make adapter-mmdvmhost` unpacks a
+commit of a local clone (default the pinned `c6d0a9f7`) into
+`bin/mmdvmhost/`, compiles it in the VM over ssh, and writes
+`bin/adapter-mmdvmhost`, which runs the VM binary over ssh. It expects a UTM
+VM (`VM_NAME`, default `bookworm`) that shares `~/projects` at the same path
+under the home directory, with g++, libmosquitto and nlohmann/json, and Go
+under `~/sdk/go1.27.4`.
+
+```bash
+make run-mmdvmhost MMDVMHOST_SRC=/path/to/MMDVMHost
+```
+
+- Layer 1 only so far: CRC, callsigns, Golay and the three punctured Viterbi
+  decoders. Frames go through `CM17Control`, which reports what it decodes
+  only to the network.
+- Results are in FINDINGS.md F-601 and F-602.
+
 ## Vector format
 
 One JSON file per vector, at `vectors/<id>.json`, listed in
@@ -389,7 +410,8 @@ Projects with any licence must be able to use these vectors safely. So:
    generator was committed, and no expected value was changed afterwards.
    For the libm17 adapter only its README and public header were read; for
    the OpenRTX adapter, only its M17 headers and `core/crc.h`; for pyM17 and
-   m17rt, only their READMEs and generated API docs.
+   m17rt, only their READMEs and generated API docs; for MMDVMHost, its
+   README and M17 headers.
 5. **Disagreements are recorded, not hidden.** Where an implementation and the
    generator disagree, neither is changed to match; the difference goes to
    `FINDINGS.md`.
@@ -410,6 +432,7 @@ adapters/libm17/    adapter for libm17 (GPL-2.0-or-later, cgo)
 adapters/openrtx/   adapter for OpenRTX's M17 code (GPL-3.0-or-later, cgo)
 adapters/pym17/     adapter for pyM17 (AGPL-3.0-or-later, Python)
 adapters/m17rt/     adapter for m17rt's m17core (MIT, Rust)
+adapters/mmdvmhost/ adapter for MMDVMHost (GPL-2.0-only, cgo, runs in a VM)
 crosscheck/         recorded cross-check results, read by the generator
 schema/             JSON Schemas
 vectors/            the vectors (CC0) and manifest.json

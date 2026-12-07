@@ -46,6 +46,10 @@
       "version": "m17core@3fde2966"
     },
     {
+      "implementation": "github.com/M17-Project/MMDVMHost",
+      "version": "c6d0a9f7"
+    },
+    {
       "implementation": "github.com/OpenRTX/OpenRTX",
       "version": "95f7c420"
     },

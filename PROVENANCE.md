@@ -13,6 +13,7 @@ another implementation is run.
 | `github.com/jancona/m17` v0.10.3 (commit `8059410`), then v0.10.4 (`ce1aa7b`) | Apache-2.0 | Reference adapter `adapters/go-m17` only | Source read to write the adapter, **after** the generator was committed; run as a separate program |
 | libm17 (`M17-Project/libm17`) commit `5b3ea2f` (local clone), then upstream `master` `49c3010` (fetched into the clone 2026-12-03) | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
 | pyM17 (`M17-Project/pyM17`) commit `3d9e47e4` (pyM17 0.3.0), cloned 2026-12-05, then `3c00348a` (0.3.1, fetched 2026-12-06; nothing re-read, only run) | AGPL-3.0 | `adapters/pym17` only (AGPL, own `LICENSE`) | `README.md` and `python -m pydoc` output for the public modules (signatures, docstrings, constants) read; no `.py` file, test, example or tool opened. Installed from `git archive` of the commit into a venv (`make adapter-pym17`); run only by the adapter |
+| MMDVMHost (`M17-Project/MMDVMHost`) commit `c6d0a9f7`, in N1ADJ's clone `~/projects/m17-MMDVM-workspace/MMDVMHost` (updated by N1ADJ 2026-12-07) | GPLv2 (some files version 2 only) | `adapters/mmdvmhost` only (GPL-2.0-only, own `LICENSE`) | With `git show c6d0a9f7:<path>`: `README.md`, `M17CRC.h`, `Golay24128.h`, `M17Utils.h`, `M17Convolution.h`, `Defines.h`, `M17Defines.h` read; `M17Control.h`, `M17Network.h` and `M17LSF.h` are allowed but not yet read. No `.cpp` file, other header or file of the working tree opened. Unpacked with `git archive` into `bin/mmdvmhost/`, compiled unread in the bookworm VM (`adapters/mmdvmhost/build.sh`); run only by the adapter |
 | m17rt (`thombles/m17rt`) commit `3fde2966`, cloned 2026-12-05 | MIT | `adapters/m17rt` only | `README.TXT`, `m17core/README.md`, `m17app/README.md`, the workspace `Cargo.toml` and the `cargo doc` pages of `m17core` (signatures and doc comments; the generated source pages not opened) read; no `.rs` file opened. Fetched by Cargo at that `rev` |
 
 No other implementation (M17_Implementations, Codec2, m17-fme, mvoice,
@@ -160,6 +161,7 @@ No listing text was copied or transliterated into this repository.
 | pyM17 | `0.3.0+3d9e47e` | `adapters/pym17` (Python, separate executable via `bin/adapter-pym17`) | 385 pass, 8 fail (F-401 ×2, F-402 ×6), 0 error, 528 skip, 19 info of 940 | Superseded |
 | pyM17 | `0.3.1+3c00348` | same | 387 pass, 6 fail (F-402), 0 error, 528 skip, 19 info of 940 | F-401 fixed upstream. `crosscheck/pym17.json` |
 | m17rt | `m17core@3fde2966` | `adapters/m17rt` (Rust, separate executable); baseband input at 3739/800 s16 per Hz | 120 pass, 0 fail, 0 error, 816 skip, 4 info of 940 | `crosscheck/m17rt.json` |
+| MMDVMHost | `c6d0a9f7` | `adapters/mmdvmhost` (cgo, built and run in the bookworm VM over ssh); Layer 1 units only | 134 pass, 4 fail (F-601 ×3, F-602), 0 error, 791 skip, 11 info of 940 | `crosscheck/mmdvmhost.json` |
 | `github.com/jancona/m17` | v0.10.6 | `adapters/go-m17`, no `replace` (F-108); packet data split with the library's `DecodePacketType` | 850 pass, 0 fail, 0 error, 71 skip, 19 info of 940 | F-101, F-104, F-106, F-108, F-109, F-110 fixed. `crosscheck/go-m17.json` |
 
 ## Later changes
@@ -243,3 +245,22 @@ No listing text was copied or transliterated into this repository.
   separate question for N1ADJ.
 - The generator does not import the library; the adapter lives in its own Go
   module so the main module cannot depend on it by accident.
+- **MMDVMHost (2026-12-07).** N1ADJ asked for an MMDVMHost adapter run in
+  the bookworm VM (arm64 Debian 12, `~/projects` shared), and accepted the
+  plan's decisions (`investigations/mmdvmhost-adapter-plan.md`):
+  - Target: `M17-Project/MMDVMHost` at `c6d0a9f7`, the fork's HEAD, which
+    N1ADJ fetched into his clone.
+  - Read: the README and the headers listed in CLAUDE.md, from the pinned
+    commit. Before that, only the clone's remotes and commit ids were
+    looked at, and the interface survey's section on MMDVMHost.
+  - `~/projects/m17-MMDVM-workspace` added to the never-read list.
+  - Go 1.27.4 installed in the VM under `~/sdk/go1.27.4`, from go.dev with
+    its published SHA-256 checked. The VM's existing `/usr/local/go`
+    (1.23.5) was left alone.
+  - Data layouts were found by probing the calls with known inputs
+    (scratch programs, not in the repository): Golay data in the top 12
+    bits; `decode24128`'s bool (F-601); CRC written after the data;
+    `decodeCallsign`'s text for special addresses ("", "ALL", "Invalid",
+    "#…"); `encodeCRC16` asserting on no data.
+  - No generator or vector change; `make vectors` added only
+    `cross_checked_with` entries.

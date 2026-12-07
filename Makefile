@@ -2,7 +2,7 @@ GO      ?= go
 BIN     := bin
 TMPGEN  := $(shell mktemp -d 2>/dev/null || echo /tmp/m17gen-check)
 
-.PHONY: all vectors check test vet regen-check harness adapters run-go libm17 adapter-libm17 run-libm17 openrtx adapter-openrtx run-openrtx adapter-pym17 run-pym17 adapter-m17rt run-m17rt clean
+.PHONY: all vectors check test vet regen-check harness adapters run-go libm17 adapter-libm17 run-libm17 openrtx adapter-openrtx run-openrtx adapter-pym17 run-pym17 adapter-m17rt run-m17rt adapter-mmdvmhost run-mmdvmhost clean
 
 all: check harness
 
@@ -137,6 +137,34 @@ adapter-m17rt:
 ## run-m17rt: run every vector against the m17rt adapter
 run-m17rt: harness adapter-m17rt
 	$(BIN)/m17harness run -adapter $(BIN)/adapter-m17rt
+
+## adapter-mmdvmhost: build the GPL-2.0-only MMDVMHost adapter in the
+## bookworm VM (investigations/mmdvmhost-adapter-plan.md). Unpacks a commit
+## of the local clone (never its working tree, which holds other work) into
+## bin/mmdvmhost/<commit>/src, compiles it there over ssh, and writes
+## bin/adapter-mmdvmhost, which runs the VM binary over ssh. ~/projects is
+## shared with the VM, so paths under $(HOME) are the same relative to ~.
+MMDVMHOST_SRC ?= $(HOME)/projects/m17-MMDVM-workspace/MMDVMHost
+MMDVMHOST_REV ?= c6d0a9f7ccbb63abcee9ed9d0d9067cc260863a9
+MMDVMHOST_COMMIT = $(shell git -C $(MMDVMHOST_SRC) rev-parse --short=8 $(MMDVMHOST_REV))
+VM_NAME ?= bookworm
+VM_HOST ?= $(shell utmctl ip-address $(VM_NAME) 2>/dev/null | head -n 1)
+VM_ROOT = ~/$(patsubst $(HOME)/%,%,$(CURDIR))
+VM_SSH = ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$(HOME)/.ssh/cm-m17-%r@%h:%p -o ControlPersist=120
+
+adapter-mmdvmhost:
+	@test -n "$(MMDVMHOST_COMMIT)" || (echo "no MMDVMHost clone at $(MMDVMHOST_SRC)"; exit 1)
+	@test -n "$(VM_HOST)" || (echo "VM $(VM_NAME) not running (utmctl ip-address)"; exit 1)
+	mkdir -p $(BIN)/mmdvmhost/$(MMDVMHOST_COMMIT)/src
+	git -C $(MMDVMHOST_SRC) archive $(MMDVMHOST_REV) | tar -x -C $(BIN)/mmdvmhost/$(MMDVMHOST_COMMIT)/src
+	$(VM_SSH) $(VM_HOST) 'sh $(VM_ROOT)/adapters/mmdvmhost/build.sh $(VM_ROOT) $(MMDVMHOST_COMMIT)'
+	printf '#!/bin/sh\nexec %s %s "%s/bin/linux-arm64/adapter-mmdvmhost $$*"\n' \
+		"$(VM_SSH)" "$(VM_HOST)" "$(VM_ROOT)" > $(BIN)/adapter-mmdvmhost
+	chmod +x $(BIN)/adapter-mmdvmhost
+
+## run-mmdvmhost: run every vector against the MMDVMHost adapter
+run-mmdvmhost: harness adapter-mmdvmhost
+	$(BIN)/m17harness run -adapter $(BIN)/adapter-mmdvmhost
 
 clean:
 	rm -rf $(BIN)

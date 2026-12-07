@@ -46,6 +46,8 @@ implementation changed and the vectors pass) are in
 | F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
 | F-402 | pyM17 vs spec | Data type specifiers of 128 and up are written as one raw byte, not UTF-8; 256 and up raise | open |
 | F-501 | m17rt receiver | Decodes nothing at ±1000 Hz frequency offset or more; loses voice frames at −500 Hz | open |
+| F-601 | MMDVMHost API | `decode24128` returns false for some words it corrected, so false does not mean uncorrectable | open |
+| F-602 | MMDVMHost vs vectors | `CM17Convolution::decodeLinkSetup` disagrees on `viterbi/lsf-isolated-16`, as go-m17 and libm17 did before their fixes | open |
 
 ---
 
@@ -601,6 +603,66 @@ Results: 120 pass, 0 fail, 816 skipped, 4 recorded.
   uncorrected crystal error at UHF can produce, so it affects
   interoperability between radios.
 
+## MMDVMHost (F-601, F-602)
+
+MMDVMHost, `M17-Project/MMDVMHost` commit `c6d0a9f7` (2026-12-06), GPLv2
+(some files version 2 only). The adapter (`adapters/mmdvmhost`) links its
+M17 unit classes. MMDVMHost is a Linux program, so the adapter is built and
+run in the bookworm VM, and `bin/adapter-mmdvmhost` runs it there over ssh
+(`investigations/mmdvmhost-adapter-plan.md`). It was written from the
+README, the headers N1ADJ allowed, and black-box probes of the data layouts
+(PROVENANCE.md).
+
+This first version covers Layer 1 only. Frames, packets and transmissions
+go through `CM17Control`, which reports what it decodes only to the network,
+in a format spec 2.1.1 does not define (plan, decision 3).
+
+Results: 134 pass, 4 fail, 791 skipped, 11 recorded. The failures are F-601
+(3) and F-602 (1). CRC, callsigns, Golay encoding and the other 23 Viterbi
+vectors pass.
+
+- **Not yet tested:** `M17Defines.h` gives the Encryption Type constants as
+  AES `0x01` and scrambling `0x02`. Spec §3.1.2 has Scrambler `01` and AES
+  `10`. A header is not evidence of behaviour, so this waits for
+  `CM17Control` (step 4 of the plan), where a vector can show it.
+
+## F-601: MMDVMHost `decode24128`'s result does not separate corrected from uncorrectable
+
+- **Vectors failing:** `golay/decode/fff-2err`, `800-3err-1`, `a5c-3err-1`.
+  Each expects the data, which MMDVMHost returns correctly, and
+  `uncorrectable: false`. `decode24128(in, out)` returns false.
+- **API:** `static bool decode24128(unsigned int in, unsigned int& out)`.
+  The header does not say what the bool means. The adapter reports false as
+  uncorrectable and also reports the raw value
+  (`mmdvmhost_decode24128`).
+- **Probe** (public API, 20,000 random words per error count):
+  - 0 or 1 errors: always true, data right.
+  - 2 errors: true 95.8%, false 4.2%; data right in every case.
+  - 3 errors: true 90.1%, false 9.9%; data right in every case.
+  - 4 errors: always false; data right in 16.5%, wrong in 83.5%.
+- **Reading:** true is safe: it never comes with wrong data. False covers
+  both corrected and uncorrectable words, so no reading of the bool passes
+  all the vectors: reported as "uncorrectable", it fails these three;
+  ignored, the 4-error vectors (which pass now) would fail.
+- **Spec:** silent on decoding (F-004). The flag is this project's
+  requirement.
+- **Effect:** depends on what callers do with false, which the headers do
+  not say. If a LICH part is discarded on false, late entry is slower; if
+  the data is used anyway, a 4-error part is accepted wrong 83.5% of the
+  time.
+
+## F-602: MMDVMHost Viterbi on `viterbi/lsf-isolated-16`
+
+- **MMDVMHost `c6d0a9f7`:** `CM17Convolution::decodeLinkSetup` returns
+  `5368…`, expected `1368…`: bit 1 wrong. Its return value is 16, the
+  number of errors inserted.
+- **Same as** go-m17 v0.10.3 (F-103) and libm17 `5b3ea2f` (F-202), both
+  since fixed. With the encoder's zero start state assumed, this vector has
+  one closest path; without it, two paths are equally close (F-002). The
+  result fits the decoder not forcing the zero start state. Not checked
+  from the source. The other 23 Viterbi vectors agree.
+- **Spec:** the start state is not stated (F-002; proposal P-05).
+
 ---
 
 ## Not findings
@@ -637,6 +699,14 @@ Results: 120 pass, 0 fail, 816 skipped, 4 recorded.
     `SYMBOL_MAP`, as the go-m17 adapter does.
 - m17rt skips everything but CRC, callsigns and 48 kHz baseband (see its
   section), and BERT.
+- MMDVMHost skips (first version):
+  - `conv_encode` and `puncture`: `CM17Convolution` encodes only with
+    puncturing included.
+  - Interleaving and randomizing: private members of `CM17Control`.
+  - Symbols, baseband and BERT: the modem's job, or absent.
+  - `crc16/empty`: `encodeCRC16` asserts that there is at least one data
+    byte. MMDVMHost never calls it on less.
+  - Layers 2 to 4: waiting for `CM17Control` (plan, decision 3).
 - `viterbi/*-random-*` (9 vectors) are past the correction limit, and
   `callsign/decode/extended-*` (2) are left to the developer by the spec;
   all 11 are recorded, not judged.
