@@ -24,7 +24,6 @@ import (
 	"log"
 	"os"
 	"runtime/debug"
-	"unicode/utf8"
 
 	"github.com/jancona/m17"
 )
@@ -650,12 +649,16 @@ func symbolsToBits(syms []m17.Symbol) []byte {
 }
 
 // newPacket splits Application Packet Data into the library's type and
-// payload the way NewPacketFromBytes does (utf8.DecodeRune).
-func newPacket(lsf *m17.LSF, data []byte) *m17.Packet {
-	t, size := utf8.DecodeRune(data)
-	p := &m17.Packet{LSF: lsf, Type: m17.PacketType(t), Payload: append([]byte(nil), data[size:]...)}
+// payload with the library's own specifier decoder (DecodePacketType, as
+// NewPacketFromBytes uses since v0.10.6).
+func newPacket(lsf *m17.LSF, data []byte) (*m17.Packet, error) {
+	t, size, err := m17.DecodePacketType(data)
+	if err != nil {
+		return nil, err
+	}
+	p := &m17.Packet{LSF: lsf, Type: t, Payload: append([]byte(nil), data[size:]...)}
 	p.CalcCRC()
-	return p
+	return p, nil
 }
 
 func dummyPacketLSF() *m17.LSF {
@@ -669,7 +672,10 @@ func packetEncode(req request) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := newPacket(dummyPacketLSF(), data)
+	p, err := newPacket(dummyPacketLSF(), data)
+	if err != nil {
+		return nil, err
+	}
 	syms, err := p.Encode()
 	if err != nil {
 		return nil, err
@@ -872,7 +878,11 @@ func txEncode(req request) (map[string]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		syms, err := newPacket(m17.NewLSFFromBytes(lsfBytes), data).Encode()
+		p, err := newPacket(m17.NewLSFFromBytes(lsfBytes), data)
+		if err != nil {
+			return nil, err
+		}
+		syms, err := p.Encode()
 		if err != nil {
 			return nil, err
 		}

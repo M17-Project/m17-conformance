@@ -40,13 +40,6 @@ implementation changed and the vectors pass) are in
 | F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
 | F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | decided: ≥ 40 ms is the intent; raise with spec |
 | F-021 | Vector design | Interop vectors counted "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | decided: `no_wrong_data` |
-| F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | open |
-| F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | open |
-| F-105 | go-m17 vs spec | `NewPacket` sets Data Type 01, a field reserved in Packet Mode | open |
-| F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | noted |
-| F-108 | go-m17 build | `modem` package does not build as a dependency: `go.mod` replaces `yobert/alsa`, which applies only in the main module | open |
-| F-109 | go-m17 transmitter | The last 4 symbols of the EoT marker are not in the baseband output (as OpenRTX, F-303) | open |
-| F-110 | go-m17 receiver | Decodes nothing at ±1000 Hz frequency offset or more (OpenRTX: ±2000 Hz) | open |
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
 | F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
@@ -404,113 +397,6 @@ Found while reading; these areas get vectors in Phase 2.
     fourth is `voice-24k-inverted`: OpenRTX delivered a cleared frame (FN 0,
     zero payload), which the old `lsf_crc_ok: false` alternative let
     through.
-
-## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
-
-- **Vectors failing (11):** `callsign/encode/` `shortest-a` (`A`), `longest-dots`
-  (`.........`), `alphabet-a-i`, `alphabet-j-r`, `alphabet-s-z-0`,
-  `alphabet-1-9`, `alphabet-punct` (`A-/.`), `echo` (`ECHO`), `embedded-space`
-  (`A B`), `trailing-spaces` (`ABC      `), `only-space` (` `).
-- **go-m17 v0.10.3:** returns an error such as "callsign 'ECHO' is not valid"
-  for each. `UNLINK` and `M17-M17 C` pass.
-- **Spec:** A.2 defines encoding for any string over the alphabet and names
-  `ECHO` and `UNLINK` as typical destinations. A.3 gives `A` and `.........`
-  as the ends of the standard range.
-- **Reading:** the library applies callsign-shape validation inside the
-  encoder. That is a reasonable policy for user input, but it means the
-  library cannot encode addresses the spec defines, including `ECHO`. The spec
-  reading looks right. Suggest exposing an unvalidated encoder and validating
-  separately. A.2 also says that strings which don't look like callsigns "can
-  be used by applications for triggering events and features", which supports
-  this.
-- **Next step (N1ADJ, 2026-12-03):** fix it in the library, moving
-  callsign-shape checks to the gateway and apps where they belong. Prompt:
-  `investigations/F-101-callsign.md`.
-
-## F-104: go-m17 data type specifiers outside Unicode
-
-- **Vectors failing:** `packet/specifier/1fffff` (expected `f7bfbfbf`, got
-  `efbfbd`) and `packet/encode/specifier-4byte` (its CRC and frames follow).
-- **Cause (from the library source, which this project may read):**
-  `Packet.PayloadBytes` writes the type with `utf8.AppendRune`, and
-  `NewPacketFromBytes` reads it with `utf8.DecodeRune`. Go's UTF-8 functions
-  replace anything that is not a Unicode scalar value with U+FFFD, so values
-  above 0x10FFFF and in 0xD800..0xDFFF cannot be sent or received.
-- **Reading:** the spec allows values up to 2^21-1 (§3.3.2). Defined
-  protocol IDs are all below 0x80, so nothing breaks today. Suggest encoding
-  the bit layout directly, or limiting the type to valid runes and saying so.
-  See F-015.
-
-## F-105: go-m17 `NewPacket` sets a reserved field
-
-- **Found reading the library**, not by a vector: `NewPacket` builds its LSF
-  with `NewLSF(..., LSFTypePacket, LSFDataTypeData, 0)`, so every packet LSF it
-  makes has Data Type 01 (TYPE `0x0002`).
-- **Spec:** §3.3.1: Data Type is Reserved in Packet Mode, and §3.1.2:
-  reserved bits "shall be set to zero by the transmitter".
-- **Effect:** none on conforming receivers, which ignore the field
-  (`robust/type/packet-reserved-fields-set`). Suggest Data Type 00.
-
-## F-106: go-m17 LICH_CNT follows FN
-
-- **Found reading the library:** the modems' `generateStreamSymbols` use
-  `LICH_CNT = (FN & 0x7FFF) mod 6`.
-- **Spec:** §2.8.1: "LICH_CNT starts at 0, increments to 5, then wraps back
-  to 0", independently of FN.
-- **Effect:** the same for a stream that starts at FN 0, until FN wraps after
-  0x7FFF (about 22 minutes): 32767 mod 6 = 1, so the next frame (FN 0) would
-  repeat chunk 0 early. Also differs for a stream relayed from a frame number
-  other than 0. Receivers use the transmitted LICH_CNT, so they are
-  unaffected. Noted; no vector.
-
-## F-108: go-m17 `modem` package does not build as a dependency
-
-- **v0.10.5** `go.mod` has
-  `replace github.com/yobert/alsa => github.com/jancona/alsa v0.0.0-20260224125037-816157b04153`.
-  Go applies `replace` only in the main module. So a program that imports
-  `github.com/jancona/m17/modem` gets upstream `yobert/alsa`, and the build
-  fails: `dev.Drop undefined` (`sx1255_alsa.go`), `m.playDev.Drain undefined`
-  (`sx1255_modem.go`).
-- **Adapter:** copies the `replace` into `adapters/go-m17/go.mod`, so the
-  library is built as its own build builds it.
-- **Suggestion:** depend on the fork by its own module path, or get the
-  methods upstream, so the `modem` package (and now its baseband API) can be
-  imported without the workaround.
-
-## F-109: go-m17 transmission ends before the EoT marker does
-
-- **Vectors:** `baseband/encode/voice` and `baseband/encode/packet`:
-  `symbol_errors` 4 (tolerance 0), symbols 188–191 of the EoT marker; on the
-  packet vector also `rms_error` 0.060 (tolerance 0.05). Everything else is
-  within the stated tolerances: polarity +1, 798.6 and 796.4 Hz per unit,
-  offset under 2 Hz, symbol rate within 5 ppm, a 40 ms preamble.
-- **Cause, as the library documents it:** `BasebandModulator`: "Output lags
-  input by the filter's delay (4 symbols, 20 samples), and nothing flushes
-  the filter at the end: as on the air today, the last samples of a
-  transmission are those of its final Modulate call."
-- **Same as OpenRTX (F-303),** in the same place and by the same count. Two
-  independent transmitters both stop with the shaping filter still holding
-  the last 4 symbols. The spec (§1.4.5) gives the EoT marker as 192 symbols
-  and says nothing about the filter at the end of a transmission. That may be
-  worth a sentence in the spec too.
-- **Effect on interoperability:** small. A receiver that needs the whole EoT
-  marker could miss it.
-
-## F-110: go-m17 receiver loses frequency offsets of ±1000 Hz
-
-- **Vectors:** `baseband/interop/{voice,packet}-{24k,48k}-offset-{plus,minus}{1000,2000}hz`:
-  nothing decoded (no LSF, no frames). ±250 and ±500 Hz decode correctly.
-  OpenRTX decodes all of them, ±2000 Hz included.
-- **Judged:** not wrong data, so the voice vectors pass as rejections. The
-  packet vectors failed only because of F-021, and pass since its decision.
-- **Why it matters:** ±1000 Hz is about 2.3 ppm at 435 MHz, within the
-  frequency error of ordinary amateur radios. Two such radios can be 1 kHz
-  apart. The vectors model the offset as a constant added after the
-  discriminator, which is what a carrier offset becomes in an FM receiver.
-- **Spec:** silent on frequency tolerance (F-019). Cause not investigated.
-- **Also:** inverted polarity is not decoded (rejected, as the spec's
-  polarity allows). At −2000 ppm clock error, frames 0–4 are lost and 5–11
-  are delivered correctly after late entry (F-021).
 
 ## OpenRTX (F-301 to F-305)
 

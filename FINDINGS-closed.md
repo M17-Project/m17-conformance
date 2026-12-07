@@ -11,9 +11,16 @@ entries still hold.
 
 | ID | Kind | Summary | Status |
 | --- | --- | --- | --- |
+| F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | fixed in v0.10.6 |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
+| F-104 | go-m17 vs spec | Data type specifiers above U+10FFFF (and surrogates) encode as U+FFFD | fixed in v0.10.6 |
+| F-105 | go-m17 vs spec | `NewPacket` was thought to set a reserved Data Type; it does not | closed: misread |
+| F-106 | go-m17 vs spec | Transmitter derives LICH_CNT from FN instead of counting from 0 | fixed in v0.10.6 |
 | F-107 | go-m17 API | No public API to decode or produce baseband samples; Layer 5 cannot be run | fixed in v0.10.5 |
+| F-108 | go-m17 build | `modem` package does not build as a dependency: `go.mod` replaces `yobert/alsa`, which applies only in the main module | fixed in v0.10.6 |
+| F-109 | go-m17 transmitter | The last 4 symbols of the EoT marker are not in the baseband output (as OpenRTX, F-303) | fixed in v0.10.6 |
+| F-110 | go-m17 receiver | Decodes nothing at ±1000 Hz frequency offset or more (OpenRTX: ±2000 Hz) | fixed in v0.10.6 |
 | F-201 | libm17 | `decode_LSF` aborts the process (5b3ea2f) | closed: old version, fixed in 49c3010 |
 | F-202 | libm17 vs vectors | `viterbi_decode_punctured` disagrees on `viterbi/lsf-isolated-16`, as go-m17 did before F-103 | closed: old version, fixed in 49c3010 |
 | F-203 | libm17 vs spec | `gen_eot` writes zeros in half the EoT marker | closed: old version, fixed in 49c3010 |
@@ -24,6 +31,40 @@ entries still hold.
 | F-401 | pyM17 vs project | Golay soft decoder leaves some 4-error words unflagged, as libm17 did before 1.4.4 (F-206) | fixed in 0.3.1 (3c00348) |
 
 ---
+
+## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
+
+- **Vectors failing (11):** `callsign/encode/` `shortest-a` (`A`), `longest-dots`
+  (`.........`), `alphabet-a-i`, `alphabet-j-r`, `alphabet-s-z-0`,
+  `alphabet-1-9`, `alphabet-punct` (`A-/.`), `echo` (`ECHO`), `embedded-space`
+  (`A B`), `trailing-spaces` (`ABC      `), `only-space` (` `).
+- **go-m17 v0.10.3:** returns an error such as "callsign 'ECHO' is not valid"
+  for each. `UNLINK` and `M17-M17 C` pass.
+- **Spec:** A.2 defines encoding for any string over the alphabet and names
+  `ECHO` and `UNLINK` as typical destinations. A.3 gives `A` and `.........`
+  as the ends of the standard range.
+- **Reading:** the library applies callsign-shape validation inside the
+  encoder. That is a reasonable policy for user input, but it means the
+  library cannot encode addresses the spec defines, including `ECHO`. The spec
+  reading looks right. Suggest exposing an unvalidated encoder and validating
+  separately. A.2 also says that strings which don't look like callsigns "can
+  be used by applications for triggering events and features", which supports
+  this.
+- **Next step (N1ADJ, 2026-12-03):** fix it in the library, moving
+  callsign-shape checks to the gateway and apps where they belong. Prompt:
+  `investigations/F-101-callsign.md`.
+- **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #30, commits `5cc1e18`,
+  `b884188`).** `EncodeCallsign` keeps its name and encodes any string of up
+  to 9 alphabet characters after uppercasing, plus `@ALL` and the `#` room
+  convention. `""` and `" "` both give the reserved address 0 (N1ADJ's
+  decision, 2026-12-07). The shape checks moved to `ValidateCallsign`,
+  `IsAmateurCallsign`, `IsReflectorName`, `IsRoomName` and
+  `inet.ValidateReflector`, which the apps now call. All 11 vectors pass.
+  The fix session also found, and left alone, three library issues outside
+  the spec: the regex class `[ -/\.]` is a range that admits
+  `!"#$%&'()*+,` (the character check hides it); m17-inet and m17-text-cli
+  check the server host as a reflector name; and an empty module never
+  matches, though the gateway config allows one.
 
 ## F-102: go-m17 `HardDecode24` does not correct single errors in data bits
 
@@ -140,6 +181,61 @@ entries still hold.
   vectors pass the stricter test, so no expected values or labels changed.
   The count is recorded in each `unspecified` Viterbi vector's annotations.
 
+## F-104: go-m17 data type specifiers outside Unicode
+
+- **Vectors failing:** `packet/specifier/1fffff` (expected `f7bfbfbf`, got
+  `efbfbd`) and `packet/encode/specifier-4byte` (its CRC and frames follow).
+- **Cause (from the library source, which this project may read):**
+  `Packet.PayloadBytes` writes the type with `utf8.AppendRune`, and
+  `NewPacketFromBytes` reads it with `utf8.DecodeRune`. Go's UTF-8 functions
+  replace anything that is not a Unicode scalar value with U+FFFD, so values
+  above 0x10FFFF and in 0xD800..0xDFFF cannot be sent or received.
+- **Reading:** the spec allows values up to 2^21-1 (§3.3.2). Defined
+  protocol IDs are all below 0x80, so nothing breaks today. Suggest encoding
+  the bit layout directly, or limiting the type to valid runes and saying so.
+  See F-015.
+- **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #30, commit `42d3505`).**
+  New `AppendPacketType` and `DecodePacketType` write and read the UTF-8 bit
+  layout over 0..2^21-1, surrogates included. `NewPacketFromBytes` now
+  returns an error for a malformed, truncated or overlong specifier, where it
+  used to read U+FFFD. Both vectors pass. The adapter had its own
+  `utf8.DecodeRune` split, which kept `packet/encode/specifier-4byte`
+  failing after the library fix; it now calls `DecodePacketType`.
+
+## F-105: go-m17 `NewPacket` sets a reserved field
+
+- **Found reading the library**, not by a vector: `NewPacket` builds its LSF
+  with `NewLSF(..., LSFTypePacket, LSFDataTypeData, 0)`, so every packet LSF it
+  makes has Data Type 01 (TYPE `0x0002`).
+- **Spec:** §3.3.1: Data Type is Reserved in Packet Mode, and §3.1.2:
+  reserved bits "shall be set to zero by the transmitter".
+- **Effect:** none on conforming receivers, which ignore the field
+  (`robust/type/packet-reserved-fields-set`). Suggest Data Type 00.
+- **Closed (2026-12-07): not a bug; this entry misread the code.**
+  `NewLSF` (v0.10.5 `lsf.go`) clears the Data Type argument when the LSF type
+  is Packet (`LSFTypePacket` is 0: "Data Type is only defined for stream
+  mode"), so `NewPacket` has always sent TYPE `0x0000`. Found by the go-m17
+  fix session, checked here against the v0.10.5 source. Its branch passes
+  `LSFDataTypeReserved` explicitly and adds a test of TYPE against §3.3.1,
+  with no change on air. Side note from that session: the gateway's echo and
+  info replies reuse the received LSF, so they send back any reserved bits
+  the sender set.
+
+## F-106: go-m17 LICH_CNT follows FN
+
+- **Found reading the library:** the modems' `generateStreamSymbols` use
+  `LICH_CNT = (FN & 0x7FFF) mod 6`.
+- **Spec:** §2.8.1: "LICH_CNT starts at 0, increments to 5, then wraps back
+  to 0", independently of FN.
+- **Effect:** the same for a stream that starts at FN 0, until FN wraps after
+  0x7FFF (about 22 minutes): 32767 mod 6 = 1, so the next frame (FN 0) would
+  repeat chunk 0 early. Also differs for a stream relayed from a frame number
+  other than 0. Receivers use the transmitted LICH_CNT, so they are
+  unaffected. Noted; no vector.
+- **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #30, commit `5345003`).**
+  The transmit paths (MMDVM, CC1200, SX1255, `StreamBaseband`) keep a
+  LICH_CNT for each stream, reset on its first frame. No vector.
+
 ## F-107: go-m17 has no public baseband API
 
 - **Found writing the Layer 5 adapter** (v0.10.4, `modem` package read
@@ -167,6 +263,80 @@ entries still hold.
   and SX1255 modems use the same functions. The adapter now runs Layer 5:
   97 pass, 11 fail (F-021, F-110), 13 skip (BERT), 2 info (F-109). After
   F-021's decision: 108 pass, 0 fail.
+
+## F-108: go-m17 `modem` package does not build as a dependency
+
+- **v0.10.5** `go.mod` has
+  `replace github.com/yobert/alsa => github.com/jancona/alsa v0.0.0-20260224125037-816157b04153`.
+  Go applies `replace` only in the main module. So a program that imports
+  `github.com/jancona/m17/modem` gets upstream `yobert/alsa`, and the build
+  fails: `dev.Drop undefined` (`sx1255_alsa.go`), `m.playDev.Drain undefined`
+  (`sx1255_modem.go`).
+- **Adapter:** copies the `replace` into `adapters/go-m17/go.mod`, so the
+  library is built as its own build builds it.
+- **Suggestion:** depend on the fork by its own module path, or get the
+  methods upstream, so the `modem` package (and now its baseband API) can be
+  imported without the workaround.
+- **Decided (N1ADJ, 2026-12-07):** give the fork its own module path,
+  `github.com/jancona/alsa`, depend on that, and remove the `replace`.
+  Prompt: `investigations/F-108-109-modem.md`.
+- **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #30, commit `6107ea2`).**
+  The fork has its own module path, `github.com/jancona/alsa` v0.1.0, and the
+  library requires it with no `replace`. The adapter's copy of the `replace`
+  is gone, and it builds against plain v0.10.6.
+
+## F-109: go-m17 transmission ends before the EoT marker does
+
+- **Vectors:** `baseband/encode/voice` and `baseband/encode/packet`:
+  `symbol_errors` 4 (tolerance 0), symbols 188–191 of the EoT marker; on the
+  packet vector also `rms_error` 0.060 (tolerance 0.05). Everything else is
+  within the stated tolerances: polarity +1, 798.6 and 796.4 Hz per unit,
+  offset under 2 Hz, symbol rate within 5 ppm, a 40 ms preamble.
+- **Cause, as the library documents it:** `BasebandModulator`: "Output lags
+  input by the filter's delay (4 symbols, 20 samples), and nothing flushes
+  the filter at the end: as on the air today, the last samples of a
+  transmission are those of its final Modulate call."
+- **Same as OpenRTX (F-303),** in the same place and by the same count. Two
+  independent transmitters both stop with the shaping filter still holding
+  the last 4 symbols. The spec (§1.4.5) gives the EoT marker as 192 symbols
+  and says nothing about the filter at the end of a transmission. That may be
+  worth a sentence in the spec too.
+- **Effect on interoperability:** small. A receiver that needs the whole EoT
+  marker could miss it.
+- **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #30, commit `b1a6b83`).**
+  The modulator flushes the RRC filter after the EoT marker. Both
+  `baseband/encode` vectors are within all six tolerances, with 0 symbol
+  errors. OpenRTX (F-303) is unchanged.
+
+## F-110: go-m17 receiver loses frequency offsets of ±1000 Hz
+
+- **Vectors:** `baseband/interop/{voice,packet}-{24k,48k}-offset-{plus,minus}{1000,2000}hz`:
+  nothing decoded (no LSF, no frames). ±250 and ±500 Hz decode correctly.
+  OpenRTX decodes all of them, ±2000 Hz included.
+- **Judged:** not wrong data, so the voice vectors pass as rejections. The
+  packet vectors failed only because of F-021, and pass since its decision.
+- **Why it matters:** ±1000 Hz is about 2.3 ppm at 435 MHz, within the
+  frequency error of ordinary amateur radios. Two such radios can be 1 kHz
+  apart. The vectors model the offset as a constant added after the
+  discriminator, which is what a carrier offset becomes in an FM receiver.
+- **Spec:** silent on frequency tolerance (F-019). Cause not investigated.
+- **Also:** inverted polarity is not decoded (rejected, as the spec's
+  polarity allows). At −2000 ppm clock error, frames 0–4 are lost and 5–11
+  are delivered correctly after late entry (F-021).
+- **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #31, commit `6c95b4d`).**
+  Cause, from the fix session: the sync detector compared symbols with the
+  patterns as received, against fixed thresholds, and the slicer used fixed
+  levels. Nothing removed the constant an offset adds (about 1.39 symbol
+  units per 1000 Hz), so no sync passed at ±1000 Hz and from ±750 Hz a
+  quarter of payload symbols were sliced wrong. The receiver now fits the
+  constant over each sync word and removes it before slicing, clamped at
+  about 3000 Hz, and the EOT threshold went from 4.5 to 3.5 to avoid false
+  EOTs. The session reports decoding from -3000 to +3000 Hz. All 16
+  ±1000/±2000 Hz vectors now deliver everything, correctly (they passed
+  before only as "nothing delivered").
+  Not fixed: frames 0-4 lost at -2000 ppm clock error. The session reports a
+  different cause, probably timing drift across the LSF, which needs symbol
+  timing tracking.
 
 ## F-201: libm17 `decode_LSF` aborts
 

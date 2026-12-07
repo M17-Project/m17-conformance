@@ -8,10 +8,10 @@ github.com/go-zeromq/zmq4 v0.17.0 h1:r12/XdqPeRbuaF4C3QZJeWCt7a5vpJbslDH1rTXF+Kc
 github.com/go-zeromq/zmq4 v0.17.0/go.mod h1:EQxjJD92qKnrsVMzAnx62giD6uJIPi1dMGZ781iCDtY=
 github.com/icza/gog v0.0.0-20241010132004-5da24f18211d h1:ZA56WhTKshNVDTPwit0Opb4FXRQUd5kcABgjAOa68ro=
 github.com/icza/gog v0.0.0-20241010132004-5da24f18211d/go.mod h1:xsNydfFX2ys7eKRjtg6cArkYGQ3GPKZn4GGwQ0cUk5E=
-github.com/jancona/alsa v0.0.0-20260224125037-816157b04153 h1:4cZGdMX7i5n2x3g0NLCoL5K9ePCzH2kQ/iEBo31vC98=
-github.com/jancona/alsa v0.0.0-20260224125037-816157b04153/go.mod h1:552/irjJxsS8Re5H0RzDeTz0UcJdQ3tsVKYSZ9ImAx0=
-github.com/jancona/m17 v0.10.5 h1:D7cn8vL/sKCjJ+6rPo5nrYS/iEQ6El1NNX/qT1aMRhw=
-github.com/jancona/m17 v0.10.5/go.mod h1:AwhC69b68biGAhoP/P6jXQJemQK7NMuS7WHu/qxvQzg=
+github.com/jancona/alsa v0.1.0 h1:XXG7KsJDUwBa0RwzoP6CyaPZVjEv8CzGdD/9pGtQDAg=
+github.com/jancona/alsa v0.1.0/go.mod h1:Av371FxCa7q2TPsawZv6y0cTb6WmbqikDSkEkclWjbU=
+github.com/jancona/m17 v0.10.6 h1:J7i0fH9xp/6NHbFwjqtThmcltMfmGqvaNFcBU8RaUtM=
+github.com/jancona/m17 v0.10.6/go.mod h1:5yeG5+eIWedqrtmhsx0lkP8TE8PlBBspwxwHtSAorHo=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
 github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
