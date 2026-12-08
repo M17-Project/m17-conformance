@@ -51,6 +51,7 @@ implementation changed and the vectors pass) are in
 | F-603 | MMDVMHost vs spec | Streams from the network are transmitted with the end-of-stream bit cleared in the last frame | open |
 | F-604 | MMDVMHost relay | Received streams are forwarded with the end-of-stream bit cleared, plus a made-up last frame (FN `0x8000`, Codec 2 silence) | open |
 | F-605 | MMDVMHost relay | Network streams are transmitted with SRC replaced by the station's own callsign | noted |
+| F-606 | MMDVMHost vs M17_inet draft | Stream datagrams are sent with a zero CRC; the M17 Internet Interface draft calls for the CRC of the packet | open |
 
 ---
 
@@ -606,7 +607,7 @@ Results: 120 pass, 0 fail, 816 skipped, 4 recorded.
   uncorrected crystal error at UHF can produce, so it affects
   interoperability between radios.
 
-## MMDVMHost (F-601 to F-605)
+## MMDVMHost (F-601 to F-606)
 
 MMDVMHost, `M17-Project/MMDVMHost` commit `c6d0a9f7` (2026-12-06), GPLv2
 (some files version 2 only). The adapter (`adapters/mmdvmhost`) links its
@@ -623,7 +624,11 @@ README, the headers N1ADJ allowed, and black-box probes of the data layouts
   network stream or packet and takes the frames `CM17Control` queues for the
   modem. The datagram layout was found by capturing what `CM17Control`
   sends for known input, and confirmed by sending the captured datagrams
-  back (PROVENANCE.md). M17Gateway was not read.
+  back (PROVENANCE.md). M17Gateway was not read. The layout turned out to be
+  that of the M17 Internet Interface draft (M17 Protocol Specification Part
+  II, `M17-Project/M17_inet`): "Stream Mode Packets" and "Packet Mode IP
+  Packet". The adapter sends datagrams as that draft defines them, with
+  the stream CRC filled in (F-606).
   - `lsf_encode`: the LSF frame MMDVMHost sends before a one-frame stream
     (stream LSFs) or a one-byte RAW packet (packet LSFs).
   - `stream_encode`: MMDVMHost counts LICH chunks from 0 at its first
@@ -712,13 +717,18 @@ and 17 of 19 stream encode vectors.
     `0x0107`: the end-of-stream bit cleared, as in F-603;
   - at the EoT, a ninth datagram with FN `0x8000` and a payload that is
     Codec 2 3200 silence twice (`M17_3200_SILENCE` in `M17Defines.h`).
-- **Spec:** 2.1.1 does not define the network side. But the ninth frame
-  was never received, its FN breaks the sequence, and in a Data or
-  Voice+Data stream silence is wrong data. This is the case proposal P-01's
-  last sentence is about: a relay presenting a frame as received when it
-  was not.
-- **Also seen:** the stream datagram's last two bytes are zero. Packets are
-  forwarded whole, with the LSF and packet CRCs.
+- **Spec:** the datagrams are the M17 Internet Interface draft's "Stream
+  Mode Packets" (`M17_inet` `133299a7`), whose FN is "exactly as would be
+  transmitted as an RF stream frame, including the last frame indicator at
+  (FN & 0x8000)". So the eighth datagram should carry `0x8107`, and the
+  ninth should not exist: it was never received, its FN breaks the
+  sequence, and in a Data or Voice+Data stream silence is wrong data. This
+  is the case proposal P-01's last sentence is about: a relay presenting a
+  frame as received when it was not. The draft is not part of 2.1.1, and is
+  marked as a draft.
+- **Also seen:** the stream datagrams carry a zero CRC (F-606). Packets are
+  forwarded whole, with the LSF and packet CRCs, as the draft's "Packet
+  Mode IP Packet".
 
 ## F-605: MMDVMHost transmits network streams under its own callsign
 
@@ -731,6 +741,22 @@ and 17 of 19 stream encode vectors.
 - **Effect on the tests:** the adapter configures MMDVMHost with the
   vector's source callsign, so a vector whose source is not a standard
   callsign is skipped. None of the stream encode vectors is affected.
+
+## F-606: MMDVMHost sends stream datagrams with a zero CRC
+
+- **Probe:** every stream datagram MMDVMHost sent the gateway, in the
+  captures behind F-604 and the Layer 2 runs, ends in `00 00`. For the first
+  captured datagram the CRC over its first 52 bytes is `0x9D91`.
+- **Spec:** M17 Internet Interface draft (`M17_inet` `133299a7`), "Stream
+  Mode Packets": the last field is "CRC16 … CRC for the entire packet", as
+  the Air Interface specification's CRC. Not part of spec 2.1.1.
+- **Receiving:** MMDVMHost took datagrams with a zero CRC and with the right
+  one alike (the Layer 2 results are the same, 182/6, either way). So it
+  does not seem to check the field, which is why the zero goes unnoticed
+  between MMDVMHost and M17Gateway. A peer that checks it, as the draft's
+  wording allows, would drop every stream from MMDVMHost.
+- **Effect on the tests:** none. Since 2026-12-07 the adapter sends the
+  CRC the draft defines.
 
 ---
 

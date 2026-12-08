@@ -374,10 +374,13 @@ func (s *session) run(ms int) []modemFrame {
 	return out
 }
 
-// Network datagrams, as captured from CM17Control (PROVENANCE.md):
+// Network datagrams. Their layout was found by capturing what CM17Control
+// sends (PROVENANCE.md), and is that of the M17 Internet Interface (M17
+// Protocol Specification Part II, draft, M17-Project/M17_inet), "Stream
+// Mode Packets" and "Packet Mode IP Packet":
 //
-//	stream: "M17 ", 2-byte stream id, 28-byte LSD, FN, 16-byte payload, 2
-//	        bytes (zero in what MMDVMHost sends);
+//	stream: "M17 ", 2-byte stream id, 28-byte LSD, FN, 16-byte payload,
+//	        CRC16 over the first 52 bytes (MMDVMHost sends zero: F-606);
 //	packet: "M17P", 30-byte LSF with CRC, packet data with its CRC.
 func netStream(lsd []byte, fn uint16, payload []byte) []byte {
 	d := []byte("M17 ")
@@ -385,7 +388,7 @@ func netStream(lsd []byte, fn uint16, payload []byte) []byte {
 	d = append(d, lsd[:28]...)
 	d = append(d, byte(fn>>8), byte(fn))
 	d = append(d, payload...)
-	return append(d, 0, 0)
+	return append(d, crc16(d)...)
 }
 
 func netPacket(lsf, dataWithCRC []byte) []byte {

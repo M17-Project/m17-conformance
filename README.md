@@ -334,12 +334,13 @@ make run-mmdvmhost MMDVMHOST_SRC=/path/to/MMDVMHost
   decoders.
 - **Layer 2 encoding:** LSF, stream and packet frames, through
   `CM17Control`. The adapter plays the part of M17Gateway on localhost: it
-  sends MMDVMHost a network stream or packet and judges the frames queued
-  for the modem.
+  sends MMDVMHost a network stream or packet, in the M17 Internet Interface
+  draft's datagram format (`M17-Project/M17_inet`), and judges the frames
+  queued for the modem.
 - **Receiving is skipped:** `CM17Control` reports what it receives only as
   whole streams and packets on the network, which the frame-level vectors do
   not give it, and symbols are the modem's job.
-- Results are in FINDINGS.md F-601 to F-605.
+- Results are in FINDINGS.md F-601 to F-606.
 
 ## Vector format
 

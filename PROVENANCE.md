@@ -282,8 +282,14 @@ No listing text was copied or transliterated into this repository.
     datagrams were then sent back to a second `CM17Control`, whose frames
     for the modem decode, with this repository's decoder, to the original
     contents (apart from F-603 and F-605).
-  - M17_inet (the M17 IP networking specification, named by N1ADJ) was not
-    read.
+  - After the capture, N1ADJ suggested the layout might be M17_inet's.
+    `M17 Internet Interface.md` (M17 Protocol Specification Part II,
+    draft, `M17-Project/M17_inet` `origin/main` `133299a7`, 2026-10-14) was
+    read with `git show` from `~/projects/M17SpecWorkspace/M17_inet`
+    (2026-12-07). It is a specification, not an implementation. The
+    captured layouts match its "Stream Mode Packets" and "Packet Mode IP
+    Packet", except for F-604 and F-606. The adapter's stream datagrams now
+    carry the CRC it defines; results unchanged.
   - The probes also found F-603 to F-605 and that `CM17Control` refuses
     packet frames without an LSF.
 
