@@ -48,6 +48,9 @@ implementation changed and the vectors pass) are in
 | F-501 | m17rt receiver | Decodes nothing at ±1000 Hz frequency offset or more; loses voice frames at −500 Hz | open |
 | F-601 | MMDVMHost API | `decode24128` returns false for some words it corrected, so false does not mean uncorrectable | open |
 | F-602 | MMDVMHost vs vectors | `CM17Convolution::decodeLinkSetup` disagrees on `viterbi/lsf-isolated-16`, as go-m17 and libm17 did before their fixes | open |
+| F-603 | MMDVMHost vs spec | Streams from the network are transmitted with the end-of-stream bit cleared in the last frame | open |
+| F-604 | MMDVMHost relay | Received streams are forwarded with the end-of-stream bit cleared, plus a made-up last frame (FN `0x8000`, Codec 2 silence) | open |
+| F-605 | MMDVMHost relay | Network streams are transmitted with SRC replaced by the station's own callsign | noted |
 
 ---
 
@@ -603,7 +606,7 @@ Results: 120 pass, 0 fail, 816 skipped, 4 recorded.
   uncorrected crystal error at UHF can produce, so it affects
   interoperability between radios.
 
-## MMDVMHost (F-601, F-602)
+## MMDVMHost (F-601 to F-605)
 
 MMDVMHost, `M17-Project/MMDVMHost` commit `c6d0a9f7` (2026-12-06), GPLv2
 (some files version 2 only). The adapter (`adapters/mmdvmhost`) links its
@@ -613,18 +616,39 @@ run in the bookworm VM, and `bin/adapter-mmdvmhost` runs it there over ssh
 README, the headers N1ADJ allowed, and black-box probes of the data layouts
 (PROVENANCE.md).
 
-This first version covers Layer 1 only. Frames, packets and transmissions
-go through `CM17Control`, which reports what it decodes only to the network,
-in a format spec 2.1.1 does not define (plan, decision 3).
+- **Layer 1:** the unit classes (CRC, callsigns, Golay, the three punctured
+  Viterbi decoders).
+- **Layer 2, encoding:** through `CM17Control` with a real `CM17Network`.
+  The adapter stands in for M17Gateway on localhost: it sends MMDVMHost a
+  network stream or packet and takes the frames `CM17Control` queues for the
+  modem. The datagram layout was found by capturing what `CM17Control`
+  sends for known input, and confirmed by sending the captured datagrams
+  back (PROVENANCE.md). M17Gateway was not read.
+  - `lsf_encode`: the LSF frame MMDVMHost sends before a one-frame stream
+    (stream LSFs) or a one-byte RAW packet (packet LSFs).
+  - `stream_encode`: MMDVMHost counts LICH chunks from 0 at its first
+    frame, so the vector's frame is sent after `lich_cnt` frames with the
+    preceding FNs and zero payloads, and the frame at that position is
+    judged.
+  - `packet_encode`: any Packet Mode LSF, then the vector's data with its
+    CRC (computed with `CM17CRC`); the packet frames are judged.
+  - For streams the station callsign is set to the vector's source (F-605).
+    That is configuration, not processing.
+- **Receiving cannot be run from the vectors.** `CM17Control` forwards
+  nothing for a lone LSF frame or a lone stream frame, refuses packet frames
+  without an LSF, and does not report the LICH. The Layer 3 and 4
+  transmissions are symbols, and finding sync in symbols is the modem's
+  job. What receiving does was seen by probing instead (F-604).
 
-Results: 134 pass, 4 fail, 791 skipped, 11 recorded. The failures are F-601
-(3) and F-602 (1). CRC, callsigns, Golay encoding and the other 23 Viterbi
-vectors pass.
+Results: 182 pass, 6 fail, 741 skipped, 11 recorded. The failures are F-601
+(3), F-602 (1) and F-603 (2). All 20 LSF and 11 packet encode vectors pass,
+and 17 of 19 stream encode vectors.
 
-- **Not yet tested:** `M17Defines.h` gives the Encryption Type constants as
-  AES `0x01` and scrambling `0x02`. Spec §3.1.2 has Scrambler `01` and AES
-  `10`. A header is not evidence of behaviour, so this waits for
-  `CM17Control` (step 4 of the plan), where a vector can show it.
+- **Encryption Type constants:** `M17Defines.h` names AES `0x01` and
+  scrambling `0x02`; spec §3.1.2 has Scrambler `01` and AES `10`. On
+  transmit, TYPE passes through unchanged (`lsf/encode/voice-aes-*` and
+  `voice-scrambler-*` pass). Whether anything on receive reads the field
+  with these values was not seen.
 
 ## F-601: MMDVMHost `decode24128`'s result does not separate corrected from uncorrectable
 
@@ -662,6 +686,51 @@ vectors pass.
   result fits the decoder not forcing the zero start state. Not checked
   from the source. The other 23 Viterbi vectors agree.
 - **Spec:** the start state is not stated (F-002; proposal P-05).
+
+## F-603: MMDVMHost clears the end-of-stream bit when transmitting network streams
+
+- **Vectors failing:** `stream/encode/fn-last-0005` (FN `0x8005`) and
+  `fn-last-7fff` (FN `0xFFFF`). MMDVMHost's frames, decoded, are right in
+  every field but the FN: `0x0005` and `0x7FFF`.
+- **Probe:** a network stream of FNs `0x0100`, `0x0101`, `0x8102` goes out
+  as an LSF, frames `0x0100`, `0x0101`, `0x0102`, then the EoT. No frame of
+  the transmission has the bit set.
+- **Spec:** §2.8.1: "The most significant bit in the FN is used for
+  transmission end signaling. When transmitting the last frame, it shall be
+  set to 1 (one), and 0 (zero) in all other frames."
+- **Reading:** MMDVMHost does not conform here. A receiver that relies on
+  the bit to end the stream has to wait for the EoT or a timeout instead;
+  one that checks a signed stream's frames (§3.2.4) sees a stream without
+  its end.
+
+## F-604: MMDVMHost forwards a made-up last frame
+
+- **Probe** (not a vector: receiving cannot be run from them): an RF stream
+  of eight frames, FNs `0x0100` to `0x0107` and the last `0x8107`, then the
+  EoT. MMDVMHost sent the gateway:
+  - eight datagrams with the right LSD and payloads, the last with FN
+    `0x0107`: the end-of-stream bit cleared, as in F-603;
+  - at the EoT, a ninth datagram with FN `0x8000` and a payload that is
+    Codec 2 3200 silence twice (`M17_3200_SILENCE` in `M17Defines.h`).
+- **Spec:** 2.1.1 does not define the network side. But the ninth frame
+  was never received, its FN breaks the sequence, and in a Data or
+  Voice+Data stream silence is wrong data. This is the case proposal P-01's
+  last sentence is about: a relay presenting a frame as received when it
+  was not.
+- **Also seen:** the stream datagram's last two bytes are zero. Packets are
+  forwarded whole, with the LSF and packet CRCs.
+
+## F-605: MMDVMHost transmits network streams under its own callsign
+
+- **Probe:** a network stream with SRC `N1SRC` was transmitted with SRC set
+  to the callsign MMDVMHost was configured with (`N0CALL`); everything else
+  in the LSF was unchanged. Packets keep their SRC.
+- **Spec:** allows it. §3.2.4 says repeaters, gateways and reflectors may
+  change the SRC or DST fields of the LSD (signatures carry the signer
+  separately).
+- **Effect on the tests:** the adapter configures MMDVMHost with the
+  vector's source callsign, so a vector whose source is not a standard
+  callsign is skipped. None of the stream encode vectors is affected.
 
 ---
 
@@ -706,7 +775,8 @@ vectors pass.
   - Symbols, baseband and BERT: the modem's job, or absent.
   - `crc16/empty`: `encodeCRC16` asserts that there is at least one data
     byte. MMDVMHost never calls it on less.
-  - Layers 2 to 4: waiting for `CM17Control` (plan, decision 3).
+  - Receiving at Layers 2 to 4, `packet_frame_encode`, and symbol-level
+    ops (`tx_*`, `preamble`, `eot`): see the MMDVMHost section.
 - `viterbi/*-random-*` (9 vectors) are past the correction limit, and
   `callsign/decode/extended-*` (2) are left to the developer by the spec;
   all 11 are recorded, not judged.

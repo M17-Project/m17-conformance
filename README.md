@@ -330,10 +330,16 @@ under `~/sdk/go1.27.4`.
 make run-mmdvmhost MMDVMHOST_SRC=/path/to/MMDVMHost
 ```
 
-- Layer 1 only so far: CRC, callsigns, Golay and the three punctured Viterbi
-  decoders. Frames go through `CM17Control`, which reports what it decodes
-  only to the network.
-- Results are in FINDINGS.md F-601 and F-602.
+- **Layer 1:** CRC, callsigns, Golay and the three punctured Viterbi
+  decoders.
+- **Layer 2 encoding:** LSF, stream and packet frames, through
+  `CM17Control`. The adapter plays the part of M17Gateway on localhost: it
+  sends MMDVMHost a network stream or packet and judges the frames queued
+  for the modem.
+- **Receiving is skipped:** `CM17Control` reports what it receives only as
+  whole streams and packets on the network, which the frame-level vectors do
+  not give it, and symbols are the modem's job.
+- Results are in FINDINGS.md F-601 to F-605.
 
 ## Vector format
 
