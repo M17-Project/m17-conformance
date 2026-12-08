@@ -40,12 +40,15 @@ implementation changed and the vectors pass) are in
 | F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
 | F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | decided: ≥ 40 ms is the intent; raise with spec |
 | F-021 | Vector design | Interop vectors counted "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | decided: `no_wrong_data` |
+| F-022 | Spec gap | `@ALL` and `#` text forms are not in the spec; three implementations share them, two do not | decided: specify `@ALL`; `#` stays for application use |
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
 | F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
 | F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
+| F-306 | OpenRTX vs proposed spec | `@` and `#` encode as spaces; Extended addresses decode as Standard callsign text | open |
 | F-402 | pyM17 vs spec | Data type specifiers of 128 and up are written as one raw byte, not UTF-8; 256 and up raise | open |
 | F-501 | m17rt receiver | Decodes nothing at ±1000 Hz frequency offset or more; loses voice frames at −500 Hz | open |
+| F-502 | m17rt vs spec | `Callsign` drops characters outside the alphabet, so `#ABC` encodes as ABC | open |
 | F-601 | MMDVMHost API | `decode24128` returns false for some words it corrected, so false does not mean uncorrectable | open |
 | F-602 | MMDVMHost vs vectors | `CM17Convolution::decodeLinkSetup` disagrees on `viterbi/lsf-isolated-16`, as go-m17 and libm17 did before their fixes | open |
 | F-603 | MMDVMHost vs spec | Streams from the network are transmitted with the end-of-stream bit cleared in the last frame | open |
@@ -404,7 +407,30 @@ Found while reading; these areas get vectors in Phase 2.
     zero payload), which the old `lsf_crc_ok: false` alternative let
     through.
 
-## OpenRTX (F-301 to F-305)
+## F-022: `@ALL` and `#` callsign forms
+
+- **Spec:** A.1 and A.3 define the BROADCAST address and the Extended range
+  ("for application use") but no text for either. A.5 points to libm17 for
+  "how to use part of the Extended address space".
+- **Seen (black-box, `callsign_encode` and `callsign_decode`, 2026-12-08):**
+  - go-m17, libm17 and pyM17 agree. `@ALL` (any case) encodes to
+    `0xFFFFFFFFFFFF`. `#` followed by up to 8 alphabet characters encodes
+    to `0xEE6B28000000` plus their Standard encoding: `#ABC` is
+    `0xEE6B28001311`, `#........` is `0xF46108FFFFFF`. Decoding reverses
+    both.
+  - go-m17 rejects `#` alone but encodes `# ` to `0xEE6B28000000`, which it
+    decodes as `#`. It rejects Extended addresses above `0xF46108FFFFFF`.
+  - m17rt and OpenRTX support neither form (F-502, F-306).
+- **SP5WWP (issue 1 on this repo, P-12):** `#` valid only as the first
+  character, selecting the Extended range; `@ALL` the broadcast case.
+- **Decision (N1ADJ, 2026-12-08):** the spec proposal (P-12) specifies
+  `@ALL` and leaves the `#` mapping to applications, within the Extended
+  range "for application use". The encoder rules (uppercase; reject
+  characters outside the alphabet and over-long input) then apply to
+  Standard callsigns only. Vectors: none until the spec change is merged
+  and re-pinned; Extended decodes stay `unspecified` (F-007).
+
+## OpenRTX (F-301 to F-306)
 
 OpenRTX upstream `95f7c420` (2026-12-05). The M17 sources were built from
 `git archive` of that commit and not read. The adapter was written from the
@@ -524,6 +550,27 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
   thing: `STREAM` returned, previous frame repeated. Report drafted in
   `investigations/F-305-openrtx-report.md` for N1ADJ to send.
 
+## F-306: OpenRTX `@`, `#` and Extended addresses
+
+- **Seen (black-box, 2026-12-08):**
+  - `Callsign("@ALL")` is `0x0000000C0328`, the callsign " ALL";
+    `Callsign("#ABC")` is `0x00000002FAA8`, " ABC". `@` and `#` become
+    spaces, as the A.1 table note ("any invalid character") says. So do
+    lowercase letters: `n0call` is `0x000000000438` (F-001).
+  - Extended addresses decode as Standard callsign text:
+    `0xEE6B28001311` (go-m17's `#ABC`) as "ABC      ",
+    `0xEE6B28000000` as nine spaces, `0xF46108FFFFFF` as "........ ",
+    `0xFFFFFFFFFFFE` as "NFD4BS.-B".
+  - Broadcast text is "ALL" (F-301).
+- **Spec 2.1.1:** encoding is what A.1 says; decoding Extended addresses is
+  left to developers (F-007). Not a conformance failure today.
+- **Against the P-12 proposal:** `@ALL` would have to give the broadcast
+  address, and `@`, `#` and lowercase would have to be rejected or
+  uppercased. Showing an Extended address as a Standard callsign is still
+  allowed unless the spec adds "a decoder shall not present an Extended
+  address as a Standard callsign". Shown that way, a `#` room and the
+  station of the same name look the same.
+
 ## pyM17 (F-402; F-401 fixed)
 
 pyM17 0.3.0, `M17-Project/pyM17` commit `3d9e47e4` (2026-11-18), AGPL-3.0;
@@ -567,7 +614,7 @@ are F-402 (6). At 0.3.0 there were 8, with F-401 (2).
 - **Reading:** follow §3.3.2, or limit the API to 0 to 127 and say so.
   Compare F-104 (go-m17) and F-015.
 
-## m17rt (F-501)
+## m17rt (F-501, F-502)
 
 m17rt `thombles/m17rt` commit `3fde2966` (2025-07-24), MIT. The adapter
 (`adapters/m17rt`, Rust) depends on the `m17core` crate at that commit
@@ -606,6 +653,24 @@ Results: 120 pass, 0 fail, 816 skipped, 4 recorded.
   decodes up to ±2000 Hz at 24 kHz. A DC offset this size is what an
   uncorrected crystal error at UHF can produce, so it affects
   interoperability between radios.
+
+## F-502: m17rt drops characters outside the alphabet
+
+- **Seen (black-box, 2026-12-08):** the adapter passes the text to
+  `Callsign` as 9 space-filled ASCII bytes and calls `encode_address`.
+  - `#ABC` encodes to `0x000000001311` (ABC); `@ALL` to `0x000000004CE1`
+    (ALL); `A@B` to `0x000000000051` (AB); `N0CALL!` to `0x00004B13D106`
+    (N0CALL). The character is skipped, not turned into a space.
+  - `n0call` is uppercased to N0CALL.
+  - Extended addresses decode to `Address::Reserved(value)`, with no text;
+    broadcast to `Address::Broadcast`.
+- **Spec 2.1.1:** A.1 maps an invalid character to space, value 0, which
+  would keep its position. Skipping it shifts the characters after it, so
+  m17rt differs from the spec text whenever the character is not last.
+- **Effect:** `#ABC` (a room in go-m17, libm17 and pyM17, F-022) becomes the
+  station ABC. `@ALL` becomes the station ALL, not broadcast; m17rt's own
+  way to address broadcast is `Address::Broadcast`. Under the P-12
+  proposal all of these would be rejected.
 
 ## MMDVMHost (F-601 to F-606)
 
