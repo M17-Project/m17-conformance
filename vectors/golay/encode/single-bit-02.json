@@ -41,6 +41,10 @@
       "version": "1.4.4+6da6f3d"
     },
     {
+      "implementation": "github.com/M17-Project/MMDVMHost",
+      "version": "c6d0a9f7"
+    },
+    {
       "implementation": "github.com/M17-Project/pyM17",
       "version": "0.3.1+3c00348"
     }

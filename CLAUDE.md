@@ -19,8 +19,9 @@ covers how to work here.
   `~/projects/libm17`, `~/projects/openrtx`, `~/projects/M17_Implementations`,
   `~/projects/codec2`, `~/projects/m17-fme`, `~/projects/mvoice`,
   `~/projects/mrefd`, `~/projects/pyM17`, `~/projects/m17rt`, Cargo's copy
-  of m17rt under `~/.cargo/git`, the unpacked sources under `bin/` (OpenRTX,
-  libm17, pyM17), or any other M17/Codec2 implementation. Don't run
+  of m17rt under `~/.cargo/git`, `~/projects/m17-MMDVM-workspace` (N1ADJ's
+  MMDVM work: clones, notes and its own `CLAUDE.md`), the unpacked sources
+  under `bin/` (OpenRTX, libm17, pyM17, MMDVMHost), or any other M17/Codec2 implementation. Don't run
   repo-wide `grep`/`find` from `~/projects`. Don't web-search for or fetch
   implementation source (GitHub code, gists, blog posts with code).
 - **The spec's prose is GFDL 1.3. Its code listings are GPLv2.** The listings
@@ -46,6 +47,15 @@ covers how to work here.
   - **m17rt** (N1ADJ, 2026-12-05): its README and its generated API docs
     (`cargo doc`, signatures and doc comments, no function bodies), at the
     pinned commit. Not the `.rs` files themselves, tests or examples.
+  - **MMDVMHost** (N1ADJ, 2026-12-07): `M17-Project/MMDVMHost` at the pinned
+    commit, read with `git show <commit>:<path>` from the clone in
+    `~/projects/m17-MMDVM-workspace/MMDVMHost` (never its working tree):
+    `README.md`, and the headers `M17Control.h`, `M17Network.h`,
+    `M17CRC.h`, `M17Convolution.h`, `Golay24128.h`, `M17Utils.h`,
+    `M17LSF.h`, plus `Defines.h` and `M17Defines.h` for the modem tags and
+    frame lengths. Not `.cpp` files or other headers; the build may compile
+    sources without them being read. Only the clone's remotes and commit
+    ids may otherwise be looked at.
 
   Read them only to learn function signatures and data layouts. Never use a
   header or doc to settle a disagreement. Record in `PROVENANCE.md` which files were
@@ -91,6 +101,9 @@ adapters/libm17/    (Phase 2) adapter for libm17. It links libm17, so it is
 adapters/pym17/     adapter for pyM17. It imports pyM17, so it is
                     AGPL-3.0-or-later with its own LICENSE.
 adapters/m17rt/     adapter for m17rt (its own Cargo crate, MIT)
+adapters/mmdvmhost/ adapter for MMDVMHost. It links MMDVMHost, so it is
+                    GPL-2.0-only with its own LICENSE. Built and run in the
+                    bookworm VM (investigations/mmdvmhost-adapter-plan.md).
 crosscheck/         harness -record output; the generator reads it to fill
                     cross_checked_with
 schema/             JSON Schemas for vectors and manifest

@@ -1,0 +1,12 @@
+adapters/mmdvmhost links code from MMDVMHost
+(https://github.com/M17-Project/MMDVMHost), which is licensed under the GNU
+General Public License, version 2. Some of its files offer "version 2 of the
+License" only, without "or any later version".
+
+The code in this directory is therefore licensed under the
+
+    GNU General Public License, version 2 only (GPL-2.0-only)
+
+See https://www.gnu.org/licenses/old-licenses/gpl-2.0.html for the full text.
+Nothing outside this directory links it: the harness only starts the built
+adapter as a separate program.
