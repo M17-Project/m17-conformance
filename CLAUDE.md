@@ -6,15 +6,17 @@ covers how to work here.
 
 ## Clean-room rules (these come first)
 
-- **The spec is the only source.** Target: M17 spec **2.1.1**, `M17_spec`
-  `main` at commit `9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3`, recorded in
+- **The spec is the only source.** Target: M17 spec **2.2.0**, `M17_spec`
+  `main` at commit `02ea095dfb87112cf12aa0a24d6f20b8b8430719`, recorded in
   `spec/PIN`. Cite it as https://spec.m17project.org (built from `main`). The
   local copy is `~/projects/M17SpecWorkspace/M17_spec/M17_spec.tex`. Read the
   pinned commit (`git show <commit>:M17_spec.tex`) and don't change that repo.
   Read `dev` or draft branches only for the V2.x profile.
 - **New spec releases:** if `main` moves past the pin, stop and tell N1ADJ.
-  Don't re-pin by yourself. The plan for versioning the vectors against spec
-  versions will be decided the first time it happens.
+  Don't re-pin by yourself. Versioning (N1ADJ, 2026-12-09): `vectors/`
+  follows the current pin only; the last state generated from each earlier
+  spec is tagged `spec-<version>` (e.g. `spec-2.1.1`). See
+  `investigations/spec-2.2.0-repin.md`.
 - **Never open, grep, read or search these**, even for "just checking":
   `~/projects/libm17`, `~/projects/openrtx`, `~/projects/M17_Implementations`,
   `~/projects/codec2`, `~/projects/m17-fme`, `~/projects/mvoice`,

@@ -1,6 +1,6 @@
 # Re-pin to M17 spec 2.2.0: plan
 
-**Status:** draft for N1ADJ's review (2026-12-09). Nothing below is started.
+**Status:** approved by N1ADJ as written, with the recommended decisions (2026-12-09). The `spec-2.1.1` tag is local only.
 
 M17_spec PR 185 was merged on 2026-12-09 as `02ea095dfb87112cf12aa0a24d6f20b8b8430719`
 ("Merge pull request #185"), version 2.2.0. Its tree is identical to the PR
