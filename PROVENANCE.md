@@ -226,7 +226,8 @@ No listing text was copied or transliterated into this repository.
 
 - **go-m17 v0.10.6 (2026-12-07).** Four separate sessions in the go-m17
   repository worked from prompts in `investigations/` (F-101; F-104, F-105
-  and F-106; F-108 and F-109; F-110). They were told not to read libm17,
+  and F-106; F-108 and F-109; F-110), removed on 2026-12-09 and kept in the
+  history. They were told not to read libm17,
   OpenRTX, pyM17, m17rt or the spec's code listings, and the last three not
   to read this repository's `internal/` or `cmd/m17gen/`; they could read
   vector files and run the harness through a scratch copy of the adapter.
