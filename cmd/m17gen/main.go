@@ -20,8 +20,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/jancona/m17-conformance/internal/m17"
-	"github.com/jancona/m17-conformance/internal/vector"
+	"github.com/M17-Project/m17-conformance/internal/m17"
+	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
 // Spec sections, numbered as in the built PDF of spec 2.2.0.

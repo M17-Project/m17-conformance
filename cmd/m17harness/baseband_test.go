@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jancona/m17-conformance/internal/m17"
-	"github.com/jancona/m17-conformance/internal/vector"
+	"github.com/M17-Project/m17-conformance/internal/m17"
+	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
 func loadVector(t *testing.T, id string) *vector.Vector {

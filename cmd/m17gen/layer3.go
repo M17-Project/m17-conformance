@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/jancona/m17-conformance/internal/m17"
-	"github.com/jancona/m17-conformance/internal/vector"
+	"github.com/M17-Project/m17-conformance/internal/m17"
+	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
 // Layer 3: complete transmissions as symbols (spec 2.2.0 §1.4).

@@ -68,7 +68,7 @@ judged. `FINDINGS.md` lists the open questions; closed and fixed ones are in
 Requires Go 1.26 or later (the go-m17 adapter's library needs it; the generator and harness need only 1.24).
 
 ```bash
-git clone https://github.com/jancona/m17-conformance.git
+git clone https://github.com/M17-Project/m17-conformance.git
 ```
 
 ```bash
