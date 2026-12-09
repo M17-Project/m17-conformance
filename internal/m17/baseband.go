@@ -16,8 +16,9 @@ import (
 // again after FM demodulation at the receiver; 10 samples per symbol
 // recommended; span at least 8 symbols.
 //
-// The spec does not give the filter gain or say where the table's
-// deviations are measured (FINDINGS.md F-017). Here the pulse g is
+// Spec 2.2.0 §1.3: "The deviations in Table [Dibit Symbol Mapping] are those
+// at the symbol centers after an ideal receive RRC filter." It does not give
+// the filter gain (FINDINGS.md F-017). Here the pulse g is
 // normalised so that, at s samples per symbol, sum(g_i^2) = s: the
 // transmitter's RRC followed by the receiver's RRC, scaled by 1/s, is a
 // raised cosine with peak 1, so the matched filter returns ±800 Hz and
@@ -30,8 +31,8 @@ const (
 
 // rrc is the standard root-raised-cosine impulse response at t symbol
 // periods, unnormalised (the form whose square-root spectrum is the raised
-// cosine with roll-off a). Spec 2.2.0 §1.3 names the filter but not the
-// formula (F-018).
+// cosine with roll-off a). Spec 2.2.0 §1.3 bounds the filter's magnitude
+// response but gives no formula (F-018).
 func rrc(t, a float64) float64 {
 	switch {
 	case t == 0:

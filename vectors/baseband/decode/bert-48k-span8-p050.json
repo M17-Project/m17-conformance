@@ -13,7 +13,7 @@
     "2.10 BERT Mode",
     "2.10.1 BERT Frames"
   ],
-  "description": "Clean bert transmission as baseband at 48000 Hz (10 samples per symbol), RRC span 8 symbols, first symbol 0.5 of a symbol period after a sample. All within what spec 2.1.1 §1.3 allows; a receiver must decode it.",
+  "description": "Clean bert transmission as baseband at 48000 Hz (10 samples per symbol), RRC span 8 symbols, first symbol 0.5 of a symbol period after a sample. All within what spec 2.2.0 §1.3 allows; a receiver must decode it.",
   "tags": [
     "baseband",
     "bert"

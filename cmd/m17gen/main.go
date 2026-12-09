@@ -64,6 +64,7 @@ const (
 	secPRBSRx     = "G.2 PRBS Receiver"
 	sec4FSK       = "1.1 4-level Frequency-shift Keying Modulation"
 	sec4FSKGen    = "1.3 4FSK Generation"
+	secTolerance  = "1.5 Tolerances and Polarity"
 )
 
 type generator struct {

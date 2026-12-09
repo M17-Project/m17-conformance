@@ -10,10 +10,11 @@
     "1.2 Dibit, Symbol, and Frequency-shift",
     "1.3 4FSK Generation",
     "1.4 Transmission",
+    "1.5 Tolerances and Polarity",
     "2.10 BERT Mode",
     "2.10.1 BERT Frames"
   ],
-  "description": "The implementation's transmitter baseband for the bert transmission (sample_rate is a preference; the adapter reports the rate it used). The harness passes it through the reference receiver (RRC matched filter, timing found by correlation with the expected symbols) and reports each measurement against the tolerances, which this project states because the spec gives none.",
+  "description": "The implementation's transmitter baseband for the bert transmission (sample_rate is a preference; the adapter reports the rate it used). The harness passes it through the reference receiver (RRC matched filter, timing found by correlation with the expected symbols) and reports each measurement against the tolerances: symbol rate, deviation and polarity from spec 2.2.0 §1.5, the rest this project's.",
   "tags": [
     "baseband",
     "bert",
@@ -1188,8 +1189,8 @@
   ],
   "tolerances": {
     "hz_per_unit": {
-      "min": 720,
-      "max": 880
+      "min": 760,
+      "max": 840
     },
     "out_of_band": {
       "max": 0.01

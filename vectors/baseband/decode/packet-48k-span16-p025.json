@@ -13,7 +13,7 @@
     "2.9 Packet Mode",
     "2.9.1 Packet Frames"
   ],
-  "description": "Clean packet transmission as baseband at 48000 Hz (10 samples per symbol), RRC span 16 symbols, first symbol 0.25 of a symbol period after a sample. All within what spec 2.1.1 §1.3 allows; a receiver must decode it.",
+  "description": "Clean packet transmission as baseband at 48000 Hz (10 samples per symbol), RRC span 16 symbols, first symbol 0.25 of a symbol period after a sample. All within what spec 2.2.0 §1.3 allows; a receiver must decode it.",
   "tags": [
     "baseband",
     "packet"

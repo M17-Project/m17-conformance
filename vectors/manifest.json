@@ -11672,8 +11672,8 @@
     },
     {
       "path": "baseband/rrc-taps.json",
-      "bytes": 9604,
-      "sha256": "4463003a8bce948091f16522dbbcb9dcb6c01fda87a8b9d074bcd9b03cf27835"
+      "bytes": 9751,
+      "sha256": "5ccd4605cf7ac05168b28e8e2b2025476cb37fbf1b13d3faf37f6c2fe59b27cb"
     }
   ]
 }
