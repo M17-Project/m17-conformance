@@ -2,7 +2,7 @@ package m17
 
 import "math/bits"
 
-// Golay(24,12) extended code. Spec 2.1.1 Appendix §D "Golay Encoder".
+// Golay(24,12) extended code. Spec 2.2.0 Appendix §D "Golay Encoder".
 //
 // The encoder is built from the generator polynomial, not from the printed
 // G matrix: the 11 check bits are the remainder of data(x)*x^11 divided by
@@ -16,9 +16,10 @@ const golayPoly = 0xC75
 // codeword laid out as Appendix §D, Table "Golay Encoder Output":
 // data in bits 23..12, check bits in 11..1, parity in bit 0.
 //
-// The spec does not say whether the parity bit gives even or odd overall
-// parity. Even parity is the reading consistent with the printed G matrix
-// (every row has weight 8); see FINDINGS.md.
+// Spec 2.2.0 Appendix §D: "The check bits and an additional even parity bit
+// are appended to the 12 bit data, resulting in a 24 bit codeword with an
+// even number of ones" (FINDINGS F-005). Every row of the printed G matrix
+// has weight 8, which agrees.
 func GolayEncode(data uint16) uint32 {
 	d := uint32(data) & 0xFFF
 	rem := d << 11
@@ -58,8 +59,11 @@ var golayErrTable = func() map[uint32]uint32 {
 
 // GolayDecode corrects up to 3 bit errors in a 24-bit codeword. It returns
 // the 12 data bits, the number of corrected bits, and ok=false when the word
-// is more than 3 bits from every codeword (bounded-distance decoding; the spec
-// does not define decoder behaviour).
+// is more than 3 bits from every codeword (bounded-distance decoding). Spec
+// 2.2.0 Appendix §D: "With hard-decision input, the code corrects up to 3 bit
+// errors in a codeword and detects 4. A decoder should report a word that is
+// equally close to more than one codeword, rather than return one of them."
+// A word 4 bits from a codeword is (F-004).
 func GolayDecode(cw uint32) (data uint16, corrected int, ok bool) {
 	cw &= 0xFFFFFF
 	key := cw ^ GolayEncode(uint16(cw>>12))
@@ -69,4 +73,15 @@ func GolayDecode(cw uint32) (data uint16, corrected int, ok bool) {
 	}
 	fixed := cw ^ e
 	return uint16(fixed >> 12), bits.OnesCount32(e), true
+}
+
+// GolayCodewordsAt counts the codewords exactly d bits from w.
+func GolayCodewordsAt(w uint32, d int) int {
+	n := 0
+	for data := uint16(0); data < 1<<12; data++ {
+		if bits.OnesCount32(GolayEncode(data)^w&0xFFFFFF) == d {
+			n++
+		}
+	}
+	return n
 }

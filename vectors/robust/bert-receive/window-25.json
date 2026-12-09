@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "robust/bert-receive/window-25",
+  "layer": 4,
+  "mode": "decode",
+  "op": "bert_receive",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "G.2 PRBS Receiver",
+    "G.1 PRBS Generation",
+    "2.10.1 BERT Frames"
+  ],
+  "description": "28 bit errors 4 bits apart from bit 300. The count reaches 25 at the 25th, so synchronization starts anew and the last 3, received while synchronizing, are not counted: 25 (spec 2.2.0 G.2.1, G.2.3).",
+  "tags": [
+    "bert",
+    "prbs9"
+  ],
+  "inputs": {
+    "bits": {
+      "hex": "9142b4fd925bf26a6603194697f458eb2cf1f741adbb05afaa814af2ee073a4f5d448670bdbbcb34b7687f4d440adb3cf17bea2471b57131100846139561bd37228569fb24b7e4d4cc06328d2fe8b1d659e3ee835b760b5f550295e5dc0e749eba890ce17b6687787fc1ef8b9904a768f3e6c548e36ae26220108c272ac37a6e450ad3f6496fc9a9980c651a5fd163acb3c7dd04",
+      "bits": 1182
+    }
+  },
+  "expected": {
+    "errors": 25,
+    "synced": true
+  },
+  "stages": [
+    "synced",
+    "errors"
+  ],
+  "required": [
+    "synced",
+    "errors"
+  ],
+  "decoder_expectation": "exact",
+  "seed": 9805,
+  "annotations": {
+    "error_positions": "[300 304 308 312 316 320 324 328 332 336 340 344 348 352 356 360 364 368 372 376 380 384 388 392 396 400 404 408]",
+    "generator_result": {
+      "bits_counted": 1116,
+      "errors": 25,
+      "resyncs": 1,
+      "sync_bit": 26
+    },
+    "note": "Only sync and the error count are compared. When sync is reached and so how many bits are counted depends on the receiver's starting LFSR state, which the spec leaves open."
+  },
+  "cross_checked_with": []
+}

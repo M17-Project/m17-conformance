@@ -43,7 +43,7 @@
       "resyncs": 0,
       "sync_bit": 23
     },
-    "note": "Only the error count is compared. When sync is reached and so how many bits are counted depends on the receiver's starting LFSR state, which the spec leaves open."
+    "note": "Only sync and the error count are compared. When sync is reached and so how many bits are counted depends on the receiver's starting LFSR state, which the spec leaves open."
   },
   "cross_checked_with": []
 }

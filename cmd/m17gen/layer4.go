@@ -524,24 +524,40 @@ func (g *generator) truncated() {
 	}
 }
 
-// bertReceiver: the BERT receiver of spec 2.1.1 Appendix G.2, given the
-// decoded PRBS bits.
+// bertReceiver: the BERT receiver of spec 2.2.0 Appendix G.2, given the
+// decoded PRBS bits. §G.2.3: "The receiver shall count the bit errors among
+// the last 128 bits compared since synchronization (a sliding window,
+// updated with each bit). When this count reaches 25, the synchronization
+// process starts anew." Errors while synchronizing are not counted
+// (§G.2.1), so a resync shows in the reported error count.
 func (g *generator) bertReceiver() {
 	secs := []string{secPRBSRx, secPRBS, secBERT}
+	every := func(from, n, step int) []int {
+		var r []int
+		for i := 0; i < n; i++ {
+			r = append(r, from+i*step)
+		}
+		return r
+	}
 	type bc struct {
 		id, desc string
 		skip     int // generator bits to skip (receiver joins mid-sequence)
 		n        int
-		errs     int // isolated errors after bit 100
-		judged   bool
-		drop     bool // remove one frame's worth of bits in the middle
+		errs     int   // isolated random errors after bit 100
+		at       []int // or errors at these positions
+		drop     bool  // remove one frame's worth of bits in the middle
+		want     int   // expected error count
+		resyncs  int   // resyncs the generator's receiver must make
 	}
 	for i, c := range []bc{
-		{"clean-start", "Error-free PRBS9 bits of 4 BERT frames from the generator's initial state.", 0, 4 * 197, 0, true, false},
-		{"clean-joined", "Error-free PRBS9 bits of 4 BERT frames, starting at bit 1000 of the sequence (the receiver joins mid-transmission and must self-synchronize).", 1000, 4 * 197, 0, true, false},
-		{"errors-10", "PRBS9 bits of 10 BERT frames with 10 isolated bit errors, all after synchronization and never more than 18 in 128 bits.", 50, 10 * 197, 10, true, false},
-		{"errors-40", "PRBS9 bits of 10 BERT frames with 40 isolated bit errors, all after synchronization and never more than 18 in 128 bits.", 50, 10 * 197, 40, true, false},
-		{"dropped-frame", "PRBS9 bits of 10 BERT frames with frame 5 missing, so the sequence jumps by 197 bits. The receiver should lose and regain sync; how many errors it counts depends on how the 128-bit period is read (FINDINGS F-014). Recorded, not judged.", 0, 11 * 197, 0, false, true},
+		{id: "clean-start", desc: "Error-free PRBS9 bits of 4 BERT frames from the generator's initial state.", n: 4 * 197},
+		{id: "clean-joined", desc: "Error-free PRBS9 bits of 4 BERT frames, starting at bit 1000 of the sequence (the receiver joins mid-transmission and must self-synchronize).", skip: 1000, n: 4 * 197},
+		{id: "errors-10", desc: "PRBS9 bits of 10 BERT frames with 10 isolated bit errors, all after synchronization and never 25 in 128 bits.", skip: 50, n: 10 * 197, errs: 10, want: 10},
+		{id: "errors-40", desc: "PRBS9 bits of 10 BERT frames with 40 isolated bit errors, all after synchronization and never 25 in 128 bits.", skip: 50, n: 10 * 197, errs: 40, want: 40},
+		{id: "window-24", desc: "24 bit errors 4 bits apart from bit 300, then 3 more 200 bits later. Never 25 in 128 bits, so no resync: all 27 are counted (spec 2.2.0 G.2.3; a receiver resyncing at more than 18 would count fewer).", skip: 50, n: 6 * 197, at: append(every(300, 24, 4), every(600, 3, 4)...), want: 27},
+		{id: "window-25", desc: "28 bit errors 4 bits apart from bit 300. The count reaches 25 at the 25th, so synchronization starts anew and the last 3, received while synchronizing, are not counted: 25 (spec 2.2.0 G.2.1, G.2.3).", skip: 50, n: 6 * 197, at: every(300, 28, 4), want: 25, resyncs: 1},
+		{id: "window-sliding", desc: "30 bit errors 4 bits apart from bit 340. A sliding 128-bit window reaches 25 at the 25th error and resyncs, so 25 are counted (spec 2.2.0 G.2.3). Counting in fixed blocks of 128 bits from synchronization would split them and count all 30.", skip: 50, n: 6 * 197, at: every(340, 30, 4), want: 25, resyncs: 1},
+		{id: "dropped-frame", desc: "PRBS9 bits of 10 BERT frames with frame 5 missing, so the sequence jumps by 197 bits. About half the bits after the jump are errors; the count reaches 25, synchronization starts anew and finds the new position, and nothing after that is wrong: 25 errors (spec 2.2.0 G.2.3).", n: 11 * 197, drop: true, want: 25, resyncs: 1},
 	} {
 		sd := int64(9800 + i)
 		r := rand.New(rand.NewSource(sd))
@@ -551,15 +567,20 @@ func (g *generator) bertReceiver() {
 		if c.drop {
 			rx = append(m17.Clone(rx[:5*197]), rx[6*197:]...)
 		}
-		var pos []int
+		pos := c.at
 		if c.errs > 0 {
 			pos = isolatedErrors(r, len(rx)-100, c.errs)
 			for k := range pos {
 				pos[k] += 100
-				rx[pos[k]] ^= 1
 			}
 		}
+		for _, k := range pos {
+			rx[k] ^= 1
+		}
 		res := m17.BERTReceive(rx)
+		if !res.Synced || res.Errors != c.want || res.Resyncs != c.resyncs || res.SyncBit >= 100 {
+			log.Fatalf("bert %s: %+v", c.id, res)
+		}
 		v := &vector.Vector{
 			ID: "robust/bert-receive/" + c.id, Layer: 4, Mode: "decode", Op: "bert_receive",
 			SpecSections: secs,
@@ -569,18 +590,11 @@ func (g *generator) bertReceiver() {
 			Seed:         seed(sd),
 			Annotations: map[string]any{"error_positions": fmt.Sprint(pos),
 				"generator_result": map[string]any{"sync_bit": res.SyncBit, "bits_counted": res.BitsCounted, "errors": res.Errors, "resyncs": res.Resyncs},
-				"note":             "Only the error count is compared. When sync is reached and so how many bits are counted depends on the receiver's starting LFSR state, which the spec leaves open."},
-		}
-		if c.judged {
-			if !res.Synced || res.Errors != c.errs || res.Resyncs != 0 || res.SyncBit >= 100 {
-				log.Fatalf("bert %s: %+v", c.id, res)
-			}
-			v.Expected = map[string]any{"synced": true, "errors": c.errs}
-			v.Stages = []string{"synced", "errors"}
-			v.Required = v.Stages
-			v.DecoderExpectation = "exact"
-		} else {
-			v.DecoderExpectation = "unspecified"
+				"note":             "Only sync and the error count are compared. When sync is reached and so how many bits are counted depends on the receiver's starting LFSR state, which the spec leaves open."},
+			Expected:           map[string]any{"synced": true, "errors": c.want},
+			Stages:             []string{"synced", "errors"},
+			Required:           []string{"synced", "errors"},
+			DecoderExpectation: "exact",
 		}
 		g.add(v)
 	}

@@ -2,7 +2,7 @@
   "format": 1,
   "spec_version": "2.2.0",
   "spec_commit": "02ea095dfb87112cf12aa0a24d6f20b8b8430719",
-  "count": 962,
+  "count": 965,
   "vectors": [
     {
       "id": "baseband/decode/bert-24k-span16-p000",
@@ -2833,8 +2833,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2845,8 +2844,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2912,8 +2910,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2924,8 +2921,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2991,8 +2987,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -3003,8 +2998,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -3070,8 +3064,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -3082,8 +3075,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -3149,8 +3141,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -3161,8 +3152,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -3228,8 +3218,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -3240,8 +3229,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -9109,6 +9097,39 @@
     {
       "id": "robust/bert-receive/errors-40",
       "path": "robust/bert-receive/errors-40.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/window-24",
+      "path": "robust/bert-receive/window-24.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/window-25",
+      "path": "robust/bert-receive/window-25.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/window-sliding",
+      "path": "robust/bert-receive/window-sliding.json",
       "layer": 4,
       "mode": "decode",
       "op": "bert_receive",

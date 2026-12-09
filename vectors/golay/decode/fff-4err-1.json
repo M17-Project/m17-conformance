@@ -8,11 +8,10 @@
   "spec_sections": [
     "D Golay Encoder"
   ],
-  "description": "Codeword for 0xFFF with 4 bit errors: detectable, not correctable (minimum distance 8). The spec does not define decoder behaviour; this vector expects the error to be reported. See FINDINGS.md F-004.",
+  "description": "Codeword for 0xFFF with 4 bit errors: equally close to more than one codeword, so a decoder should report it rather than return one of them (spec 2.2.0 Appendix D).",
   "tags": [
     "fec",
-    "golay",
-    "spec-silent"
+    "golay"
   ],
   "inputs": {
     "codeword": {

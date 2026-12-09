@@ -313,12 +313,14 @@ func (g *generator) golay() {
 					if ok {
 						log.Fatalf("%s: 4 errors not detected", id)
 					}
-					v.Description = fmt.Sprintf("Codeword for 0x%03X with 4 bit errors: detectable, not correctable (minimum distance 8). The spec does not define decoder behaviour; this vector expects the error to be reported. See FINDINGS.md F-004.", d)
+					if n := m17.GolayCodewordsAt(rx, 4); n < 2 {
+						log.Fatalf("%s: %d codewords at distance 4, want more than one", id, n)
+					}
+					v.Description = fmt.Sprintf("Codeword for 0x%03X with 4 bit errors: equally close to more than one codeword, so a decoder should report it rather than return one of them (spec 2.2.0 Appendix D).", d)
 					v.Expected = map[string]any{"uncorrectable": true}
 					v.Stages = []string{"uncorrectable"}
 					v.Required = []string{"uncorrectable"}
 					v.DecoderExpectation = "flag_error"
-					v.Tags = append(v.Tags, "spec-silent")
 				}
 				g.add(v)
 			}

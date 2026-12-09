@@ -215,9 +215,9 @@ func (g *generator) packetFrames() {
 	}
 }
 
-const prbsInitNote = "Depends on the PRBS9 initial state: the spec says 'a state of 1' without saying which cell holds the 1. These vectors read it as cell 1 (the input end) = 1. See FINDINGS F-013."
+const prbsInitNote = "From the PRBS9 initial state recommended by spec 2.2.0 Appendix G.1: cell 1 set to 1, cells 2-9 set to 0 (first 32 bits 0x08C272AC)."
 
-// prbs9: the BERT generator's output (spec 2.1.1 Appendix G.1).
+// prbs9: the BERT generator's output (spec 2.2.0 Appendix G.1).
 func (g *generator) prbs9() {
 	p := m17.NewPRBS9()
 	b := p.Bits(1022)

@@ -1,13 +1,13 @@
 package m17
 
-// PRBS9 is the M17 BERT pseudorandom generator. Spec 2.1.1 Appendix §G.1
+// PRBS9 is the M17 BERT pseudorandom generator. Spec 2.2.0 Appendix §G.1
 // "PRBS Generation": polynomial x^9 + x^5 + 1; figure "M17 LFSR": cells 1..9,
 // the new bit is cell 5 XOR cell 9, it is shifted into cell 1 and is also the
 // output bit.
 //
-// State holds cell 1 in bit 0 through cell 9 in bit 8. The spec says the
-// generator "SHOULD be initialized with a state of 1" without saying which
-// cell that 1 is in; NewPRBS9 reads it as cell 1 = 1 (FINDINGS F-013).
+// State holds cell 1 in bit 0 through cell 9 in bit 8. §G.1: "The PRBS9
+// SHOULD be initialized with cell 1 set to 1 and cells 2--9 set to 0. The
+// first 32 output bits are then ... (0x08C272AC)." (FINDINGS F-013.)
 type PRBS9 struct {
 	State uint16
 }
@@ -82,7 +82,14 @@ type BERTResult struct {
 	Resyncs     int
 }
 
-// BERTReceive runs the receiver of spec 2.1.1 Appendix §G.2 over a stream of
+// BERTWindow and BERTResyncErrors: the sliding window and the error count
+// that restarts synchronization. Spec 2.2.0 Appendix §G.2.3.
+const (
+	BERTWindow       = 128
+	BERTResyncErrors = 25
+)
+
+// BERTReceive runs the receiver of spec 2.2.0 Appendix §G.2 over a stream of
 // received PRBS bits.
 //
 //   - §G.2.1 Synchronization: each received bit is XORed with the LFSR taps
@@ -91,10 +98,10 @@ type BERTResult struct {
 //     synchronize.
 //   - §G.2.2 Counting: after sync, each received bit is compared with a
 //     free-running generator continuing from the synchronized state.
-//   - §G.2.3 Resynchronization: "more than 18 bit errors" over "a period of
-//     128 bits" restarts synchronization. This reads the period as
-//     consecutive, non-overlapping blocks of 128 counted bits (FINDINGS F-014);
-//     vectors are built so that the reading does not change their result.
+//   - §G.2.3 Resynchronization: "The receiver shall count the bit errors
+//     among the last 128 bits compared since synchronization (a sliding
+//     window, updated with each bit). When this count reaches 25, the
+//     synchronization process starts anew." (FINDINGS F-014.)
 //
 // Bits and errors during synchronization are not counted.
 func BERTReceive(rx []byte) BERTResult {
@@ -103,7 +110,8 @@ func BERTReceive(rx []byte) BERTResult {
 	good := 0
 	synced := false
 	var gen PRBS9
-	window, windowErr := 0, 0
+	var window [BERTWindow]byte // errors among the last BERTWindow bits compared
+	compared, windowErr := 0, 0
 	for i, b := range rx {
 		if !synced {
 			fb := byte(st>>4&1) ^ byte(st>>8&1)
@@ -120,23 +128,24 @@ func BERTReceive(rx []byte) BERTResult {
 					r.SyncBit = i
 				}
 				gen.State = st
-				window, windowErr = 0, 0
+				window, compared, windowErr = [BERTWindow]byte{}, 0, 0
 			}
 			continue
 		}
 		r.BitsCounted++
+		var e byte
 		if gen.Next() != b {
+			e = 1
 			r.Errors++
-			windowErr++
 		}
-		window++
-		if window == 128 {
-			if windowErr > 18 {
-				synced = false
-				good = 0
-				r.Resyncs++
-			}
-			window, windowErr = 0, 0
+		slot := compared % BERTWindow
+		windowErr += int(e) - int(window[slot]) // the bit leaving the window
+		window[slot] = e
+		compared++
+		if windowErr >= BERTResyncErrors {
+			synced = false
+			good = 0
+			r.Resyncs++
 		}
 	}
 	return r
