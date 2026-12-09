@@ -244,6 +244,9 @@ Stop for review with N1ADJ at the end of each phase.
 1. **Repository:** `m17-conformance`. Start at github.com/jancona/m17-conformance,
    and move to the M17-Project organization at the first release. Keep paths, module names and
    links easy to change; avoid hard-coding the owner where you can.
+   *Done (2026-12-09): the repo is `M17-Project/m17-conformance` and the Go
+   module path is `github.com/M17-Project/m17-conformance`; see
+   `investigations/move-to-m17-project.md`.*
 2. **Licences:** CC0 for vector data, MIT for generator and harness code.
 3. **Target spec:** the current released specification. Work on 2.x is under
    way; its additions go in the optional V2.x profile until released.
