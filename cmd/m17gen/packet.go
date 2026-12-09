@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/hex"
 	"fmt"
 	"log"
 	"strings"
@@ -17,7 +18,7 @@ func bitsList(l [][]byte) []vector.Bits {
 	return out
 }
 
-// packetSpecifier: the UTF-8-format data type specifier (spec 2.1.1 §3.3.2).
+// packetSpecifier: the UTF-8-format data type specifier (spec 2.2.0 §3.3.2).
 func (g *generator) packetSpecifier() {
 	for _, c := range []struct {
 		v    uint32
@@ -45,6 +46,73 @@ func (g *generator) packetSpecifier() {
 			Inputs:       map[string]any{"value": int(c.v)},
 			Expected:     map[string]any{"bytes": vector.FromBytes(b)},
 			Stages:       []string{"bytes"}, Required: []string{"bytes"},
+		})
+	}
+	// Decoding. Spec 2.2.0 §3.3.2: the layout "applies to every value from 0
+	// to 2^21-1, including values that UTF-8 itself excludes", and "a
+	// receiver shall treat a longer (overlong) form, or any other byte
+	// sequence that does not follow this layout (for example, a missing or
+	// unexpected continuation byte), as invalid." Inputs are the start of
+	// Application Packet Data: the specifier and, where shown, a payload
+	// byte after it, which is not part of the specifier.
+	for _, c := range []struct {
+		id, hex, desc string
+	}{
+		{"sms", "0548", "SMS (0x05) followed by payload byte 0x48."},
+		{"7f", "7f41", "0x7F, the largest one-byte value (published example)."},
+		{"80", "c28041", "0x80, the smallest two-byte value (published example)."},
+		{"7ff", "dfbf41", "0x7FF (published example)."},
+		{"800", "e0a08041", "0x800 (published example)."},
+		{"ffff", "efbfbf41", "0xFFFF (published example)."},
+		{"10000", "f090808041", "0x10000 (published example)."},
+		{"1fffff", "f7bfbfbf41", "0x1FFFFF, the largest value (published example)."},
+		{"d800", "eda08041", "0xD800: a UTF-16 surrogate, which UTF-8 excludes but the specifier allows."},
+		{"110000", "f490808041", "0x110000: above 0x10FFFF, which UTF-8 excludes but the specifier allows."},
+	} {
+		b, _ := hex.DecodeString(c.hex)
+		v, n, err := m17.DecodeDataTypeSpecifier(b)
+		if err != nil || n != len(b)-1 {
+			log.Fatalf("specifier %s: %d %d %v", c.id, v, n, err)
+		}
+		g.add(&vector.Vector{
+			ID: "packet/specifier-decode/" + c.id, Layer: 1, Mode: "decode", Op: "data_type_specifier_decode",
+			SpecSections: []string{secPacketData},
+			Description:  "Decode the data type specifier at the start of " + c.hex + ": " + c.desc,
+			Tags:         []string{"packet", "specifier"},
+			Inputs:       map[string]any{"bytes": vector.FromBytes(b)},
+			Expected:     map[string]any{"value": int(v), "length": n},
+			Stages:       []string{"value", "length"}, Required: []string{"value"},
+			DecoderExpectation: "exact",
+		})
+	}
+	for _, c := range []struct {
+		id, hex, desc string
+	}{
+		{"reject-overlong-0", "c080", "C0 80 is an overlong form of 0."},
+		{"reject-overlong-7f", "c1bf", "C1 BF is an overlong form of 0x7F."},
+		{"reject-overlong-7ff", "e09fbf", "E0 9F BF is an overlong form of 0x7FF."},
+		{"reject-overlong-ffff", "f08fbfbf", "F0 8F BF BF is an overlong form of 0xFFFF."},
+		{"reject-lone-continuation", "8041", "80 is a continuation byte where a first byte is expected."},
+		{"reject-missing-continuation", "c241", "C2 starts a two-byte form, but 41 is not a continuation byte."},
+		{"reject-missing-continuation-3", "e0a041", "E0 A0 starts a three-byte form, but 41 is not a continuation byte."},
+		{"reject-truncated", "c2", "C2 starts a two-byte form, and the data ends."},
+		{"reject-five-byte", "f888808080", "F8 would start a five-byte form, which the layout does not have (values stop at 2^21-1)."},
+		{"reject-ff", "ff41", "FF is not a first byte in the layout."},
+		{"reject-empty", "", "No bytes: there is no specifier."},
+	} {
+		b, _ := hex.DecodeString(c.hex)
+		if _, _, err := m17.DecodeDataTypeSpecifier(b); err == nil {
+			log.Fatalf("specifier %s accepted", c.id)
+		}
+		g.add(&vector.Vector{
+			ID: "packet/specifier-decode/" + c.id, Layer: 1, Mode: "decode", Op: "data_type_specifier_decode",
+			SpecSections: []string{secPacketData},
+			Description:  c.desc + " A receiver shall treat it as invalid (spec 2.2.0 §3.3.2).",
+			Tags:         []string{"packet", "specifier", "reject"},
+			Inputs:       map[string]any{"bytes": vector.FromBytes(b)},
+			Expected:     map[string]any{"rejected": true},
+			Stages:       []string{"rejected"}, Required: []string{"rejected"},
+			DecoderExpectation: "reject",
 		})
 	}
 }

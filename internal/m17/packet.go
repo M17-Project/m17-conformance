@@ -16,9 +16,10 @@ const (
 
 // EncodeDataTypeSpecifier encodes a packet data type specifier "using the
 // same format as UTF-8": 0..2^21-1 in 1 to 4 bytes, values 0..127 as
-// themselves. Spec 2.1.1 §3.3.2 "Packet Data". This is the UTF-8 bit layout
-// applied to the number; it does not exclude the UTF-16 surrogate range
-// (see FINDINGS F-015).
+// themselves. Spec 2.2.0 §3.3.2 "Packet Data": "The UTF-8 bit layout applies
+// to every value from 0 to 2^21-1, including values that UTF-8 itself
+// excludes (0xD800 to 0xDFFF and above 0x10FFFF). The shortest form shall be
+// used" (FINDINGS F-015).
 func EncodeDataTypeSpecifier(v uint32) ([]byte, error) {
 	switch {
 	case v < 1<<7:
@@ -31,6 +32,53 @@ func EncodeDataTypeSpecifier(v uint32) ([]byte, error) {
 		return []byte{0xF0 | byte(v>>18), 0x80 | byte(v>>12&0x3F), 0x80 | byte(v>>6&0x3F), 0x80 | byte(v&0x3F)}, nil
 	}
 	return nil, fmt.Errorf("data type specifier %d is not below 2^21", v)
+}
+
+// Errors from DecodeDataTypeSpecifier.
+var (
+	ErrSpecifierEmpty     = errors.New("no data type specifier")
+	ErrSpecifierLead      = errors.New("not a valid first byte of a data type specifier")
+	ErrSpecifierTruncated = errors.New("data type specifier is cut short")
+	ErrSpecifierCont      = errors.New("expected a continuation byte (10xxxxxx)")
+	ErrSpecifierOverlong  = errors.New("overlong data type specifier")
+)
+
+// DecodeDataTypeSpecifier reads the data type specifier at the start of b
+// and returns its value and length in bytes. Spec 2.2.0 §3.3.2: "a receiver
+// shall treat a longer (overlong) form, or any other byte sequence that does
+// not follow this layout (for example, a missing or unexpected continuation
+// byte), as invalid." The layout is UTF-8's: a first byte 0xxxxxxx,
+// 110xxxxx, 1110xxxx or 11110xxx, then 0 to 3 bytes 10xxxxxx.
+func DecodeDataTypeSpecifier(b []byte) (v uint32, n int, err error) {
+	if len(b) == 0 {
+		return 0, 0, ErrSpecifierEmpty
+	}
+	var min uint32
+	switch c := b[0]; {
+	case c < 0x80:
+		return uint32(c), 1, nil
+	case c&0xE0 == 0xC0:
+		n, v, min = 2, uint32(c&0x1F), 1<<7
+	case c&0xF0 == 0xE0:
+		n, v, min = 3, uint32(c&0x0F), 1<<11
+	case c&0xF8 == 0xF0:
+		n, v, min = 4, uint32(c&0x07), 1<<16
+	default: // a continuation byte, or 11111xxx
+		return 0, 0, ErrSpecifierLead
+	}
+	if len(b) < n {
+		return 0, 0, ErrSpecifierTruncated
+	}
+	for _, c := range b[1:n] {
+		if c&0xC0 != 0x80 {
+			return 0, 0, ErrSpecifierCont
+		}
+		v = v<<6 | uint32(c&0x3F)
+	}
+	if v < min {
+		return 0, 0, ErrSpecifierOverlong
+	}
+	return v, n, nil
 }
 
 // Packet protocol identifiers. Spec 2.2.0 §3.3.2, Table "Reserved Packet

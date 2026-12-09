@@ -16,7 +16,7 @@
     "1.2 Dibit, Symbol, and Frequency-shift",
     "2.1 Frame"
   ],
-  "description": "Voice stream whose Encryption Type is 11 (Other/reserved). The spec does not say what a receiver does with it (FINDINGS F-012).",
+  "description": "Voice stream whose Encryption Type is 11 (reserved). A reserved Encryption Type counts as unsupported: not played as voice, and not delivered as if unencrypted (spec 2.2.0 §3.1.2). tx_decode reports frames, not playback, so the output is recorded, not judged.",
   "tags": [
     "reserved",
     "stream",

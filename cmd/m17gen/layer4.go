@@ -395,20 +395,32 @@ func (g *generator) packetRejects() {
 		})
 	}
 
-	// Complete packet but no EoT: the spec does not say.
+	// Complete packet but no EoT. Spec 2.2.0 §1.4: a receiver shall not
+	// require the EoT marker; §2.9: a packet is complete when its last frame
+	// (EOF set) is received and the packet CRC is good (FINDINGS F-016).
 	g.add(&vector.Vector{
 		ID: "robust/packet/no-eot", Layer: 4, Mode: "decode", Op: "tx_decode",
-		SpecSections:       secs,
-		Description:        "Complete two-frame SMS packet, CRC good, but the transmission ends without an EoT marker. The spec says a transmission ends with EoT but not what a receiver does without one (FINDINGS F-016). Recorded, not judged.",
-		Tags:               []string{"packet", "truncated", "tx"},
-		Inputs:             map[string]any{"symbols": packetTx(lsf, contents, false)},
-		DecoderExpectation: "unspecified",
+		SpecSections: append([]string{secTx}, secs...),
+		Description:  "Complete two-frame SMS packet, CRC good, but the transmission ends without an EoT marker. A receiver does not need the EoT: the packet is complete at its EOF frame and must be delivered (spec 2.2.0 §1.4, §2.9).",
+		Tags:         []string{"packet", "truncated", "tx"},
+		Inputs:       map[string]any{"symbols": packetTx(lsf, contents, false)},
+		Expected: map[string]any{"lsf": vector.FromBytes(lsf), "lsf_crc_ok": true,
+			"packet_complete": true, "packet_crc_ok": true, "packet_data": vector.FromBytes(data)},
+		Stages:             []string{"lsf", "lsf_crc_ok", "packet_complete", "packet_crc_ok", "packet_data"},
+		Required:           []string{"packet_complete", "packet_crc_ok", "packet_data"},
+		DecoderExpectation: "exact",
 	})
 }
 
-// reservedType: TYPE values the spec marks reserved (spec 2.1.1 §3.1.2:
+// reservedType: TYPE values the spec marks reserved. Spec 2.2.0 §3.1.2:
 // "Reserved bits shall be set to zero by the transmitter and ignored by the
-// receiver").
+// receiver. They are never a reason to discard a transmission." Reserved
+// values: no voice playback for a reserved Data Type or an unsupported
+// Encryption Type or key length; no delivery of such a payload as if
+// unencrypted; a reserved META type is ignored and "does not stop
+// reception"; a Packet Mode transmission whose Encryption Type is not None
+// is discarded (FINDINGS F-012). tx_decode reports frames, not playback, so
+// the playback rules are recorded, not judged.
 func (g *generator) reservedType() {
 	src := addr("N0CALL")
 	pl := streamPayloads(3)
@@ -420,14 +432,14 @@ func (g *generator) reservedType() {
 	}{
 		{"reserved-bits-set", "Voice stream whose TYPE has all four reserved bits (15..12) set. The receiver must ignore them and decode the stream as usual.",
 			m17.Type{Stream: true, DataType: 2, Reserved: 0xF}, true},
-		{"data-type-00", "Stream whose Data Type is 00 (Reserved). The spec does not say what a receiver does with it (FINDINGS F-012).",
+		{"data-type-00", "Stream whose Data Type is 00 (Reserved). A receiver shall not play it as voice (spec 2.2.0 §3.1.2); tx_decode reports frames, not playback, so the output is recorded, not judged.",
 			m17.Type{Stream: true, DataType: 0}, false},
-		{"encryption-type-11", "Voice stream whose Encryption Type is 11 (Other/reserved). The spec does not say what a receiver does with it (FINDINGS F-012).",
+		{"encryption-type-11", "Voice stream whose Encryption Type is 11 (reserved). A reserved Encryption Type counts as unsupported: not played as voice, and not delivered as if unencrypted (spec 2.2.0 §3.1.2). tx_decode reports frames, not playback, so the output is recorded, not judged.",
 			m17.Type{Stream: true, DataType: 2, EncType: 3}, false},
-		{"scrambler-subtype-11", "Voice stream, scrambler encryption with subtype 11 (reserved key length). Not defined by the spec (FINDINGS F-012).",
+		{"scrambler-subtype-11", "Voice stream, scrambler encryption with subtype 11 (reserved key length). A reserved key length counts as unsupported (spec 2.2.0 §3.1.2). tx_decode reports frames, not playback, so the output is recorded, not judged.",
 			m17.Type{Stream: true, DataType: 2, EncType: 1, EncSubtype: 3}, false},
-		{"meta-type-11", "Voice stream with Encryption Type None and META type 11 (Reserved). The spec does not say how to treat the META field (FINDINGS F-012).",
-			m17.Type{Stream: true, DataType: 2, EncSubtype: 3}, false},
+		{"meta-type-11", "Voice stream with Encryption Type None and META type 11 (Reserved). A receiver shall ignore the META field, which does not stop reception: the stream decodes as usual (spec 2.2.0 §3.1.2).",
+			m17.Type{Stream: true, DataType: 2, EncSubtype: 3}, true},
 	} {
 		l := m17.LSD{Dst: addr("ECHO"), Src: src, Type: c.t.Pack()}
 		lsf := l.LSFBytes()
@@ -476,11 +488,13 @@ func (g *generator) reservedType() {
 	sym, _ = m17.PacketTransmission(lsf, data)
 	g.add(&vector.Vector{
 		ID: "robust/type/packet-encrypted", Layer: 4, Mode: "decode", Op: "tx_decode",
-		SpecSections:       append([]string{secType, secPacketType}, txSecs...),
-		Description:        "Packet transmission whose TYPE says AES encryption, which Packet Mode does not support (§3.3.1). The spec does not say what a receiver does (FINDINGS F-012).",
-		Tags:               []string{"type", "reserved", "tx", "packet"},
-		Inputs:             map[string]any{"symbols": sym},
-		DecoderExpectation: "unspecified",
+		SpecSections: append([]string{secType, secPacketType}, txSecs...),
+		Description:  "Packet transmission whose TYPE says AES encryption. \"A receiver shall discard a Packet Mode transmission whose Encryption Type is not None\" (spec 2.2.0 §3.1.2): the packet must not be delivered.",
+		Tags:         []string{"type", "reserved", "tx", "packet"},
+		Inputs:       map[string]any{"symbols": sym},
+		Expected:     map[string]any{"packet_complete": false},
+		Stages:       []string{"packet_complete"}, Required: []string{"packet_complete"},
+		DecoderExpectation: "reject",
 		Annotations:        map[string]any{"type_value": fmt.Sprintf("0x%04X", l.Type)},
 	})
 }

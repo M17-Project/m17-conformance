@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "packet/specifier-decode/sms",
+  "layer": 1,
+  "mode": "decode",
+  "op": "data_type_specifier_decode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "3.3.2 Packet Data"
+  ],
+  "description": "Decode the data type specifier at the start of 0548: SMS (0x05) followed by payload byte 0x48.",
+  "tags": [
+    "packet",
+    "specifier"
+  ],
+  "inputs": {
+    "bytes": {
+      "hex": "0548",
+      "bits": 16
+    }
+  },
+  "expected": {
+    "length": 1,
+    "value": 5
+  },
+  "stages": [
+    "value",
+    "length"
+  ],
+  "required": [
+    "value"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

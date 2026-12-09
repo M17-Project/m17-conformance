@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "packet/specifier-decode/80",
+  "layer": 1,
+  "mode": "decode",
+  "op": "data_type_specifier_decode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "3.3.2 Packet Data"
+  ],
+  "description": "Decode the data type specifier at the start of c28041: 0x80, the smallest two-byte value (published example).",
+  "tags": [
+    "packet",
+    "specifier"
+  ],
+  "inputs": {
+    "bytes": {
+      "hex": "c28041",
+      "bits": 24
+    }
+  },
+  "expected": {
+    "length": 2,
+    "value": 128
+  },
+  "stages": [
+    "value",
+    "length"
+  ],
+  "required": [
+    "value"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

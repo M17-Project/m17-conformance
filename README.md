@@ -190,6 +190,7 @@ Rules:
 | `stream_encode` | `lsf` (240 bits), `lich_cnt` (0-5), `fn` (16 bits), `payload` (128 bits) | `lich` (48), `lich_encoded` (96), `type1` (144), `type2` (296), `type3` (272), `combined` (368), `type4`, `randomized`, **`frame`**, `symbols` |
 | `stream_decode` | `frame` (384 bits) | `lich_ok` (bool: every LICH Golay word decoded; required by `flag_error` vectors), `type4`, `combined`, `lich` (48), **`lich_cnt`**, **`lich_chunk`** (40), `type1` (144), **`fn`** (16), **`payload`** (128) |
 | `data_type_specifier` | `value` (int) | **`bytes`** |
+| `data_type_specifier_decode` | `bytes` (a specifier, perhaps followed by payload) | **`value`** (int), `length` (bytes in the specifier), or **`rejected`** for a byte sequence that does not follow the layout |
 | `prbs9` | `count` (int) | **`bits`**, starting from the initial state |
 | `sms_encode` | `text` string | **`data`**: Application Packet Data (specifier, text, NUL) without the CRC |
 | `packet_encode` | `data` (Application Packet Data) | `crc` (16), `contents` (list of 206-bit frame contents), **`frames`** (list of 384-bit frames) |

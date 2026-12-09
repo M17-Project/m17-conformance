@@ -16,7 +16,7 @@
     "1.2 Dibit, Symbol, and Frequency-shift",
     "2.1 Frame"
   ],
-  "description": "Stream whose Data Type is 00 (Reserved). The spec does not say what a receiver does with it (FINDINGS F-012).",
+  "description": "Stream whose Data Type is 00 (Reserved). A receiver shall not play it as voice (spec 2.2.0 §3.1.2); tx_decode reports frames, not playback, so the output is recorded, not judged.",
   "tags": [
     "reserved",
     "stream",

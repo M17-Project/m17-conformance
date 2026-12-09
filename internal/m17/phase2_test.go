@@ -2,6 +2,7 @@ package m17
 
 import (
 	"bytes"
+	"encoding/hex"
 	"math/rand"
 	"testing"
 	"unicode/utf8"
@@ -111,6 +112,36 @@ func TestDataTypeSpecifier(t *testing.T) {
 	}
 	if _, err := EncodeDataTypeSpecifier(1 << 21); err == nil {
 		t.Error("2^21 accepted")
+	}
+}
+
+// Spec 2.2.0 §3.3.2, Table "Data Type Specifier Encoding Examples", both
+// ways, and the invalid forms the section names.
+func TestDataTypeSpecifierPublished(t *testing.T) {
+	table := map[uint32]string{
+		0x7F: "7f", 0x80: "c280", 0x7FF: "dfbf", 0x800: "e0a080",
+		0xFFFF: "efbfbf", 0x10000: "f0908080", 0x1FFFFF: "f7bfbfbf",
+		0xD800: "eda080", 0x110000: "f4908080", // values UTF-8 excludes
+	}
+	for v, h := range table {
+		want, _ := hex.DecodeString(h)
+		if got, _ := EncodeDataTypeSpecifier(v); !bytes.Equal(got, want) {
+			t.Errorf("encode %#x: got %x want %s", v, got, h)
+		}
+		if got, n, err := DecodeDataTypeSpecifier(append(want, 0x41)); err != nil || got != v || n != len(want) {
+			t.Errorf("decode %s: got %#x, %d, %v", h, got, n, err)
+		}
+	}
+	bad := map[string]error{
+		"": ErrSpecifierEmpty, "80": ErrSpecifierLead, "f8888080": ErrSpecifierLead, "ff": ErrSpecifierLead,
+		"c2": ErrSpecifierTruncated, "e0a0": ErrSpecifierTruncated, "c241": ErrSpecifierCont, "e0a041": ErrSpecifierCont,
+		"c080": ErrSpecifierOverlong, "c1bf": ErrSpecifierOverlong, "e09fbf": ErrSpecifierOverlong, "f08fbfbf": ErrSpecifierOverlong,
+	}
+	for h, want := range bad {
+		b, _ := hex.DecodeString(h)
+		if _, _, err := DecodeDataTypeSpecifier(b); err != want {
+			t.Errorf("decode %q: %v, want %v", h, err, want)
+		}
 	}
 }
 

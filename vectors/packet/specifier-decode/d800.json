@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "packet/specifier-decode/d800",
+  "layer": 1,
+  "mode": "decode",
+  "op": "data_type_specifier_decode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "3.3.2 Packet Data"
+  ],
+  "description": "Decode the data type specifier at the start of eda08041: 0xD800: a UTF-16 surrogate, which UTF-8 excludes but the specifier allows.",
+  "tags": [
+    "packet",
+    "specifier"
+  ],
+  "inputs": {
+    "bytes": {
+      "hex": "eda08041",
+      "bits": 32
+    }
+  },
+  "expected": {
+    "length": 3,
+    "value": 55296
+  },
+  "stages": [
+    "value",
+    "length"
+  ],
+  "required": [
+    "value"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

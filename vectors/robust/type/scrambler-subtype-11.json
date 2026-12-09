@@ -16,7 +16,7 @@
     "1.2 Dibit, Symbol, and Frequency-shift",
     "2.1 Frame"
   ],
-  "description": "Voice stream, scrambler encryption with subtype 11 (reserved key length). Not defined by the spec (FINDINGS F-012).",
+  "description": "Voice stream, scrambler encryption with subtype 11 (reserved key length). A reserved key length counts as unsupported (spec 2.2.0 §3.1.2). tx_decode reports frames, not playback, so the output is recorded, not judged.",
   "tags": [
     "reserved",
     "stream",

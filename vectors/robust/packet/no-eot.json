@@ -6,6 +6,7 @@
   "op": "tx_decode",
   "spec_version": "2.2.0",
   "spec_sections": [
+    "1.4 Transmission",
     "2.9 Packet Mode",
     "2.9.1 Packet Frames",
     "2.9.2 Packet Superframes",
@@ -17,7 +18,7 @@
     "1.2 Dibit, Symbol, and Frequency-shift",
     "2.1 Frame"
   ],
-  "description": "Complete two-frame SMS packet, CRC good, but the transmission ends without an EoT marker. The spec says a transmission ends with EoT but not what a receiver does without one (FINDINGS F-016). Recorded, not judged.",
+  "description": "Complete two-frame SMS packet, CRC good, but the transmission ends without an EoT marker. A receiver does not need the EoT: the packet is complete at its EOF frame and must be delivered (spec 2.2.0 §1.4, §2.9).",
   "tags": [
     "packet",
     "truncated",
@@ -795,9 +796,31 @@
       -1
     ]
   },
-  "expected": {},
-  "stages": [],
-  "required": [],
-  "decoder_expectation": "unspecified",
+  "expected": {
+    "lsf": {
+      "hex": "00004b13d10600004b13d12e00000000000000000000000000000000a09f",
+      "bits": 240
+    },
+    "lsf_crc_ok": true,
+    "packet_complete": true,
+    "packet_crc_ok": true,
+    "packet_data": {
+      "hex": "0554686973206d657373616765206e656564732074776f207061636b6574206672616d657300",
+      "bits": 304
+    }
+  },
+  "stages": [
+    "lsf",
+    "lsf_crc_ok",
+    "packet_complete",
+    "packet_crc_ok",
+    "packet_data"
+  ],
+  "required": [
+    "packet_complete",
+    "packet_crc_ok",
+    "packet_data"
+  ],
+  "decoder_expectation": "exact",
   "cross_checked_with": []
 }

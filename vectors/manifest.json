@@ -2,7 +2,7 @@
   "format": 1,
   "spec_version": "2.2.0",
   "spec_commit": "02ea095dfb87112cf12aa0a24d6f20b8b8430719",
-  "count": 965,
+  "count": 986,
   "vectors": [
     {
       "id": "baseband/decode/bert-24k-span16-p000",
@@ -8755,6 +8755,248 @@
         "packet",
         "sms",
         "utf8"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/10000",
+      "path": "packet/specifier-decode/10000.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/110000",
+      "path": "packet/specifier-decode/110000.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/1fffff",
+      "path": "packet/specifier-decode/1fffff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/7f",
+      "path": "packet/specifier-decode/7f.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/7ff",
+      "path": "packet/specifier-decode/7ff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/80",
+      "path": "packet/specifier-decode/80.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/800",
+      "path": "packet/specifier-decode/800.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/d800",
+      "path": "packet/specifier-decode/d800.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/ffff",
+      "path": "packet/specifier-decode/ffff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-empty",
+      "path": "packet/specifier-decode/reject-empty.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-ff",
+      "path": "packet/specifier-decode/reject-ff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-five-byte",
+      "path": "packet/specifier-decode/reject-five-byte.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-lone-continuation",
+      "path": "packet/specifier-decode/reject-lone-continuation.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-missing-continuation",
+      "path": "packet/specifier-decode/reject-missing-continuation.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-missing-continuation-3",
+      "path": "packet/specifier-decode/reject-missing-continuation-3.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-0",
+      "path": "packet/specifier-decode/reject-overlong-0.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-7f",
+      "path": "packet/specifier-decode/reject-overlong-7f.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-7ff",
+      "path": "packet/specifier-decode/reject-overlong-7ff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-ffff",
+      "path": "packet/specifier-decode/reject-overlong-ffff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-truncated",
+      "path": "packet/specifier-decode/reject-truncated.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/sms",
+      "path": "packet/specifier-decode/sms.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
       ]
     },
     {
