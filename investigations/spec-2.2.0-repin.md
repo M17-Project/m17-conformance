@@ -99,3 +99,36 @@ Stop after step 4 with the findings list, as at the end of a phase.
    (errors reach 25 in the window, so resync). Recommended: judge it.
 4. **Order with the phases:** do this before any further phase work, as
    its own review stop.
+
+## Outcome (2026-12-09)
+
+Done on `repin-2.2.0` and merged to `main`. Departures from the plan above:
+
+- **`callsign/decode/reserved-40-9`** (`0xEE6B28000000`) requires category
+  `reserved` instead of staying unspecified. The 2.2.0 address table names
+  it Reserved, and `reserved-zero` already requires its category (F-007).
+  `extended-min` moved to `0xF46109000000` and stays unspecified.
+- **Rejection** needed a harness rule: a vector can expect
+  `"rejected": true`, and any non-empty reason from the adapter matches.
+- **Hash decodes:** the go-m17, libm17, pyM17 and MMDVMHost adapters now
+  report a library's `#` text as `callsign`. They already derived the
+  category from the library's text; nothing is computed in the adapter.
+- **Data type specifier:** `packet_decode` does not report whether the
+  specifier was valid, so rejection vectors use a new op,
+  `data_type_specifier_decode`. No adapter supports it yet.
+- **Reserved TYPE values:** `meta-type-11` and `packet-encrypted` are
+  judged. `data-type-00`, `encryption-type-11` and `scrambler-subtype-11`
+  stay unspecified: their 2.2.0 rules are about voice playback, which
+  `tx_decode` does not report.
+- **Physical layer:** the ±1 kHz and ±100 ppm cases were already among the
+  receiver impairments and stay informational, because 2.2.0 sets
+  transmitter tolerances, not receiver ones. The calibration tones were not
+  added: they need a symbols-to-baseband op in every adapter. Transmitter
+  tolerances use the spec's values (deviation ±5%, symbol rate ±100 ppm)
+  but are still reported, not judged (F-017).
+- **BERT:** besides the planned 24- and 25-error vectors, `window-sliding`
+  shows the sliding window in the reported count.
+
+Results: no vector that passed before fails now. New findings F-111, F-112,
+F-207, F-307, F-403, F-404 and F-607; F-306 and F-502 are now against the
+spec. Eighteen spec findings are closed as fixed in 2.2.0.
