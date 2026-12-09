@@ -1033,7 +1033,7 @@
     },
     {
       "implementation": "github.com/M17-Project/pyM17",
-      "version": "0.3.2+aefb444"
+      "version": "0.3.3+d9ac339"
     }
   ]
 }

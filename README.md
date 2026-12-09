@@ -299,7 +299,7 @@ make run-pym17 PYM17_SRC=/path/to/pyM17
 - **Transmit:** `phy.modulate` at 48 or 24 kHz, reported as `"unit":
   "symbol"`. **Receive** is skipped: pyM17 leaves symbol timing recovery to
   the caller.
-- Results are in FINDINGS.md F-402 and FINDINGS-closed.md F-401 (fixed in 0.3.1).
+- Results are in FINDINGS-closed.md: F-401 (fixed in 0.3.1) and F-402 (fixed in 0.3.3).
 
 ### m17rt
 

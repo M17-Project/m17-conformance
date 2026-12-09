@@ -130,8 +130,9 @@ Done on `repin-2.2.0` and merged to `main`. Departures from the plan above:
   shows the sliding window in the reported count.
 
 Results, each implementation at its newest upstream version (libm17
-1.4.5, OpenRTX 0.5.0 and pyM17 0.3.2 were released during the re-pin):
-no vector that passed before fails now. New findings F-111, F-112, F-307,
-F-404 and F-607; F-306 and F-502 are now against the spec. libm17 1.4.5
-and pyM17 0.3.2 pass every callsign vector. Eighteen spec findings are
+1.4.5, OpenRTX 0.5.0 and pyM17 0.3.3 were released during the re-pin):
+no vector that passed before fails now. New findings F-111, F-112, F-307
+and F-607; F-306 and F-502 are now against the spec. libm17 1.4.5
+and pyM17 0.3.3 pass every vector they run; pyM17 0.3.3 is the first to
+run `data_type_specifier_decode`, and F-402 is fixed. Eighteen spec findings are
 closed as fixed in 2.2.0.

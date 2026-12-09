@@ -258,6 +258,13 @@ def op_data_type_specifier(inp):
     return {"bytes": bytes_out(p[:-2])}  # protocol, empty data, CRC
 
 
+def op_data_type_specifier_decode(inp):
+    r = packet.decode_protocol(in_bytes(inp, "bytes"))
+    if r is None:
+        return {"rejected": "decode_protocol returned None"}
+    return {"value": r[0], "length": r[1]}
+
+
 def op_sms_encode(inp):
     return {"data": bytes_out(m17.sms(inp["text"])[:-2])}  # without the CRC
 
@@ -294,8 +301,8 @@ def op_packet_frame_decode(inp):
 
 
 def packet_data(p):
-    # Packet(protocol, data): the receiver splits off one protocol byte.
-    return bytes([p.protocol]) + bytes(p.data)
+    # Packet(protocol, data): the receiver splits off the data type specifier.
+    return packet.encode_protocol(p.protocol) + bytes(p.data)
 
 
 def op_packet_decode(inp):
@@ -410,6 +417,7 @@ SIMPLE = {
     "stream_encode": op_stream_encode,
     "stream_decode": op_stream_decode,
     "data_type_specifier": op_data_type_specifier,
+    "data_type_specifier_decode": op_data_type_specifier_decode,
     "sms_encode": op_sms_encode,
     "packet_encode": op_packet_encode,
     "packet_frame_encode": op_packet_frame_encode,

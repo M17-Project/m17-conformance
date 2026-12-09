@@ -33,8 +33,6 @@ implementation changed and the vectors pass) are in
 | F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
 | F-306 | OpenRTX vs spec | `@`, `#` and lowercase encode as spaces; nothing is rejected and long input is truncated; hash addresses decode as Standard callsign text | open |
 | F-307 | OpenRTX vs spec | A Packet Mode transmission whose Encryption Type is AES is delivered, not discarded | open |
-| F-402 | pyM17 vs spec | Data type specifiers of 128 and up are written as one raw byte, not UTF-8; 256 and up raise | open |
-| F-404 | pyM17 vs spec | A Packet Mode transmission whose Encryption Type is AES is delivered, not discarded | open |
 | F-501 | m17rt receiver | Decodes nothing at ±1000 Hz frequency offset or more; loses voice frames at −500 Hz | open |
 | F-502 | m17rt vs spec | `Callsign` drops characters outside the alphabet, so `#ABC` encodes as ABC and `@ALL` as ALL; nothing is rejected; hash addresses decode with no text | open |
 | F-601 | MMDVMHost API | `decode24128` returns false for some words it corrected, so false does not mean uncorrectable | open |
@@ -181,7 +179,7 @@ all fixed, are in FINDINGS-closed.md.
 - **Vector:** `robust/type/packet-encrypted`: a complete SMS packet whose
   TYPE says AES encryption.
 - **Seen (2026-12-09):** delivered: `packet_complete` true, CRC good, the
-  data returned. pyM17 0.3.2 (F-404) and OpenRTX 0.5.0 (F-307) do the same.
+  data returned. OpenRTX 0.5.0 (F-307) does the same; pyM17 0.3.3 discards it.
 - **Spec 2.2.0 §3.1.2:** "A receiver shall discard a Packet Mode
   transmission whose Encryption Type is not None."
 - **Reading:** the rule is new in 2.2.0. Whether the library or the
@@ -342,16 +340,16 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
 ## F-307: OpenRTX delivers an encrypted packet
 
 - **Vector:** `robust/type/packet-encrypted`.
-- **Seen (2026-12-09):** delivered, as in go-m17 (F-112) and pyM17 (F-404).
+- **Seen (2026-12-09):** delivered, as in go-m17 (F-112).
 - **Spec 2.2.0 §3.1.2:** "A receiver shall discard a Packet Mode
   transmission whose Encryption Type is not None."
 - **Reading:** as F-112: the spec, though the adapter drives the frame
   decoder, which may leave TYPE to its caller.
 
-## pyM17 (F-402, F-404; F-401 fixed)
+## pyM17 (no open findings; F-401 and F-402 fixed)
 
 pyM17 0.3.0, `M17-Project/pyM17` commit `3d9e47e4` (2026-11-18), AGPL-3.0;
-retested at 0.3.1, `3c00348a` (2026-12-06), and at 0.3.2, `aefb444c`
+retested at 0.3.1, `3c00348a` (2026-12-06), and at 0.3.3, `d9ac339f`
 (2026-12-09), against spec 2.2.0.
 Installed from `git archive` of that commit into a venv (`make
 adapter-pym17`). The adapter was written from the README and `pydoc` output
@@ -362,9 +360,10 @@ libm17 and gr-m17" and that its tests compare it with libm17's output. A
 pass by both says less than a pass by two separate implementations, and
 F-401 is libm17's F-206 again.
 
-Results at 0.3.2 against spec 2.2.0: 411 pass, 7 fail, 552 skipped, 16
-recorded. The failures are F-402 (6) and F-404 (1). At 0.3.1 against 2.1.1:
-387 pass, 6 fail (F-402); at 0.3.0, 8, with F-401 (2).
+Results at 0.3.3 against spec 2.2.0: 439 pass, 0 fail, 531 skipped, 16
+recorded, including all 21 `data_type_specifier_decode` vectors (through
+`packet.decode_protocol`). At 0.3.1 against 2.1.1: 387 pass, 6 fail
+(F-402); at 0.3.0, 8, with F-401 (2).
 - **Layers 2 to 4:** no failures. Frame decoding goes through
   `decode_lsf`, `decode_stream` and `decode_packet`, and whole
   transmissions through `Receiver`.
@@ -373,32 +372,6 @@ recorded. The failures are F-402 (6) and F-404 (1). At 0.3.1 against 2.1.1:
   and no symbol errors on both encode vectors, so at 800 Hz per unit it is
   at the spec's deviation. Receive is skipped: the README leaves symbol
   timing recovery to the caller.
-
-## F-402: pyM17 data type specifiers are one byte
-
-- **Vectors failing:** `packet/specifier/000080` (expected `c280`, got
-  `80`). For `0007ff`, `000800`, `00ffff`, `010000` and `1fffff`,
-  `build_packet` raises "bytes must be in range(0, 256)".
-- **Spec:** §3.3.2: the specifier "is a variable-length encoding using the
-  same format as UTF-8".
-- **pyM17:** `build_packet(protocol: int, data)` writes `protocol` as one
-  byte. `Packet(protocol, data, crc_ok)` from the receiver carries one
-  protocol byte, with any further specifier bytes left at the start of
-  `data`. (Not read from source: the pydoc and the outputs show it.)
-- **Effect:** none for today's defined protocols, which are all below 0x80.
-  Values 0x80 to 0xFF go out as a byte that is not valid UTF-8 and is read
-  differently by a UTF-8 receiver. The adapter's packet vectors pass because
-  it hands pyM17 the specifier bytes inside the data (`packet/encode/
-  specifier-4byte`).
-- **Reading:** follow §3.3.2, or limit the API to 0 to 127 and say so.
-  Compare F-104 (go-m17) and F-015.
-
-## F-404: pyM17 delivers an encrypted packet
-
-- **Vector:** `robust/type/packet-encrypted`.
-- **Seen (2026-12-09):** delivered, as in go-m17 (F-112) and OpenRTX (F-307).
-- **Spec 2.2.0 §3.1.2:** "A receiver shall discard a Packet Mode
-  transmission whose Encryption Type is not None."
 
 ## m17rt (F-501, F-502)
 

@@ -30,5 +30,10 @@
     "rejected"
   ],
   "decoder_expectation": "reject",
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.3+d9ac339"
+    }
+  ]
 }

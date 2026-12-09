@@ -47,6 +47,7 @@ entries still hold.
 | F-205 | libm17 build | Header declares `set_LSF*` and `update_LSF_CRC`; the CMake build does not provide them | closed: old version, fixed in 49c3010 |
 | F-302 | OpenRTX vs spec | `Modulator` sends a 160 ms preamble (header: 80 ms; spec: ≥ 40 ms) | closed: conforms (F-020) |
 | F-401 | pyM17 vs project | Golay soft decoder leaves some 4-error words unflagged, as libm17 did before 1.4.4 (F-206) | fixed in 0.3.1 (3c00348) |
+| F-402 | pyM17 vs spec | Data type specifiers of 128 and up are written as one raw byte, not UTF-8; 256 and up raise | fixed in 0.3.3 (d9ac339) |
 
 ---
 
@@ -366,7 +367,7 @@ Found while reading; these areas get vectors in Phase 2.
 - **Vectors:** none until the PR is merged and the spec re-pinned. Then:
   hash encodes and decodes, the rejections above, and hash addresses as
   source addresses.
-- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.2 and A.3 specify `@ALL` and hash addresses. How each implementation differs is now F-111 (go-m17), F-306 (OpenRTX), F-502 (m17rt) and F-607 (MMDVMHost). libm17 1.4.5 and pyM17 0.3.2 follow 2.2.0.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.2 and A.3 specify `@ALL` and hash addresses. How each implementation differs is now F-111 (go-m17), F-306 (OpenRTX), F-502 (m17rt) and F-607 (MMDVMHost). libm17 1.4.5 and pyM17 0.3.3 follow 2.2.0.
 
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 
@@ -825,3 +826,28 @@ Found while reading; these areas get vectors in Phase 2.
   vectors pass. The same check: all 10,626 four-error patterns of `0xFFF`
   and all 200,000 random 4-error patterns flagged; 0 to 3 errors still all
   corrected.
+
+## F-402: pyM17 data type specifiers are one byte
+
+- **Vectors failing:** `packet/specifier/000080` (expected `c280`, got
+  `80`). For `0007ff`, `000800`, `00ffff`, `010000` and `1fffff`,
+  `build_packet` raises "bytes must be in range(0, 256)".
+- **Spec:** §3.3.2: the specifier "is a variable-length encoding using the
+  same format as UTF-8".
+- **pyM17:** `build_packet(protocol: int, data)` writes `protocol` as one
+  byte. `Packet(protocol, data, crc_ok)` from the receiver carries one
+  protocol byte, with any further specifier bytes left at the start of
+  `data`. (Not read from source: the pydoc and the outputs show it.)
+- **Effect:** none for today's defined protocols, which are all below 0x80.
+  Values 0x80 to 0xFF go out as a byte that is not valid UTF-8 and is read
+  differently by a UTF-8 receiver. The adapter's packet vectors pass because
+  it hands pyM17 the specifier bytes inside the data (`packet/encode/
+  specifier-4byte`).
+- **Reading:** follow §3.3.2, or limit the API to 0 to 127 and say so.
+  Compare F-104 (go-m17) and F-015.
+- **Fixed in 0.3.3** (`d9ac339f`, "Packet Mode fixes", 2026-12-09). Its
+  pydoc documents `encode_protocol` and `decode_protocol` (the UTF-8 bit
+  layout to 2^21 - 1, per spec 2.2.0), and `Packet.protocol` from the
+  receiver is the whole specifier's value. All `packet/specifier/*`
+  vectors pass, and the adapter now rebuilds the Application Packet Data
+  with `encode_protocol`.
