@@ -8,7 +8,7 @@ import (
 	"github.com/jancona/m17-conformance/internal/vector"
 )
 
-// Layer 3: complete transmissions as symbols (spec 2.1.1 §1.4).
+// Layer 3: complete transmissions as symbols (spec 2.2.0 §1.4).
 
 func (g *generator) layer3() {
 	g.voiceTransmissions()
@@ -186,7 +186,7 @@ func (g *generator) bertTransmission() {
 }
 
 // lateEntry: the receiver starts mid-stream and rebuilds the LSF from the
-// LICH (spec 2.1.1 §2.8.1 "Link Information Channel", §2.8.2).
+// LICH (spec 2.2.0 §2.8.1 "Link Information Channel", §2.8.2).
 func (g *generator) lateEntry() {
 	for _, c := range []struct {
 		id, lsf string

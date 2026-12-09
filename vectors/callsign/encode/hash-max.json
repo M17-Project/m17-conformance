@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "callsign/encode/hash-max",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Hash address with eight characters, the most allowed: #........ is the highest, 0xF46108FFFFFF (spec 2.2.0 Appendix A.2, A.3).",
+  "tags": [
+    "boundary",
+    "callsign",
+    "hash"
+  ],
+  "inputs": {
+    "callsign": "#........"
+  },
+  "expected": {
+    "address": {
+      "hex": "f46108ffffff",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "268697599999999"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.6"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.4+6da6f3d"
+    },
+    {
+      "implementation": "github.com/M17-Project/MMDVMHost",
+      "version": "c6d0a9f7"
+    },
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.1+3c00348"
+    }
+  ]
+}

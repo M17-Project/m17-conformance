@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "callsign/encode/reject-ten-chars",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Ten characters, more than nine: rejected, not truncated (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "boundary",
+    "callsign",
+    "reject"
+  ],
+  "inputs": {
+    "callsign": "ABCDEFGHIJ"
+  },
+  "expected": {
+    "rejected": true
+  },
+  "stages": [
+    "rejected"
+  ],
+  "required": [
+    "rejected"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.6"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.4+6da6f3d"
+    },
+    {
+      "implementation": "github.com/thombles/m17rt",
+      "version": "m17core@3fde2966"
+    },
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.1+3c00348"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "layer": 4,
   "mode": "decode",
   "op": "tx_decode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "3.1.2 TYPE",
     "3.3.1 Packet Mode LSF TYPE",
@@ -15,7 +15,7 @@
     "1.2 Dibit, Symbol, and Frequency-shift",
     "2.1 Frame"
   ],
-  "description": "Packet transmission whose TYPE says AES encryption, which Packet Mode does not support (§3.3.1). The spec does not say what a receiver does (FINDINGS F-012).",
+  "description": "Packet transmission whose TYPE says AES encryption. \"A receiver shall discard a Packet Mode transmission whose Encryption Type is not None\" (spec 2.2.0 §3.1.2): the packet must not be delivered.",
   "tags": [
     "packet",
     "reserved",
@@ -986,10 +986,16 @@
       3
     ]
   },
-  "expected": {},
-  "stages": [],
-  "required": [],
-  "decoder_expectation": "unspecified",
+  "expected": {
+    "packet_complete": false
+  },
+  "stages": [
+    "packet_complete"
+  ],
+  "required": [
+    "packet_complete"
+  ],
+  "decoder_expectation": "reject",
   "annotations": {
     "type_value": "0x0010"
   },

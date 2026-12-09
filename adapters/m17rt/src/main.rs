@@ -38,7 +38,7 @@ use serde_json::{json, Map, Value};
 const RATE: u32 = 48000;
 // i16 units per Hz of deviation for receive input: the level of m17rt's own
 // transmitter, 3739 s16 per symbol unit as the harness measured it on
-// baseband/encode/voice, over 800 Hz per unit (spec 2.1.1 §2.4).
+// baseband/encode/voice, over 800 Hz per unit (spec 2.2.0 §1.2).
 const DEFAULT_SCALE: f64 = 3739.0 / 800.0;
 
 enum Fail {

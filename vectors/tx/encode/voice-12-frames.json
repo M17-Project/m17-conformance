@@ -4,7 +4,7 @@
   "layer": 3,
   "mode": "encode",
   "op": "tx_encode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "2.8 Stream Mode",
     "2.8.1 Stream Frames",

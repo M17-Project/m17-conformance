@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "packet/specifier-decode/ffff",
+  "layer": 1,
+  "mode": "decode",
+  "op": "data_type_specifier_decode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "3.3.2 Packet Data"
+  ],
+  "description": "Decode the data type specifier at the start of efbfbf41: 0xFFFF (published example).",
+  "tags": [
+    "packet",
+    "specifier"
+  ],
+  "inputs": {
+    "bytes": {
+      "hex": "efbfbf41",
+      "bits": 32
+    }
+  },
+  "expected": {
+    "length": 3,
+    "value": 65535
+  },
+  "stages": [
+    "value",
+    "length"
+  ],
+  "required": [
+    "value"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

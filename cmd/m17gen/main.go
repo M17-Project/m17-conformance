@@ -24,7 +24,7 @@ import (
 	"github.com/jancona/m17-conformance/internal/vector"
 )
 
-// Spec sections, numbered as in the built PDF of spec 2.1.1.
+// Spec sections, numbered as in the built PDF of spec 2.2.0.
 const (
 	secDibit      = "1.2 Dibit, Symbol, and Frequency-shift"
 	secPreamble   = "1.4.1 Preamble"
@@ -49,7 +49,7 @@ const (
 	secType       = "3.1.2 TYPE"
 	secMeta       = "3.1.3 META"
 	secEnc        = "3.2.2 Encryption Types"
-	secSig        = "3.2.4 Digital Signatures"
+	secSig        = "3.2.5 Digital Signatures"
 	secPacketType = "3.3.1 Packet Mode LSF TYPE"
 	secPacketData = "3.3.2 Packet Data"
 	secAlphabet   = "A.1 The M17 alphabet"
@@ -64,6 +64,7 @@ const (
 	secPRBSRx     = "G.2 PRBS Receiver"
 	sec4FSK       = "1.1 4-level Frequency-shift Keying Modulation"
 	sec4FSKGen    = "1.3 4FSK Generation"
+	secTolerance  = "1.5 Tolerances and Polarity"
 )
 
 type generator struct {

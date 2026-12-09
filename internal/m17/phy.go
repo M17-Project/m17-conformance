@@ -1,7 +1,7 @@
 package m17
 
 // RandomizerSeq is the 46-byte (368-bit) pseudorandom sequence.
-// Spec 2.1.1 Appendix §B "Randomizer Sequence", Table "Randomizer Values".
+// Spec 2.2.0 Appendix §B "Randomizer Sequence", Table "Randomizer Values".
 var RandomizerSeq = []byte{
 	0xD6, 0xB5, 0xE2, 0x30, 0x82, 0xFF, 0x84, 0x62, 0xBA, 0x4E, 0x96, 0x90,
 	0xD8, 0x98, 0xDD, 0x5D, 0x0C, 0xC8, 0x52, 0x43, 0x91, 0x1D, 0xF8, 0x6E,
@@ -11,7 +11,7 @@ var RandomizerSeq = []byte{
 
 // Randomize XORs payload bits with the sequence, MSB of byte 0 first,
 // restarting after byte 45. Applying it twice restores the input.
-// Spec 2.1.1 §1.4.4 "Randomizer".
+// Spec 2.2.0 §1.4.4 "Randomizer".
 func Randomize(in []byte) []byte {
 	seq := BytesToBits(RandomizerSeq)
 	out := make([]byte, len(in))
@@ -21,7 +21,7 @@ func Randomize(in []byte) []byte {
 	return out
 }
 
-// Sync bursts. Spec 2.1.1 §2.4 "Synchronization Burst",
+// Sync bursts. Spec 2.2.0 §2.4 "Synchronization Burst",
 // Table "Frame Specific Sync Bursts".
 const (
 	SyncLSF    uint16 = 0x55F7
@@ -31,11 +31,11 @@ const (
 )
 
 // EOTPattern repeats to form the End of Transmission marker.
-// Spec 2.1.1 §1.4.5 "End of Transmission Marker".
+// Spec 2.2.0 §1.4.5 "End of Transmission Marker".
 const EOTPattern uint16 = 0x555D
 
 // DibitToSymbol maps a dibit (MSB first) to a 4FSK symbol.
-// Spec 2.1.1 §1.2, Table "Dibit Symbol Mapping to 4FSK Deviation".
+// Spec 2.2.0 §1.2, Table "Dibit Symbol Mapping to 4FSK Deviation".
 func DibitToSymbol(msb, lsb byte) int {
 	switch msb<<1 | lsb {
 	case 0b01:
@@ -75,7 +75,7 @@ func SymbolToDibit(s int) (msb, lsb byte) {
 // Preamble returns the 192-symbol preamble that precedes the given sync burst.
 // LSF: alternating +3, -3. BERT: alternating -3, +3. The last preamble symbol
 // is opposite the first sync symbol.
-// Spec 2.1.1 §1.4.1 "Preamble" and §2.4.
+// Spec 2.2.0 §1.4.1 "Preamble" and §2.4.
 func Preamble(sync uint16) []int {
 	first := +3
 	if sync == SyncBERT {

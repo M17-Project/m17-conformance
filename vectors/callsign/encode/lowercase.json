@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "callsign/encode/lowercase",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "Lowercase letters are converted to uppercase: same address as N0CALL (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "callsign",
+    "case"
+  ],
+  "inputs": {
+    "callsign": "n0call"
+  },
+  "expected": {
+    "address": {
+      "hex": "00004b13d106",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "1259589894"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.6"
+    },
+    {
+      "implementation": "github.com/M17-Project/libm17",
+      "version": "1.4.4+6da6f3d"
+    },
+    {
+      "implementation": "github.com/thombles/m17rt",
+      "version": "m17core@3fde2966"
+    },
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.1+3c00348"
+    }
+  ]
+}

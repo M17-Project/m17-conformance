@@ -4,7 +4,7 @@
   "layer": 4,
   "mode": "decode",
   "op": "tx_decode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "3.1.2 TYPE",
     "2.8 Stream Mode",
@@ -16,7 +16,7 @@
     "1.2 Dibit, Symbol, and Frequency-shift",
     "2.1 Frame"
   ],
-  "description": "Voice stream with Encryption Type None and META type 11 (Reserved). The spec does not say how to treat the META field (FINDINGS F-012).",
+  "description": "Voice stream with Encryption Type None and META type 11 (Reserved). A receiver shall ignore the META field, which does not stop reception: the stream decodes as usual (spec 2.2.0 §3.1.2).",
   "tags": [
     "reserved",
     "stream",
@@ -1179,10 +1179,48 @@
       3
     ]
   },
-  "expected": {},
-  "stages": [],
-  "required": [],
-  "decoder_expectation": "unspecified",
+  "expected": {
+    "eos": true,
+    "fns": [
+      0,
+      1,
+      32770
+    ],
+    "lsf": {
+      "hex": "0000000ed87d00004b13d10600650000000000000000000000000000f151",
+      "bits": 240
+    },
+    "lsf_crc_ok": true,
+    "payloads": [
+      {
+        "hex": "000102030405060708090a0b0c0d0e0f",
+        "bits": 128
+      },
+      {
+        "hex": "101112131415161718191a1b1c1d1e1f",
+        "bits": 128
+      },
+      {
+        "hex": "202122232425262728292a2b2c2d2e2f",
+        "bits": 128
+      }
+    ]
+  },
+  "stages": [
+    "lsf",
+    "lsf_crc_ok",
+    "fns",
+    "payloads",
+    "eos"
+  ],
+  "required": [
+    "lsf",
+    "lsf_crc_ok",
+    "fns",
+    "payloads",
+    "eos"
+  ],
+  "decoder_expectation": "exact",
   "annotations": {
     "type": {
       "can": 0,
@@ -1194,5 +1232,18 @@
     },
     "type_value": "0x0065"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.6"
+    },
+    {
+      "implementation": "github.com/OpenRTX/OpenRTX",
+      "version": "95f7c420"
+    },
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.1+3c00348"
+    }
+  ]
 }

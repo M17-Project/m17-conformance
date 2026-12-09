@@ -1,8 +1,8 @@
 {
   "format": 1,
-  "spec_version": "2.1.1",
-  "spec_commit": "9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3",
-  "count": 940,
+  "spec_version": "2.2.0",
+  "spec_commit": "02ea095dfb87112cf12aa0a24d6f20b8b8430719",
+  "count": 986,
   "vectors": [
     {
       "id": "baseband/decode/bert-24k-span16-p000",
@@ -1666,6 +1666,41 @@
       ]
     },
     {
+      "id": "callsign/decode/hash-abc",
+      "path": "callsign/decode/hash-abc.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/decode/hash-max",
+      "path": "callsign/decode/hash-max.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/decode/hash-min",
+      "path": "callsign/decode/hash-min.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
+      ]
+    },
+    {
       "id": "callsign/decode/longest-9-chars",
       "path": "callsign/decode/longest-9-chars.json",
       "layer": 1,
@@ -1729,6 +1764,17 @@
       "tags": [
         "callsign",
         "special"
+      ]
+    },
+    {
+      "id": "callsign/decode/reserved-40-9",
+      "path": "callsign/decode/reserved-40-9.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "address-space",
+        "callsign"
       ]
     },
     {
@@ -1864,6 +1910,29 @@
       ]
     },
     {
+      "id": "callsign/encode/broadcast-all",
+      "path": "callsign/encode/broadcast-all.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "broadcast",
+        "callsign"
+      ]
+    },
+    {
+      "id": "callsign/encode/broadcast-all-lowercase",
+      "path": "callsign/encode/broadcast-all-lowercase.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "broadcast",
+        "callsign",
+        "case"
+      ]
+    },
+    {
       "id": "callsign/encode/echo",
       "path": "callsign/encode/echo.json",
       "layer": 1,
@@ -1883,6 +1952,53 @@
       "tags": [
         "callsign",
         "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-abc",
+      "path": "callsign/encode/hash-abc.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-lowercase",
+      "path": "callsign/encode/hash-lowercase.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "case",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-max",
+      "path": "callsign/encode/hash-max.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-min",
+      "path": "callsign/encode/hash-min.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
       ]
     },
     {
@@ -1908,15 +2024,14 @@
       ]
     },
     {
-      "id": "callsign/encode/only-space",
-      "path": "callsign/encode/only-space.json",
+      "id": "callsign/encode/lowercase",
+      "path": "callsign/encode/lowercase.json",
       "layer": 1,
       "mode": "encode",
       "op": "callsign_encode",
       "tags": [
-        "boundary",
         "callsign",
-        "spaces"
+        "case"
       ]
     },
     {
@@ -1961,6 +2076,150 @@
       "tags": [
         "callsign",
         "special"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-all-suffix",
+      "path": "callsign/encode/reject-all-suffix.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "broadcast",
+        "callsign",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-empty",
+      "path": "callsign/encode/reject-empty.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-empty",
+      "path": "callsign/encode/reject-hash-empty.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-hash",
+      "path": "callsign/encode/reject-hash-hash.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-invalid",
+      "path": "callsign/encode/reject-hash-invalid.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-nine",
+      "path": "callsign/encode/reject-hash-nine.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-space",
+      "path": "callsign/encode/reject-hash-space.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-invalid-char",
+      "path": "callsign/encode/reject-invalid-char.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-invalid-middle",
+      "path": "callsign/encode/reject-invalid-middle.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-nine-spaces",
+      "path": "callsign/encode/reject-nine-spaces.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-only-space",
+      "path": "callsign/encode/reject-only-space.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-ten-chars",
+      "path": "callsign/encode/reject-ten-chars.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "reject"
       ]
     },
     {
@@ -2574,8 +2833,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2586,8 +2844,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2653,8 +2910,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2665,8 +2921,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2732,8 +2987,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2744,8 +2998,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2811,8 +3064,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2823,8 +3075,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2890,8 +3141,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2902,8 +3152,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2969,8 +3218,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -2981,8 +3229,7 @@
       "op": "golay24_decode",
       "tags": [
         "fec",
-        "golay",
-        "spec-silent"
+        "golay"
       ]
     },
     {
@@ -8511,6 +8758,248 @@
       ]
     },
     {
+      "id": "packet/specifier-decode/10000",
+      "path": "packet/specifier-decode/10000.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/110000",
+      "path": "packet/specifier-decode/110000.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/1fffff",
+      "path": "packet/specifier-decode/1fffff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/7f",
+      "path": "packet/specifier-decode/7f.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/7ff",
+      "path": "packet/specifier-decode/7ff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/80",
+      "path": "packet/specifier-decode/80.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/800",
+      "path": "packet/specifier-decode/800.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/d800",
+      "path": "packet/specifier-decode/d800.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/ffff",
+      "path": "packet/specifier-decode/ffff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-empty",
+      "path": "packet/specifier-decode/reject-empty.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-ff",
+      "path": "packet/specifier-decode/reject-ff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-five-byte",
+      "path": "packet/specifier-decode/reject-five-byte.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-lone-continuation",
+      "path": "packet/specifier-decode/reject-lone-continuation.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-missing-continuation",
+      "path": "packet/specifier-decode/reject-missing-continuation.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-missing-continuation-3",
+      "path": "packet/specifier-decode/reject-missing-continuation-3.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-0",
+      "path": "packet/specifier-decode/reject-overlong-0.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-7f",
+      "path": "packet/specifier-decode/reject-overlong-7f.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-7ff",
+      "path": "packet/specifier-decode/reject-overlong-7ff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-overlong-ffff",
+      "path": "packet/specifier-decode/reject-overlong-ffff.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/reject-truncated",
+      "path": "packet/specifier-decode/reject-truncated.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "reject",
+        "specifier"
+      ]
+    },
+    {
+      "id": "packet/specifier-decode/sms",
+      "path": "packet/specifier-decode/sms.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "data_type_specifier_decode",
+      "tags": [
+        "packet",
+        "specifier"
+      ]
+    },
+    {
       "id": "packet/specifier/000000",
       "path": "packet/specifier/000000.json",
       "layer": 1,
@@ -8850,6 +9339,39 @@
     {
       "id": "robust/bert-receive/errors-40",
       "path": "robust/bert-receive/errors-40.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/window-24",
+      "path": "robust/bert-receive/window-24.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/window-25",
+      "path": "robust/bert-receive/window-25.json",
+      "layer": 4,
+      "mode": "decode",
+      "op": "bert_receive",
+      "tags": [
+        "bert",
+        "prbs9"
+      ]
+    },
+    {
+      "id": "robust/bert-receive/window-sliding",
+      "path": "robust/bert-receive/window-sliding.json",
       "layer": 4,
       "mode": "decode",
       "op": "bert_receive",
@@ -11150,8 +11672,8 @@
     },
     {
       "path": "baseband/rrc-taps.json",
-      "bytes": 9604,
-      "sha256": "4463003a8bce948091f16522dbbcb9dcb6c01fda87a8b9d074bcd9b03cf27835"
+      "bytes": 9751,
+      "sha256": "5ccd4605cf7ac05168b28e8e2b2025476cb37fbf1b13d3faf37f6c2fe59b27cb"
     }
   ]
 }

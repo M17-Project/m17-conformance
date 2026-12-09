@@ -4,7 +4,7 @@
   "layer": 1,
   "mode": "encode",
   "op": "puncture",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "E Code Puncturing",
     "2.9.1 Packet Frames"

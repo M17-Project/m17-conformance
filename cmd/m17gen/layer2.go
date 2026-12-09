@@ -31,7 +31,7 @@ func addr(cs string) uint64 {
 }
 
 // textMeta builds a single-block Text Data META field (control byte 0x11,
-// 13 bytes of text padded with spaces). Spec 2.1.1 §3.1.3 "Text Data".
+// 13 bytes of text padded with spaces). Spec 2.2.0 §3.1.3 "Text Data".
 func textMeta(s string) (m [14]byte) {
 	m[0] = 0x11
 	for i := 1; i < 14; i++ {
@@ -41,7 +41,7 @@ func textMeta(s string) (m [14]byte) {
 	return
 }
 
-// gnssMeta builds a GNSS Position Data META field. Spec 2.1.1 §3.1.3 "GNSS Data".
+// gnssMeta builds a GNSS Position Data META field. Spec 2.2.0 §3.1.3 "GNSS Data".
 func gnssMeta(source, station, validity, radius uint8, bearing uint16, lat, lon, alt, speed float64) (m [14]byte) {
 	m[0] = source<<4 | station&0xF
 	m[1] = validity<<4 | (radius&7)<<1 | byte(bearing>>8)&1
@@ -60,7 +60,7 @@ func gnssMeta(source, station, validity, radius uint8, bearing uint16, lat, lon,
 	return
 }
 
-// extCallsignMeta builds Extended Callsign Data. Spec 2.1.1 §3.1.3.
+// extCallsignMeta builds Extended Callsign Data. Spec 2.2.0 §3.1.3.
 func extCallsignMeta(cs1, cs2 string) (m [14]byte) {
 	copy(m[0:6], m17.AddressBytes(addr(cs1)))
 	if cs2 != "" {

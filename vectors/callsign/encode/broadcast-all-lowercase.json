@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "callsign/encode/broadcast-all-lowercase",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "@all is @ALL after lowercase letters are converted: the BROADCAST address (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "broadcast",
+    "callsign",
+    "case"
+  ],
+  "inputs": {
+    "callsign": "@all"
+  },
+  "expected": {
+    "address": {
+      "hex": "ffffffffffff",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "281474976710655"
+  },
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.6"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 package m17
 
-// Puncture patterns. Spec 2.1.1 Appendix §E "Code Puncturing", linearized
+// Puncture patterns. Spec 2.2.0 Appendix §E "Code Puncturing", linearized
 // representations. A 1 keeps the bit, a 0 removes it. Patterns repeat over
 // the encoded (Type 2) bits.
 

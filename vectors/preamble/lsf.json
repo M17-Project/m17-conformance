@@ -4,7 +4,7 @@
   "layer": 2,
   "mode": "encode",
   "op": "preamble",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "1.4.1 Preamble",
     "2.4 Synchronization Burst"

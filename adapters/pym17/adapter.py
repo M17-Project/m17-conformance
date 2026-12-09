@@ -131,7 +131,7 @@ def op_callsign_decode(inp):
     if cs == "":
         return {"category": "reserved"}
     if cs.startswith("#"):
-        return {"category": "extended", "library_text": cs}
+        return {"category": "extended", "callsign": cs}
     return {"category": "standard", "callsign": cs}
 
 

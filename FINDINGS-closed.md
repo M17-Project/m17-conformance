@@ -11,6 +11,24 @@ entries still hold.
 
 | ID | Kind | Summary | Status |
 | --- | --- | --- | --- |
+| F-001 | Spec / requirements | Invalid callsign characters encode as space; requirements expected rejection | fixed in spec 2.2.0 |
+| F-002 | Spec ambiguity | Convolutional encoder initial state and flush bit values not stated | fixed in spec 2.2.0 |
+| F-003 | Spec ambiguity | Encoder behaviour for callsigns over 9 characters not stated | fixed in spec 2.2.0 |
+| F-004 | Spec ambiguity | Golay decoder behaviour for uncorrectable words not stated | fixed in spec 2.2.0 |
+| F-005 | Spec ambiguity | Golay parity bit sense (even/odd) not stated in text | fixed in spec 2.2.0 |
+| F-006 | Spec wording | "Reserved addresses can be used by applications" contradicts the address table | fixed in spec 2.2.0 |
+| F-008 | Spec ambiguity | Order of the four 12-bit LICH parts not stated | fixed in spec 2.2.0 |
+| F-009 | Spec ambiguity | Whether a callsign decoder strips trailing spaces | fixed in spec 2.2.0 |
+| F-010 | Spec editorial | Copy-paste slips in the Packet and BERT sections | fixed in spec 2.2.0 |
+| F-012 | Spec ambiguity | Receiver handling of reserved TYPE values, and of encryption in Packet Mode, not stated | fixed in spec 2.2.0 |
+| F-013 | Spec ambiguity | PRBS9 "state of 1" does not say which cell holds the 1 | fixed in spec 2.2.0 |
+| F-014 | Spec ambiguity | BERT resync "period of 128 bits": sliding or block window | fixed in spec 2.2.0 |
+| F-015 | Spec ambiguity | Data type specifier "same format as UTF-8": surrogate range and decoder checks | fixed in spec 2.2.0 |
+| F-016 | Spec ambiguity | Receiver behaviour when a transmission ends without EoT | fixed in spec 2.2.0 |
+| F-017 | Spec ambiguity | RRC filter gain, and where the ±0.8/±2.4 kHz deviations are measured | fixed in spec 2.2.0 |
+| F-018 | Spec ambiguity | RRC filter is only partly fixed ("recommended", "should", no tap formula) | fixed in spec 2.2.0 |
+| F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | fixed in spec 2.2.0 |
+| F-022 | Spec gap | `@ALL` and `#` text forms are not in the spec; three implementations share them, two do not | fixed in spec 2.2.0 |
 | F-101 | go-m17 vs spec | `EncodeCallsign` rejects strings the spec says encode | fixed in v0.10.6 |
 | F-102 | go-m17 vs spec | `HardDecode24` rejected correctable words before decoding | fixed in v0.10.4 |
 | F-103 | go-m17 vs vectors | `DecodePunctured` ignored the zero start state | fixed in v0.10.4 |
@@ -31,6 +49,324 @@ entries still hold.
 | F-401 | pyM17 vs project | Golay soft decoder leaves some 4-error words unflagged, as libm17 did before 1.4.4 (F-206) | fixed in 0.3.1 (3c00348) |
 
 ---
+
+## F-001: Invalid callsign characters encode as space
+
+- **Spec:** A.1, Table "Callsign Alphabet": value 0, space, is "Also, any
+  invalid character".
+- **REQUIREMENTS.md:** the Layer 1 table lists "invalid characters (expected:
+  rejected)".
+- **Vectors:** `callsign/encode/invalid-char-bang` (`N0CALL!` → same address
+  as `N0CALL`, `0x00004b13d106`), `callsign/encode/invalid-lowercase`
+  (`n0call` → only the digit survives, 27 × 40 = `0x000000000438`, which
+  decodes as `" 0"`).
+- **go-m17 v0.10.3:** rejects `N0CALL!`; uppercases `n0call` and returns
+  `0x00004b13d106`.
+- **Reading:** the spec text is unambiguous, so the vectors follow it and are
+  tagged `spec-literal`. But mapping lowercase letters to spaces is almost
+  certainly not what anyone wants on the air, and every implementation I would
+  expect uppercases or rejects. **Candidate spec issue:** say whether encoders
+  must uppercase, reject, or map to space, and whether "invalid character" is
+  meant for decoders only.
+- **Decision (N1ADJ, 2026-12-03):** dropped both vectors until the spec says
+  what encoders do with characters outside the alphabet. The vector set now
+  has no invalid-character cases.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.1 drops "Also, any invalid character", and A.2 says an encoder "shall reject a Standard callsign that contains a character not in the alphabet". Rejection vectors added (`callsign/encode/reject-*`).
+
+## F-002: Convolutional encoder start state and flush bits
+
+- **Spec:** Appendix C gives G1 = 1 + D³ + D⁴ and G2 = 1 + D + D² + D⁴, read
+  alternately, with 4 "tail bits" appended. §2.7, §2.8.1 and §2.9.1 call them
+  "flush bits". Neither the initial register contents nor the value of the
+  tail bits is stated.
+- **Generator:** register starts at zero; tail bits are zero.
+- **go-m17:** agrees (all 81 Layer 2 vectors and every `conv/` vector match).
+- **Reading:** zero for both is the only sensible reading, but it should be
+  written down. **Candidate spec issue.**
+- **Why it matters (from F-103):** a decoder that does not assume the zero
+  start state can face exact ties that a zero-start decoder does not.
+  `viterbi/lsf-isolated-16` is one: with an unknown start, two paths are
+  equally close. So the "corrected" Viterbi vectors, and the library fix in
+  F-103, both depend on this unstated rule. That makes the spec issue more
+  pressing than it first looked.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 Appendix C: the shift register holds all zeros before the first bit, and the 4 tail bits are zero.
+
+## F-003: Callsigns longer than 9 characters
+
+- **Spec:** A.1 says up to nine characters fit. Nothing says what an encoder
+  does with more: reject, truncate, or something else.
+- **Vectors:** none generated.
+- **go-m17:** rejects (not tested by a vector).
+- **Candidate spec issue.** Once the spec says, add a vector.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.2: an encoder rejects a callsign longer than nine characters. Vector `callsign/encode/reject-ten-chars`.
+
+## F-004: Golay decoding of uncorrectable words
+
+- **Spec:** Appendix D defines only the encoder.
+- **REQUIREMENTS.md:** "4 errors (reported as uncorrectable, or the spec's
+  defined behaviour)".
+- **Vectors:** `golay/decode/*-4err-*` (12 vectors) expect
+  `uncorrectable: true`, `decoder_expectation: flag_error`, tagged
+  `spec-silent`. A bounded-distance decoder always detects 4 errors (minimum
+  distance 8). A soft or complete decoder may instead return a codeword 4 bits
+  away, which these vectors would fail.
+- **go-m17:** passes all 12.
+- **Decision (N1ADJ, 2026-12-03):** keep `flag_error`. A guess 4 bits from
+  the received word is not safe to use, so a receiver should know. This is a
+  project requirement, not a spec one; the vectors stay tagged `spec-silent`.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 Appendix D: "A decoder should report a word that is equally close to more than one codeword, rather than return one of them." The 4-error vectors keep `flag_error`; the generator checks each is such a word.
+
+## F-005: Golay parity bit sense
+
+- **Spec:** Appendix D: "The check bits and an additional parity bit are
+  appended". Even or odd is not stated.
+- **Generator:** even parity. This matches the printed G matrix (every row has
+  weight 8) and the printed H matrix, which unit tests check against
+  (`TestGolayMatchesPrintedMatrix`, `TestGolayPrintedHIsTransposeOfP`).
+- **Reading:** the matrices settle it; one word in the text would help.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 Appendix D states even parity.
+
+## F-006: "Reserved" addresses
+
+- **Spec:** A.3, Table "Address Space": `0x000000000000`, category Reserved,
+  "For future use". The paragraph after it says the Reserved addresses can be
+  used by applications for their own purposes, with encoding and decoding left
+  to the developer.
+- **Reading:** the paragraph seems to describe the **Extended** range (which
+  the table marks "for application use"), not the single reserved address.
+  **Candidate spec issue** (wording).
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.3: "The Extended addresses other than hash addresses can be used by applications".
+
+## F-008: Order of the LICH Golay parts
+
+- **Spec:** §2.8.1 "LICH Contents ECC/FEC": the 48-bit LICH "is partitioned
+  into 4 12-bit parts". Order is not stated.
+- **Generator:** first 12 bits first, MSB first, each 24-bit codeword sent MSB
+  first, following the spec's general MSB-first rule (§2.3 NOTE).
+- **go-m17:** agrees (all stream vectors match).
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 §2.8.1 states the order of the four codewords.
+
+## F-009: Trailing spaces on decode
+
+- **Spec:** A.2 says trailing spaces do not change the address. It does not say
+  whether a decoder returns them.
+- **Vectors:** `callsign/decode/*` expect no trailing spaces (a decoder that
+  stops when the remaining value is zero produces none).
+- **go-m17:** agrees.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.2: "A decoder does not produce trailing spaces".
+
+## F-010: Editorial slips (Packet and BERT sections)
+
+Found while reading; these areas get vectors in Phase 2.
+
+- §2.9.1 figure "Packet Frame Construction" says "prepend Stream Sync Burst";
+  it should be the Packet Sync Burst.
+- §2.10 the BERT Mode table caption reads "Packet Mode".
+- §2.10.1 "BERT Contents ECC/FEC": "The 197 Type 1 bits of the Packet
+  Contents"; should be BERT Contents.
+- Phase 2 check: the packet and BERT vectors follow the evident intent (the
+  Packet Sync Burst `0x75FF`, BERT Sync Burst `0xDF55`, 197 BERT Contents
+  bits). Nothing else in these sections turned up.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): corrected in spec 2.2.0 (§2.9.1 figure, §2.10 caption, §2.10.1).
+
+## F-012: Reserved TYPE values at the receiver
+
+- **Spec:** §3.1.2: "Reserved bits shall be set to zero by the transmitter
+  and ignored by the receiver." The Data Type table lists `00` as Reserved,
+  the Encryption Type table lists `11` as "Other/reserved", the key-length
+  table lists subtype `11` as reserved, and the META type table lists `11`
+  as Reserved. §3.3.1: "Packet Mode does not support encryption or
+  signatures."
+- **Reading:** "reserved bits" clearly covers TYPE bits 15..12, and by the
+  §3.3.1 table also the fields marked Reserved in Packet Mode (Data Type,
+  Signed Stream). Those vectors are judged: the receiver decodes as usual
+  (`robust/type/reserved-bits-set`, `robust/type/packet-reserved-fields-set`).
+  The spec says nothing about reserved *values* of defined fields, nor about
+  a Packet Mode LSF that asks for encryption. REQUIREMENTS.md expected "must
+  not decode as voice where the spec says so"; the spec does not say so.
+- **Vectors:** `robust/type/data-type-00`, `encryption-type-11`,
+  `scrambler-subtype-11`, `meta-type-11`, `packet-encrypted`:
+  `unspecified`, outputs recorded.
+- **go-m17 v0.10.4:** decodes all five as ordinary traffic (stream payloads
+  delivered; the encrypted packet delivered as plain data).
+- **Candidate spec issue:** say what a receiver does with each reserved value
+  (for example: a stream with Data Type 00 or Encryption Type 11 must not be
+  played as voice; a Packet Mode LSF with encryption set is discarded). This
+  also bears on N1ADJ's V2.x proposal, whose escape mechanisms rely on
+  receivers failing safe.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 §3.1.2 says what a receiver does with reserved values. `robust/type/meta-type-11` (reception continues) and `robust/type/packet-encrypted` (discarded) are judged. `data-type-00`, `encryption-type-11` and `scrambler-subtype-11` stay unspecified: their rules are about voice playback, which `tx_decode` does not report.
+
+## F-013: PRBS9 initial state
+
+- **Spec:** Appendix G.1: "The PRBS9 SHOULD be initialized with a state of 1."
+  The figure "M17 LFSR" numbers the cells 1..9, feeds cells 5 and 9 back into
+  cell 1, and outputs the new bit.
+- **Ambiguity:** "a state of 1" does not say whether the 1 is in cell 1 (the
+  input end) or cell 9. The two readings give the same sequence at different
+  phases: with cell 1 = 1 the output starts `00001000010...`; with cell 9 = 1
+  it starts with a 1.
+- **Generator:** cell 1 = 1 (state as an integer with cell 1 in bit 0, the
+  natural reading of the figure). Tagged `prbs9-init`: `prbs9/sequence`,
+  `bert/encode/first-3`, `tx/encode/bert-4-frames`. Receivers are not
+  affected, since the BERT receiver self-synchronizes.
+- **Cross-check:** neither go-m17 nor libm17's public API generates PRBS9,
+  so nothing has confirmed either reading. (libm17's GPL listing in
+  Appendix G was not read.)
+- **Candidate spec issue:** give the first few output bits.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 G.1: cell 1 set to 1, cells 2-9 zero, first 32 bits `0x08C272AC`. The generator is tested against those bits.
+
+## F-014: BERT resynchronization window
+
+- **Spec:** Appendix G.2.3: "The receiver must keep track of the number of bit
+  errors over a period of 128 bits. If more than 18 bit errors occur, the
+  synchronization process starts anew."
+- **Ambiguity:** a sliding window of the last 128 bits, or consecutive
+  128-bit blocks? They lose sync at different points and so count different
+  numbers of bits and errors.
+- **Generator:** consecutive blocks of counted bits. Judged BERT receiver
+  vectors keep every 128-bit stretch at 18 errors or fewer, so either reading
+  gives the same result; `robust/bert-receive/dropped-frame`, which forces a
+  resync, is `unspecified`.
+- Also unstated: the receiver's LFSR contents before synchronization, which
+  moves the point of sync by up to 9 bits. Vectors compare only the error
+  count, not the bits counted.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 G.2.3: a sliding 128-bit window; resynchronize when the count reaches 25. New vectors `robust/bert-receive/window-24`, `window-25`, `window-sliding`; `dropped-frame` is judged (25 errors).
+
+## F-015: Data type specifier format
+
+- **Spec:** §3.3.2: the specifier "is a variable-length encoding using the
+  same format as UTF-8" with values "between 0 and 2^21-1".
+- **Notes:** UTF-8 proper excludes U+D800..U+DFFF and values above U+10FFFF,
+  which this range includes. The generator applies the UTF-8 bit layout to
+  any value below 2^21 (`packet/specifier/1fffff` is `f7 bf bf bf`). Nothing
+  says whether a decoder must reject overlong encodings. No vector uses the
+  surrogate range. See F-104 for what a UTF-8 library does here.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 §3.3.2: the layout covers every value to 2^21-1, including those UTF-8 excludes; overlong forms and any sequence that does not follow the layout are invalid. New op `data_type_specifier_decode` with 21 vectors; no adapter supports it yet.
+
+## F-016: Transmission without EoT
+
+- **Spec:** §1.4: a transmission "shall consist of a Preamble, a
+  Synchronization Burst, Payload, and an End of Transmission marker." §2.9:
+  "Packet Mode is ended with an End of Transmission frame."
+- **Ambiguity:** nothing says what a receiver does when the EoT never comes,
+  for example whether a complete packet with a good CRC is delivered.
+- **Vectors:** `robust/packet/no-eot` is `unspecified`. For streams, the
+  truncated vectors judge only what is unambiguous: every received frame is
+  delivered with the right FN, and whether an end-of-stream frame arrived.
+- **go-m17 v0.10.4:** delivers the packet.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 §1.4: a receiver shall not require the EoT marker; §2.9: a packet is complete at its EOF frame with a good CRC; §2.8: when a stream ends. `robust/packet/no-eot` is judged (delivered).
+
+## F-017: RRC gain and the deviation reference
+
+- **Spec:** §1.2, table "Dibit Symbol Mapping to 4FSK Deviation": +3 → +2.4
+  kHz, +1 → +0.8 kHz, −1 → −0.8 kHz, −3 → −2.4 kHz. §1.3: impulses pass
+  "through a root-raised-cosine (alpha=0.5) shaping filter before frequency
+  modulation at the transmitter and again after frequency demodulation at
+  the receiver."
+- **Ambiguity:** a root-raised-cosine filter alone does not have zero
+  intersymbol interference, so the transmitted frequency at a symbol instant
+  is not exactly ±0.8 or ±2.4 kHz; it overshoots and varies with the
+  neighbouring symbols. The table could mean (a) the instantaneous deviation
+  of the transmitter at symbol instants, which RRC shaping cannot meet, or
+  (b) the deviation per symbol unit, so the ideal values appear after the
+  receiver's matched RRC (full raised cosine, zero ISI). The filter's gain is
+  not stated either, so (b) also needs a normalisation.
+- **Generator's reading:** (b). At s samples per symbol the taps are scaled
+  so their sum of squares is s (unit energy times √s). The transmitter's
+  RRC followed by the receiver's, scaled by 1/s, is then a raised cosine with
+  peak 1 at any sample rate: the matched filter returns ±800 Hz and ±2400 Hz
+  at symbol centres, and the transmitted signal itself swings to roughly
+  those deviations, as a radio's would. Samples are in Hz; the taps are
+  published in `vectors/baseband/rrc-taps.json`. The transmitter checks fit
+  the deviation scale, so they accept any filter gain that puts the symbols
+  at 800 Hz per unit after a matched filter.
+- **Candidate spec issue:** say which reading is meant and give the filter
+  gain.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 §1.3: the table's deviations are at the symbol centers after an ideal receive RRC filter, with calibration patterns for the outer and inner symbols. The filter gain is still not given, and no longer matters for the deviation reference. Transmitter measurements still rely on the Hz scale the adapter reports, so they stay informational.
+
+## F-018: RRC filter only partly fixed
+
+- **Spec:** §1.3: alpha 0.5; "Upsampling by a factor of 10 is recommended
+  (48000 samples/s)"; the filter "should span at least 8 symbols (81 taps at
+  the recommended upsample rate)."
+- **Open:** the tap formula (presumably the standard RRC impulse response),
+  its value at t = 0 and t = ±T/(4α), truncation or windowing, and any span
+  above 8 symbols are left to the implementer. Other sample rates are
+  allowed. REQUIREMENTS.md's 24 kHz (5 samples per symbol, 41 taps for 8
+  symbols) is not in the spec.
+- **Effect:** two conforming transmitters can produce different samples, so a
+  baseband *encode* vector cannot be judged sample for sample. Baseband
+  vectors will be decode vectors, with the taps used published (as
+  REQUIREMENTS.md asks).
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 §1.3 bounds the filters' magnitude response (0.5 dB to 2.4 kHz, 40 dB down from 4.8 kHz). Every RRC table the generator uses meets it (`TestRRCResponseMask`: worst 0.041 dB and -45.1 dB).
+
+## F-020: Preamble length
+
+- **Spec:** §1.4.1: "Every transmission shall start with a preamble, which
+  shall consist of 40 ms (192 symbols) of alternating outer symbols". §2.8.2,
+  the Stream Superframes figure: "PREAMBLE | ≥ 40 ms".
+- **Inconsistency:** exactly 40 ms, or at least 40 ms? A longer preamble
+  gives a receiver more time to settle and does no harm to one that locks
+  on the sync burst, so ≥ 40 ms looks like the intent.
+- **Vectors:** the generator sends 192 symbols. `baseband_encode` is
+  reported against tolerances, not judged, and a transmitter whose preamble
+  is longer shows up as extra symbols before the expected ones (F-302).
+- **Candidate spec issue:** make §1.4.1 say "at least 40 ms", or the figure
+  say "40 ms".
+- **Decided (N1ADJ, 2026-12-05):** ≥ 40 ms is the intent. A longer preamble
+  conforms. The generator keeps sending the minimum, 192 symbols, and the
+  transmitter check already finds the expected symbols after a longer
+  preamble, so nothing changes in the vectors or harness. Spec issue: make
+  §1.4.1 say "at least 40 ms (192 symbols)".
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 §1.4.1: at least 40 ms.
+
+## F-022: `@ALL` and `#` callsign forms
+
+- **Spec:** A.1 and A.3 define the BROADCAST address and the Extended range
+  ("for application use") but no text for either. A.5 points to libm17 for
+  "how to use part of the Extended address space".
+- **Seen (black-box, `callsign_encode` and `callsign_decode`, 2026-12-08):**
+  - go-m17, libm17 and pyM17 agree. `@ALL` (any case) encodes to
+    `0xFFFFFFFFFFFF`. `#` followed by up to 8 alphabet characters encodes
+    to `0xEE6B28000000` plus their Standard encoding: `#ABC` is
+    `0xEE6B28001311`, `#........` is `0xF46108FFFFFF`. Decoding reverses
+    both.
+  - go-m17 rejects `#` alone but encodes `# ` to `0xEE6B28000000`, which it
+    decodes as `#`. It rejects Extended addresses above `0xF46108FFFFFF`.
+  - m17rt and OpenRTX support neither form (F-502, F-306).
+- **SP5WWP (issue 1 on this repo, P-12):** `#` valid only as the first
+  character, selecting the Extended range; `@ALL` the broadcast case.
+- **Decision (N1ADJ, 2026-12-08):** the spec proposal (P-12) specifies
+  `@ALL` and leaves the `#` mapping to applications, within the Extended
+  range "for application use". The encoder rules (uppercase; reject
+  characters outside the alphabet and over-long input) then apply to
+  Standard callsigns only. Vectors: none until the spec change is merged
+  and re-pinned; Extended decodes stay `unspecified` (F-007).
+- **Revised (SP5WWP's review of M17_spec PR 185, accepted by N1ADJ,
+  2026-12-09):** the PR now specifies hash addresses too:
+  - `#` and up to eight characters encode as a Standard callsign plus
+    40^9, `0xEE6B28000001` to `0xF46108FFFFFF`; a decoder returns `#` and
+    the decoded characters. This is the go-m17, libm17 and pyM17 mapping.
+  - A hash address shall not be a source address.
+  - `0xEE6B28000000` becomes Reserved; the rest of the Extended range,
+    `0xF46109000000` to `0xFFFFFFFFFFFE`, stays for application use.
+  - An encoder rejects a Standard callsign with no character other than
+    space, so blank input, and `#` with nothing but spaces after it, are
+    rejected.
+- **Seen against the PR text (black-box, 2026-12-09):**
+  - go-m17, libm17 and pyM17 encode "" and "   " to `0x000000000000`
+    instead of rejecting them.
+  - libm17 and pyM17 encode `#` to `0xEE6B28000000`; go-m17 rejects it.
+    All three encode `# ` and `#   ` to `0xEE6B28000000` and decode that
+    address as `#`. Under the PR these inputs are rejected and the
+    address is Reserved.
+  - All three reject `#ABCDEFGHI` (nine characters after `#`), as the PR
+    requires, and encode `#a` as `#A`.
+  - m17rt and OpenRTX: see F-502 and F-306.
+- **Vectors:** none until the PR is merged and the spec re-pinned. Then:
+  hash encodes and decodes, the rejections above, and hash addresses as
+  source addresses.
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.2 and A.3 specify `@ALL` and hash addresses. How each implementation differs is now F-111 (go-m17), F-207 (libm17), F-306 (OpenRTX), F-403 (pyM17), F-502 (m17rt) and F-607 (MMDVMHost).
 
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 

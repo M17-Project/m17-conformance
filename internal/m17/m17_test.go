@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Spec 2.1.1 §2.6, Table "CRC Test Vectors".
+// Spec 2.2.0 §2.6, Table "CRC Test Vectors".
 func TestCRCPublishedValues(t *testing.T) {
 	all := make([]byte, 256)
 	for i := range all {
@@ -63,6 +63,50 @@ func TestCallsignPublishedValues(t *testing.T) {
 	}
 	if got, ok := DecodeCallsign(0x9FDD51); !ok || got != "AB1CD" {
 		t.Errorf("decode 0x9FDD51 = %q, %v", got, ok)
+	}
+}
+
+// Spec 2.2.0 Appendix §A.2 rules and the §A.3 "Address Space" table, whose
+// hash row runs from "#A" (0xEE6B28000001) to "#........" (0xF46108FFFFFF).
+func TestCallsignRules220(t *testing.T) {
+	ok := map[string]uint64{
+		"#A": 0xEE6B28000001, "#........": 0xF46108FFFFFF, "#a": 0xEE6B28000001,
+		"@ALL": AddrBroadcast, "@all": AddrBroadcast, "n0call": 0x00004B13D106,
+	}
+	for cs, want := range ok {
+		if got, err := EncodeCallsign(cs); err != nil || got != want {
+			t.Errorf("%q: got %X, %v want %X", cs, got, err, want)
+		}
+	}
+	bad := map[string]error{
+		"": ErrCallsignBlank, " ": ErrCallsignBlank, "#": ErrCallsignBlank, "# ": ErrCallsignBlank,
+		"N0CALL!": ErrCallsignInvalid, "@ALLX": ErrCallsignInvalid, "##A": ErrCallsignInvalid,
+		"ABCDEFGHIJ": ErrCallsignTooLong, "#ABCDEFGHI": ErrCallsignTooLong,
+	}
+	for cs, want := range bad {
+		if got, err := EncodeCallsign(cs); err != want {
+			t.Errorf("%q: got %X, %v want %v", cs, got, err, want)
+		}
+	}
+	dec := map[uint64]string{0xEE6B28000001: "#A", 0xF46108FFFFFF: "#........", 0xEE6B28001311: "#ABC"}
+	for a, want := range dec {
+		if got, ok := DecodeCallsign(a); !ok || got != want {
+			t.Errorf("decode %X = %q, %v want %q", a, got, ok, want)
+		}
+	}
+	cats := map[uint64]string{
+		0: "reserved", 0xEE6B28000000: "reserved", 0xEE6B28000001: "extended",
+		0xF46109000000: "extended", 0xFFFFFFFFFFFE: "extended", 0xFFFFFFFFFFFF: "broadcast",
+	}
+	for a, want := range cats {
+		if got := AddressCategory(a); got != want {
+			t.Errorf("category %X = %s want %s", a, got, want)
+		}
+	}
+	for _, a := range []uint64{0xEE6B28000000, 0xF46109000000, AddrBroadcast} {
+		if s, ok := DecodeCallsign(a); ok {
+			t.Errorf("decode %X = %q, want no text", a, s)
+		}
 	}
 }
 

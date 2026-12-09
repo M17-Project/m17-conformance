@@ -5,6 +5,7 @@ import (
 	"log"
 	"math/rand"
 	"reflect"
+	"strings"
 
 	"github.com/jancona/m17-conformance/internal/m17"
 	"github.com/jancona/m17-conformance/internal/vector"
@@ -113,14 +114,56 @@ func (g *generator) callsigns() {
 		{"unlink", "UNLINK", "Unit command UNLINK (Appendix A.1 example).", []string{"special"}, nil},
 		{"trailing-spaces", "ABC      ", "Trailing spaces do not change the address: same as \"ABC\" (Appendix A.2).", []string{"spaces"}, nil},
 		{"embedded-space", "A B", "Embedded space encodes as value 0.", []string{"spaces"}, nil},
-		{"only-space", " ", "A callsign of only spaces encodes to address 0, which is reserved (Appendix A.2).", []string{"spaces", "boundary"}, []string{secAddrSpace}},
+		{"lowercase", "n0call", "Lowercase letters are converted to uppercase: same address as N0CALL (spec 2.2.0 Appendix A.2).", []string{"case"}, nil},
+		{"broadcast-all", "@ALL", "The string @ALL encodes to the BROADCAST address 0xFFFFFFFFFFFF (spec 2.2.0 Appendix A.2).", []string{"broadcast"}, []string{secAddrSpace}},
+		{"broadcast-all-lowercase", "@all", "@all is @ALL after lowercase letters are converted: the BROADCAST address (spec 2.2.0 Appendix A.2).", []string{"broadcast", "case"}, []string{secAddrSpace}},
+		{"hash-min", "#A", "Hash address: the characters after # are encoded as a Standard callsign and 40^9 is added. #A is the lowest, 0xEE6B28000001 (spec 2.2.0 Appendix A.2, A.3).", []string{"hash", "boundary"}, []string{secAddrSpace}},
+		{"hash-abc", "#ABC", "Hash address #ABC: 40^9 + the Standard address of ABC (spec 2.2.0 Appendix A.2).", []string{"hash"}, []string{secAddrSpace}},
+		{"hash-max", "#........", "Hash address with eight characters, the most allowed: #........ is the highest, 0xF46108FFFFFF (spec 2.2.0 Appendix A.2, A.3).", []string{"hash", "boundary"}, []string{secAddrSpace}},
+		{"hash-lowercase", "#a", "Lowercase after # is converted to uppercase: same address as #A (spec 2.2.0 Appendix A.2).", []string{"hash", "case"}, []string{secAddrSpace}},
+	}
+	// Inputs an encoder shall reject. Spec 2.2.0 Appendix A.2: "An encoder
+	// shall convert lowercase letters to uppercase, and shall reject a
+	// Standard callsign that contains a character not in the alphabet, is
+	// longer than nine characters, or has no character other than space."
+	// A hash address is "a # followed by up to eight characters", encoded
+	// "under the rules above".
+	rejects := []callsignCase{
+		{"reject-empty", "", "Empty input has no character other than space: rejected (spec 2.2.0 Appendix A.2).", []string{"reject", "spaces"}, nil},
+		{"reject-only-space", " ", "A callsign of only spaces would encode to the reserved address 0: rejected (spec 2.2.0 Appendix A.2).", []string{"reject", "spaces"}, []string{secAddrSpace}},
+		{"reject-nine-spaces", "         ", "Nine spaces: no character other than space, rejected (spec 2.2.0 Appendix A.2).", []string{"reject", "spaces"}, nil},
+		{"reject-invalid-char", "N0CALL!", "! is not in the alphabet: rejected, not encoded as space or skipped (spec 2.2.0 Appendix A.1, A.2).", []string{"reject"}, nil},
+		{"reject-invalid-middle", "A@B", "@ is not in the alphabet, and A@B is not @ALL: rejected (spec 2.2.0 Appendix A.2).", []string{"reject"}, nil},
+		{"reject-all-suffix", "@ALLX", "Only the exact string @ALL is the BROADCAST text; @ALLX has a character not in the alphabet: rejected (spec 2.2.0 Appendix A.2).", []string{"reject", "broadcast"}, nil},
+		{"reject-ten-chars", "ABCDEFGHIJ", "Ten characters, more than nine: rejected, not truncated (spec 2.2.0 Appendix A.2).", []string{"reject", "boundary"}, nil},
+		{"reject-hash-empty", "#", "# with nothing after it: the characters after # have no character other than space, so rejected; its would-be address 0xEE6B28000000 is Reserved (spec 2.2.0 Appendix A.2, A.3).", []string{"reject", "hash"}, []string{secAddrSpace}},
+		{"reject-hash-space", "# ", "# followed only by a space: rejected, like a blank Standard callsign (spec 2.2.0 Appendix A.2).", []string{"reject", "hash", "spaces"}, []string{secAddrSpace}},
+		{"reject-hash-nine", "#ABCDEFGHI", "Nine characters after #, more than eight: rejected (spec 2.2.0 Appendix A.2).", []string{"reject", "hash", "boundary"}, nil},
+		{"reject-hash-hash", "##A", "A second # is not in the alphabet: rejected (spec 2.2.0 Appendix A.2).", []string{"reject", "hash"}, nil},
+		{"reject-hash-invalid", "#AB!", "! after # is not in the alphabet: rejected (spec 2.2.0 Appendix A.2).", []string{"reject", "hash"}, nil},
+	}
+	for _, c := range rejects {
+		if a, err := m17.EncodeCallsign(c.callsign); err == nil {
+			log.Fatalf("%s: generator encodes %q to %X, want rejection", c.id, c.callsign, a)
+		}
+		g.add(&vector.Vector{
+			ID: "callsign/encode/" + c.id, Layer: 1, Mode: "encode", Op: "callsign_encode",
+			SpecSections: append([]string{secAlphabet, secCallEnc}, c.sections...), Description: c.desc,
+			Tags:     append([]string{"callsign"}, c.tags...),
+			Inputs:   map[string]any{"callsign": c.callsign},
+			Expected: map[string]any{"rejected": true},
+			Stages:   []string{"rejected"}, Required: []string{"rejected"},
+		})
 	}
 	for _, c := range cases {
 		addr, err := m17.EncodeCallsign(c.callsign)
 		if err != nil {
 			log.Fatal(err)
 		}
-		published := map[string]uint64{"published-ab1cd": 0x9FDD51, "published-n0call": 0x00004B13D106, "published-w1aw": 0x0000001680B7}
+		// Published values: the A.2 worked example, the signature test vector
+		// (3.2.5) and the ends of the hash row of the A.3 "Address Space" table.
+		published := map[string]uint64{"published-ab1cd": 0x9FDD51, "published-n0call": 0x00004B13D106, "published-w1aw": 0x0000001680B7,
+			"hash-min": 0xEE6B28000001, "hash-max": 0xF46108FFFFFF, "broadcast-all": 0xFFFFFFFFFFFF}
 		if want, ok := published[c.id]; ok && addr != want {
 			log.Fatalf("%s: generator gives %X, spec publishes %X", c.id, addr, want)
 		}
@@ -134,19 +177,22 @@ func (g *generator) callsigns() {
 			Stages:   []string{"address"}, Required: []string{"address"},
 			Annotations: map[string]any{"address_decimal": fmt.Sprint(addr)},
 		})
-		// Decode vectors for the cases that round-trip to a standard address.
+		// Decode vectors for the cases that decode to text: Standard and hash
+		// addresses. Inputs that only differ in case or trailing spaces
+		// duplicate another case's address and get none.
 		cat := m17.AddressCategory(addr)
-		// Characters outside the alphabet get no vectors until the spec says
-		// whether encoders map them to space, reject or uppercase them
-		// (FINDINGS.md F-001, decided 2026-12-03).
-		if cat != "standard" || c.id == "trailing-spaces" {
+		cs, ok := m17.DecodeCallsign(addr)
+		if !ok || c.id == "trailing-spaces" || strings.Contains(c.id, "lowercase") {
 			continue
 		}
-		cs, _ := m17.DecodeCallsign(addr)
+		desc := "Decode of: " + c.desc + " Trailing spaces are not part of the expected text."
+		if m17.IsHashAddress(addr) {
+			desc = "Decode of: " + c.desc + " A decoder returns a hash address as # followed by the decoded characters (spec 2.2.0 Appendix A.2)."
+		}
 		g.add(&vector.Vector{
 			ID: "callsign/decode/" + c.id, Layer: 1, Mode: "decode", Op: "callsign_decode",
 			SpecSections: append(secs, secAddrSpace),
-			Description:  "Decode of: " + c.desc + " Trailing spaces are not part of the expected text.",
+			Description:  desc,
 			Tags:         append([]string{"callsign"}, c.tags...),
 			Inputs:       map[string]any{"address": vector.FromUint(addr, 48)},
 			Expected:     map[string]any{"category": cat, "callsign": cs},
@@ -162,7 +208,8 @@ func (g *generator) callsigns() {
 		desc string
 	}{
 		{"reserved-zero", m17.AddrReserved, "reserved", "Address 0 is reserved."},
-		{"extended-min", m17.AddrExtendedMin, "extended", "Lowest extended (application use) address."},
+		{"reserved-40-9", m17.AddrReserved2, "reserved", "Address 0xEE6B28000000 (40^9) is Reserved, for future use (spec 2.2.0 Appendix A.3, Table \"Address Space\")."},
+		{"extended-min", m17.AddrExtendedMin, "extended", "Lowest extended (application use) address, 0xF46109000000 (spec 2.2.0 Appendix A.3)."},
 		{"extended-max", m17.AddrExtendedMax, "extended", "Highest extended (application use) address."},
 		{"broadcast", m17.AddrBroadcast, "broadcast", "The BROADCAST address 0xFFFFFFFFFFFF, valid only as a destination."},
 		{"standard-max", m17.AddrStandardMax, "standard", "Largest standard address."},
@@ -185,10 +232,10 @@ func (g *generator) callsigns() {
 			DecoderExpectation: "exact",
 		}
 		if s.cat == "extended" {
-			// The spec leaves decoding of extended addresses to the developer
-			// (A.3), so the result is recorded, not judged (FINDINGS.md F-007,
-			// decided 2026-12-03).
-			v.Description = s.desc + " The spec leaves decoding of extended addresses to the developer, so the decoder's output is recorded, not judged."
+			// The spec leaves decoding of Extended addresses other than hash
+			// addresses to the developer (A.3), so the result is recorded, not
+			// judged (FINDINGS.md F-007, decided 2026-12-03).
+			v.Description = s.desc + " The spec leaves decoding of Extended addresses other than hash addresses to the developer, so the decoder's output is recorded, not judged."
 			v.Expected, v.Stages, v.Required = map[string]any{}, nil, nil
 			v.DecoderExpectation = "unspecified"
 			v.Annotations = map[string]any{"category": "extended"}
@@ -266,12 +313,14 @@ func (g *generator) golay() {
 					if ok {
 						log.Fatalf("%s: 4 errors not detected", id)
 					}
-					v.Description = fmt.Sprintf("Codeword for 0x%03X with 4 bit errors: detectable, not correctable (minimum distance 8). The spec does not define decoder behaviour; this vector expects the error to be reported. See FINDINGS.md F-004.", d)
+					if n := m17.GolayCodewordsAt(rx, 4); n < 2 {
+						log.Fatalf("%s: %d codewords at distance 4, want more than one", id, n)
+					}
+					v.Description = fmt.Sprintf("Codeword for 0x%03X with 4 bit errors: equally close to more than one codeword, so a decoder should report it rather than return one of them (spec 2.2.0 Appendix D).", d)
 					v.Expected = map[string]any{"uncorrectable": true}
 					v.Stages = []string{"uncorrectable"}
 					v.Required = []string{"uncorrectable"}
 					v.DecoderExpectation = "flag_error"
-					v.Tags = append(v.Tags, "spec-silent")
 				}
 				g.add(v)
 			}
@@ -493,8 +542,8 @@ func (g *generator) interleaver() {
 		Description:  "Deinterleave a random 368-bit input. (The QPP permutation is its own inverse, so this equals interleaving.)",
 		Tags:         []string{"interleave"},
 		Inputs:       map[string]any{"bits": bits(in)}, Seed: seed(5000),
-		Expected:     map[string]any{"deinterleaved": bits(m17.Deinterleave(in))},
-		Stages:       []string{"deinterleaved"}, Required: []string{"deinterleaved"},
+		Expected: map[string]any{"deinterleaved": bits(m17.Deinterleave(in))},
+		Stages:   []string{"deinterleaved"}, Required: []string{"deinterleaved"},
 		DecoderExpectation: "exact",
 	})
 }
@@ -534,8 +583,8 @@ func (g *generator) randomizer() {
 		Description:  "Derandomize 368 received bits (the same XOR as randomizing).",
 		Tags:         []string{"randomize"},
 		Inputs:       map[string]any{"bits": bits(in)}, Seed: seed(6010),
-		Expected:     map[string]any{"derandomized": bits(m17.Randomize(in))},
-		Stages:       []string{"derandomized"}, Required: []string{"derandomized"},
+		Expected: map[string]any{"derandomized": bits(m17.Randomize(in))},
+		Stages:   []string{"derandomized"}, Required: []string{"derandomized"},
 		DecoderExpectation: "exact",
 	})
 }

@@ -4,11 +4,11 @@
   "layer": 1,
   "mode": "decode",
   "op": "callsign_decode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "A.1 The M17 alphabet",
     "A.2 Callsign Encoding",
-    "3.2.4 Digital Signatures",
+    "3.2.5 Digital Signatures",
     "A.3 Encoded Addresses"
   ],
   "description": "Decode of: Signer callsign from the stream signature test vector (spec 3.2.4, Table \"Stream Signature Test Vector -- Hash Input\"): 0x00004B13D106. Trailing spaces are not part of the expected text.",

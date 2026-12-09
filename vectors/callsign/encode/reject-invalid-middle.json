@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "callsign/encode/reject-invalid-middle",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding"
+  ],
+  "description": "@ is not in the alphabet, and A@B is not @ALL: rejected (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "callsign",
+    "reject"
+  ],
+  "inputs": {
+    "callsign": "A@B"
+  },
+  "expected": {
+    "rejected": true
+  },
+  "stages": [
+    "rejected"
+  ],
+  "required": [
+    "rejected"
+  ],
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.6"
+    }
+  ]
+}

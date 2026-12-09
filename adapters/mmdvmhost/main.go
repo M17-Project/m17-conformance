@@ -309,6 +309,7 @@ func callsignOutputs(s string) map[string]any {
 		out["category"] = "invalid"
 	case strings.HasPrefix(s, "#"):
 		out["category"] = "extended"
+		out["callsign"] = s // hash address text (spec 2.2.0 Appendix A.2)
 	default:
 		out["category"] = "standard"
 		out["callsign"] = s

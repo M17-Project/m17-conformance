@@ -2,6 +2,7 @@ package m17
 
 import (
 	"bytes"
+	"encoding/hex"
 	"math/rand"
 	"testing"
 	"unicode/utf8"
@@ -46,6 +47,55 @@ func TestPRBS9(t *testing.T) {
 	}
 }
 
+// Spec 2.2.0 Appendix §G.1 publishes the first 32 output bits from the
+// recommended initial state: 0x08C272AC.
+func TestPRBS9PublishedStart(t *testing.T) {
+	var got uint32
+	for _, b := range NewPRBS9().Bits(32) {
+		got = got<<1 | uint32(b)
+	}
+	if got != 0x08C272AC {
+		t.Fatalf("first 32 bits %08X, want 08C272AC", got)
+	}
+}
+
+// Spec 2.2.0 Appendix §G.2.3: a sliding 128-bit window; resync when the
+// count reaches 25.
+func TestBERTResyncWindow(t *testing.T) {
+	stream := func(errAt []int) []byte {
+		bits := NewPRBS9().Bits(1000)
+		for _, i := range errAt {
+			bits[i] ^= 1
+		}
+		return bits
+	}
+	spread := func(from, n, step int) []int {
+		var r []int
+		for i := 0; i < n; i++ {
+			r = append(r, from+i*step)
+		}
+		return r
+	}
+	cases := []struct {
+		name   string
+		errAt  []int
+		resync bool
+	}{
+		{"24 in one window", spread(300, 24, 5), false},
+		{"25 in one window", spread(300, 25, 5), true},
+		// 30 errors 4 apart from bit 340: never 25 in a block of 128 counted
+		// bits starting at sync, but 25 within 128 consecutive bits.
+		{"sliding only", spread(340, 30, 4), true},
+		{"25 spread over 200 bits", spread(300, 25, 8), false},
+	}
+	for _, c := range cases {
+		r := BERTReceive(stream(c.errAt))
+		if !r.Synced || (r.Resyncs > 0) != c.resync {
+			t.Errorf("%s: synced %v, resyncs %d, want resync %v", c.name, r.Synced, r.Resyncs, c.resync)
+		}
+	}
+}
+
 func TestDataTypeSpecifier(t *testing.T) {
 	for _, v := range []uint32{0, 5, 127, 128, 0x7FF, 0x800, 0xD7FF, 0xE000, 0xFFFF, 0x10000, 0x10FFFF} {
 		got, err := EncodeDataTypeSpecifier(v)
@@ -62,6 +112,36 @@ func TestDataTypeSpecifier(t *testing.T) {
 	}
 	if _, err := EncodeDataTypeSpecifier(1 << 21); err == nil {
 		t.Error("2^21 accepted")
+	}
+}
+
+// Spec 2.2.0 §3.3.2, Table "Data Type Specifier Encoding Examples", both
+// ways, and the invalid forms the section names.
+func TestDataTypeSpecifierPublished(t *testing.T) {
+	table := map[uint32]string{
+		0x7F: "7f", 0x80: "c280", 0x7FF: "dfbf", 0x800: "e0a080",
+		0xFFFF: "efbfbf", 0x10000: "f0908080", 0x1FFFFF: "f7bfbfbf",
+		0xD800: "eda080", 0x110000: "f4908080", // values UTF-8 excludes
+	}
+	for v, h := range table {
+		want, _ := hex.DecodeString(h)
+		if got, _ := EncodeDataTypeSpecifier(v); !bytes.Equal(got, want) {
+			t.Errorf("encode %#x: got %x want %s", v, got, h)
+		}
+		if got, n, err := DecodeDataTypeSpecifier(append(want, 0x41)); err != nil || got != v || n != len(want) {
+			t.Errorf("decode %s: got %#x, %d, %v", h, got, n, err)
+		}
+	}
+	bad := map[string]error{
+		"": ErrSpecifierEmpty, "80": ErrSpecifierLead, "f8888080": ErrSpecifierLead, "ff": ErrSpecifierLead,
+		"c2": ErrSpecifierTruncated, "e0a0": ErrSpecifierTruncated, "c241": ErrSpecifierCont, "e0a041": ErrSpecifierCont,
+		"c080": ErrSpecifierOverlong, "c1bf": ErrSpecifierOverlong, "e09fbf": ErrSpecifierOverlong, "f08fbfbf": ErrSpecifierOverlong,
+	}
+	for h, want := range bad {
+		b, _ := hex.DecodeString(h)
+		if _, _, err := DecodeDataTypeSpecifier(b); err != want {
+			t.Errorf("decode %q: %v, want %v", h, err, want)
+		}
 	}
 }
 

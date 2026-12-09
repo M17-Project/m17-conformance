@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "packet/specifier-decode/1fffff",
+  "layer": 1,
+  "mode": "decode",
+  "op": "data_type_specifier_decode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "3.3.2 Packet Data"
+  ],
+  "description": "Decode the data type specifier at the start of f7bfbfbf41: 0x1FFFFF, the largest value (published example).",
+  "tags": [
+    "packet",
+    "specifier"
+  ],
+  "inputs": {
+    "bytes": {
+      "hex": "f7bfbfbf41",
+      "bits": 40
+    }
+  },
+  "expected": {
+    "length": 4,
+    "value": 2097151
+  },
+  "stages": [
+    "value",
+    "length"
+  ],
+  "required": [
+    "value"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

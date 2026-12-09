@@ -13,7 +13,7 @@ import (
 )
 
 // Layer 5: baseband samples, the modulating signal of the 4FSK transmitter
-// (spec 2.1.1 §1.1-1.3). See investigations/phase-3-baseband.md.
+// (spec 2.2.0 §1.1-1.3, §1.5). See investigations/phase-3-baseband.md.
 
 var bbSecs = []string{sec4FSK, secDibit, sec4FSKGen, secTx}
 
@@ -104,7 +104,9 @@ var bbRates = []int{48000, 24000}
 var bbSpans = []int{8, 16}
 
 // rrcTables publishes the generator's filter taps (REQUIREMENTS.md asks for
-// them; spec 2.1.1 §1.3 leaves the formula and gain open, F-017/F-018).
+// them). Spec 2.2.0 §1.3 bounds the filters' magnitude response, which
+// these taps meet (TestRRCResponseMask), but not the tap formula or gain
+// (F-017, F-018).
 func (g *generator) rrcTables() {
 	type table struct {
 		SampleRate int       `json:"sample_rate"`
@@ -116,10 +118,10 @@ func (g *generator) rrcTables() {
 		Alpha       float64 `json:"alpha"`
 		Tables      []table `json:"tables"`
 	}{
-		Description: "Root-raised-cosine taps used by the generator (spec 2.1.1 §1.3, alpha 0.5), centred, " +
+		Description: "Root-raised-cosine taps used by the generator (spec 2.2.0 §1.3, alpha 0.5), centred, " +
 			"normalised so that the sum of squares equals the samples per symbol: the transmitter's filter followed " +
 			"by the receiver's, scaled by 1/(samples per symbol), is a raised cosine with peak 1. Rounded to 12 decimals. " +
-			"See FINDINGS.md F-017 and F-018.",
+			"Every table meets the magnitude response limits of spec 2.2.0 §1.3 (within 0.5 dB of the ideal RRC to 2.4 kHz, at least 40 dB down from 4.8 kHz). See FINDINGS.md F-017 and F-018.",
 		Alpha: m17.RRCAlpha,
 	}
 	for _, rate := range bbRates {
@@ -192,7 +194,7 @@ func (g *generator) bbReceiver(tx bbTx) {
 					ID: id, Layer: 5, Mode: "decode", Op: "baseband_decode",
 					SpecSections: append(slices.Clone(bbSecs), tx.secs...),
 					Description: fmt.Sprintf("Clean %s transmission as baseband at %d Hz (%g samples per symbol), RRC span %d symbols, "+
-						"first symbol %g of a symbol period after a sample. All within what spec 2.1.1 §1.3 allows; a receiver must decode it.",
+						"first symbol %g of a symbol period after a sample. All within what spec 2.2.0 §1.3 allows; a receiver must decode it.",
 						tx.id, rate, float64(rate)/m17.SymbolRate, span, ph),
 					Tags:               []string{"baseband", tx.id},
 					Inputs:             bbInputs(file, rate, len(y)),
@@ -237,7 +239,7 @@ func impairments() []impairment {
 			fmt.Sprintf("deviation scaled by %g (outer symbols at ±%g Hz)", d, 3*m17.HzPerUnit*d),
 			m17.Impairments{DevScale: d}})
 	}
-	out = append(out, impairment{"inverted", "inverted polarity (+3 is a negative deviation), as some radios' discriminator outputs are",
+	out = append(out, impairment{"inverted", "inverted polarity (+3 is a negative deviation), as some radios' discriminator outputs are. Spec 2.2.0 §1.5 fixes the polarity and says such hardware shall compensate; a receiver cannot detect it from the signal",
 		m17.Impairments{Invert: true}})
 	for i, s := range []float64{20, 15} {
 		out = append(out, impairment{fmt.Sprintf("noise-%ddb", int(s)),
@@ -293,7 +295,7 @@ func (g *generator) bbInteropRate(tx bbTx, rate int) {
 		ann["reference_receiver"] = ref + " (data-aided; FINDINGS.md F-019)"
 		v := &vector.Vector{
 			ID: id, Layer: 5, Mode: "decode", Op: "baseband_decode",
-			SpecSections: append(slices.Clone(bbSecs), tx.secs...),
+			SpecSections: append(append(slices.Clone(bbSecs), secTolerance), tx.secs...),
 			Description: fmt.Sprintf("%s transmission at %d kHz with %s. The spec sets no tolerance for this, so the receiver "+
 				"may deliver all of it, part of it or none of it, but everything it delivers must be right "+
 				"(no_wrong_data; FINDINGS.md F-021).", tx.id, rate/1000, im.desc),
@@ -316,12 +318,15 @@ func (g *generator) bbInteropRate(tx bbTx, rate int) {
 
 func fptr(v float64) *float64 { return &v }
 
-// Transmitter tolerances: stated by this project, not by the spec
-// (N1ADJ, 2026-12-05; FINDINGS.md F-017, F-019). Reported, not judged.
+// Transmitter tolerances. Spec 2.2.0 §1.5: symbol rate ±100 ppm, deviation
+// ±5% (so 760 to 840 Hz per unit), fixed polarity. The others are this
+// project's (N1ADJ, 2026-12-05). Reported, not judged: hz_per_unit depends on
+// the Hz per sample unit the adapter reports, which the harness cannot check
+// (FINDINGS.md F-017).
 var txTolerances = map[string]vector.Range{
 	"symbol_errors":   {Max: fptr(0)},
 	"polarity":        {Min: fptr(1)},
-	"hz_per_unit":     {Min: fptr(720), Max: fptr(880)},
+	"hz_per_unit":     {Min: fptr(760), Max: fptr(840)},
 	"rms_error":       {Max: fptr(0.05)},
 	"out_of_band":     {Max: fptr(0.01)},
 	"symbol_rate_ppm": {Min: fptr(-100), Max: fptr(100)},
@@ -336,11 +341,11 @@ func (g *generator) bbTransmitter(tx bbTx) {
 	}
 	g.add(&vector.Vector{
 		ID: "baseband/encode/" + tx.id, Layer: 5, Mode: "encode", Op: "baseband_encode",
-		SpecSections: append(slices.Clone(bbSecs), tx.secs...),
+		SpecSections: append(append(slices.Clone(bbSecs), secTolerance), tx.secs...),
 		Description: "The implementation's transmitter baseband for the " + tx.id + " transmission (sample_rate is a preference; " +
 			"the adapter reports the rate it used). The harness passes it through the reference receiver (RRC matched filter, " +
-			"timing found by correlation with the expected symbols) and reports each measurement against the tolerances, " +
-			"which this project states because the spec gives none.",
+			"timing found by correlation with the expected symbols) and reports each measurement against the tolerances: " +
+			"symbol rate, deviation and polarity from spec 2.2.0 §1.5, the rest this project's.",
 		Tags:     []string{"baseband", "transmitter", tx.id},
 		Inputs:   in,
 		Expected: map[string]any{"symbols": tx.sym},

@@ -4,7 +4,7 @@
   "layer": 5,
   "mode": "decode",
   "op": "baseband_decode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "1.1 4-level Frequency-shift Keying Modulation",
     "1.2 Dibit, Symbol, and Frequency-shift",
@@ -13,7 +13,7 @@
     "2.10 BERT Mode",
     "2.10.1 BERT Frames"
   ],
-  "description": "Clean bert transmission as baseband at 24000 Hz (5 samples per symbol), RRC span 16 symbols, first symbol 0 of a symbol period after a sample. All within what spec 2.1.1 §1.3 allows; a receiver must decode it.",
+  "description": "Clean bert transmission as baseband at 24000 Hz (5 samples per symbol), RRC span 16 symbols, first symbol 0 of a symbol period after a sample. All within what spec 2.2.0 §1.3 allows; a receiver must decode it.",
   "tags": [
     "baseband",
     "bert"
@@ -57,7 +57,7 @@
     "first_symbol_centre_s": 0.0020833333333333333,
     "format": "raw little-endian float32, mono, instantaneous frequency deviation in Hz",
     "layer3_vector": "tx/encode/bert-4-frames",
-    "note": "Depends on the PRBS9 initial state: the spec says 'a state of 1' without saying which cell holds the 1. These vectors read it as cell 1 (the input end) = 1. See FINDINGS F-013.",
+    "note": "From the PRBS9 initial state recommended by spec 2.2.0 Appendix G.1: cell 1 set to 1, cells 2-9 set to 0 (first 32 bits 0x08C272AC).",
     "padding": "10 symbol periods of silence before and after",
     "symbol_phase": 0,
     "symbols": 1152

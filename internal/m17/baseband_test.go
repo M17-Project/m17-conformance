@@ -162,3 +162,52 @@ func near(name string, got, want, tol float64) string {
 }
 
 func ftoa(v float64) string { return strconv.FormatFloat(v, 'f', 4, 64) }
+
+// Spec 2.2.0 §1.3: "The magnitude response of the transmit and receive RRC
+// filters, normalized to its value at 0 Hz, shall deviate by no more than
+// 0.5 dB from the ideal RRC response (alpha = 0.5, 4800 symbols/s) at any
+// frequency from 0 to 2.4 kHz. From 4.8 kHz up to the Nyquist frequency,
+// the response shall be at least 40 dB below its value at 0 Hz." Checked
+// for every pulse the generator uses.
+func TestRRCResponseMask(t *testing.T) {
+	// The ideal RRC magnitude, relative to 0 Hz: the square root of the
+	// raised-cosine spectrum.
+	ideal := func(f float64) float64 {
+		T := 1.0 / SymbolRate
+		lo, hi := (1-RRCAlpha)/(2*T), (1+RRCAlpha)/(2*T)
+		switch {
+		case f <= lo:
+			return 1
+		case f >= hi:
+			return 0
+		}
+		return math.Sqrt(0.5 * (1 + math.Cos(math.Pi*T/RRCAlpha*(f-lo))))
+	}
+	for _, rate := range []int{48000, 24000} {
+		for _, span := range []int{8, 16} {
+			taps := NewPulse(rate, span).Taps()
+			resp := func(f float64) float64 {
+				var re, im float64
+				for n, h := range taps {
+					w := 2 * math.Pi * f * float64(n) / float64(rate)
+					re += h * math.Cos(w)
+					im -= h * math.Sin(w)
+				}
+				return math.Hypot(re, im)
+			}
+			h0 := resp(0)
+			worstPass, worstStop := 0.0, -1000.0
+			for f := 0.0; f <= 2400; f += 10 {
+				dev := math.Abs(20 * math.Log10(resp(f)/h0/ideal(f)))
+				worstPass = math.Max(worstPass, dev)
+			}
+			for f := 4800.0; f <= float64(rate)/2; f += 10 {
+				worstStop = math.Max(worstStop, 20*math.Log10(resp(f)/h0))
+			}
+			t.Logf("%d Hz, span %d (%d taps): passband %.3f dB, stopband %.1f dB", rate, span, len(taps), worstPass, worstStop)
+			if worstPass > 0.5 || worstStop > -40 {
+				t.Errorf("%d Hz, span %d: passband %.3f dB (max 0.5), stopband %.1f dB (max -40)", rate, span, worstPass, worstStop)
+			}
+		}
+	}
+}

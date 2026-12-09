@@ -4,7 +4,9 @@ Reference test vectors and a test harness for the M17 digital radio protocol.
 Any M17 implementation can use them to check that it encodes and decodes the
 RF layer the same way as every other implementation.
 
-- **Spec:** M17 2.1.1 (`spec/PIN`), https://spec.m17project.org
+- **Spec:** M17 2.2.0 (`spec/PIN`), https://spec.m17project.org. Vectors
+  follow the current pin only; the last vectors for 2.1.1 are at the tag
+  `spec-2.1.1`.
 - **Status:** Phase 1 (Layer 1 building blocks; Layer 2 LSF, stream frames,
   preambles and EoT). Packet and BERT frames, whole transmissions, decoder
   robustness and baseband samples follow in later phases.
@@ -148,9 +150,11 @@ Rules:
   otherwise a pass says nothing about your code.
 - Return as many stages as you can. Only the vector's `required` outputs must
   be present; the others are compared when given and help locate failures.
-- Extra output keys are ignored. A decoder that rejects its input can say so in
-  an extra key (for example `"rejected": "reason"`), which shows up in the
-  JSON report.
+- Extra output keys are ignored. An implementation that refuses its input
+  says so with `"rejected": "reason"`, which shows up in the JSON report.
+  Vectors whose input the spec says must be refused (for example a callsign
+  with a character outside the alphabet) expect `"rejected": true` and pass on
+  any non-empty reason.
 
 ### Values
 
@@ -166,8 +170,8 @@ Rules:
 | Op | Inputs | Outputs (stages, in order; **required** in bold) |
 | --- | --- | --- |
 | `crc16` | `data` bits | **`crc`** (16 bits) |
-| `callsign_encode` | `callsign` string | **`address`** (48 bits) |
-| `callsign_decode` | `address` (48 bits) | **`category`** (`reserved`, `standard`, `extended`, `broadcast`), **`callsign`** (standard addresses only, no trailing spaces) |
+| `callsign_encode` | `callsign` string | **`address`** (48 bits), or **`rejected`** for input the spec says to refuse |
+| `callsign_decode` | `address` (48 bits) | **`category`** (`reserved`, `standard`, `extended`, `broadcast`), **`callsign`** (Standard and hash addresses only, no trailing spaces; a hash address as `#` and its characters) |
 | `golay24_encode` | `data` (12 bits) | **`codeword`** (24 bits: data, 11 check bits, parity) |
 | `golay24_decode` | `codeword` (24 bits) | `data` (12 bits), `uncorrectable` (bool); which are required depends on the vector |
 | `conv_encode` | `type1` bits | **`type2`**: the encoder appends the 4 flush bits itself |
@@ -186,6 +190,7 @@ Rules:
 | `stream_encode` | `lsf` (240 bits), `lich_cnt` (0-5), `fn` (16 bits), `payload` (128 bits) | `lich` (48), `lich_encoded` (96), `type1` (144), `type2` (296), `type3` (272), `combined` (368), `type4`, `randomized`, **`frame`**, `symbols` |
 | `stream_decode` | `frame` (384 bits) | `lich_ok` (bool: every LICH Golay word decoded; required by `flag_error` vectors), `type4`, `combined`, `lich` (48), **`lich_cnt`**, **`lich_chunk`** (40), `type1` (144), **`fn`** (16), **`payload`** (128) |
 | `data_type_specifier` | `value` (int) | **`bytes`** |
+| `data_type_specifier_decode` | `bytes` (a specifier, perhaps followed by payload) | **`value`** (int), `length` (bytes in the specifier), or **`rejected`** for a byte sequence that does not follow the layout |
 | `prbs9` | `count` (int) | **`bits`**, starting from the initial state |
 | `sms_encode` | `text` string | **`data`**: Application Packet Data (specifier, text, NUL) without the CRC |
 | `packet_encode` | `data` (Application Packet Data) | `crc` (16), `contents` (list of 206-bit frame contents), **`frames`** (list of 384-bit frames) |
@@ -402,7 +407,7 @@ Projects with any licence must be able to use these vectors safely. So:
 
 1. **Written from the spec only.** The generator (`internal/m17`,
    `cmd/m17gen`) was written from the text, tables and equations of M17 spec
-   2.1.1 (commit `9ae2874d`). Every constant and algorithm carries a comment
+   2.1.1 (commit `9ae2874d`) and updated for 2.2.0 (commit `02ea095d`). Every constant and algorithm carries a comment
    naming its spec section, and every vector lists the sections it depends on.
 2. **No GPL code.** The spec's own code listings are GPLv2; none was copied or
    transliterated. No code from libm17, OpenRTX, Codec 2 or any other

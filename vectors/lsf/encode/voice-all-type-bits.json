@@ -4,7 +4,7 @@
   "layer": 2,
   "mode": "encode",
   "op": "lsf_encode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "2.5.1 Link Setup Data",
     "2.5.2 Link Setup Frame",
@@ -18,7 +18,7 @@
     "2.4 Synchronization Burst",
     "2.1 Frame",
     "3.2.2 Encryption Types",
-    "3.2.4 Digital Signatures"
+    "3.2.5 Digital Signatures"
   ],
   "description": "Voice+Data, AES-256, signed, CAN 15: every defined TYPE bit set except Packet/Stream reserved values. Fields to the 384-bit frame, with every intermediate stage.",
   "tags": [

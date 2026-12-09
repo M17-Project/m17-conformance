@@ -9,29 +9,30 @@ import (
 // what the receiver's frequency discriminator recovers. Samples are the
 // instantaneous frequency deviation in Hz.
 //
-// Spec 2.1.1 §1.1 "4-level Frequency-shift Keying Modulation": 4800
+// Spec 2.2.0 §1.1 "4-level Frequency-shift Keying Modulation": 4800
 // symbols/s, h = 1/3. §1.2 Table "Dibit Symbol Mapping to 4FSK Deviation":
 // +1 → +0.8 kHz, +3 → +2.4 kHz. §1.3 "4FSK Generation": impulses through a
 // root-raised-cosine filter, alpha = 0.5, before FM at the transmitter and
 // again after FM demodulation at the receiver; 10 samples per symbol
 // recommended; span at least 8 symbols.
 //
-// The spec does not give the filter gain or say where the table's
-// deviations are measured (FINDINGS.md F-017). Here the pulse g is
+// Spec 2.2.0 §1.3: "The deviations in Table [Dibit Symbol Mapping] are those
+// at the symbol centers after an ideal receive RRC filter." It does not give
+// the filter gain (FINDINGS.md F-017). Here the pulse g is
 // normalised so that, at s samples per symbol, sum(g_i^2) = s: the
 // transmitter's RRC followed by the receiver's RRC, scaled by 1/s, is a
 // raised cosine with peak 1, so the matched filter returns ±800 Hz and
 // ±2400 Hz at symbol centres, independent of the sample rate.
 const (
-	SymbolRate = 4800  // spec 2.1.1 §1.1
-	HzPerUnit  = 800.0 // spec 2.1.1 §1.2: symbol +1 is +0.8 kHz
-	RRCAlpha   = 0.5   // spec 2.1.1 §1.3
+	SymbolRate = 4800  // spec 2.2.0 §1.1
+	HzPerUnit  = 800.0 // spec 2.2.0 §1.2: symbol +1 is +0.8 kHz
+	RRCAlpha   = 0.5   // spec 2.2.0 §1.3
 )
 
 // rrc is the standard root-raised-cosine impulse response at t symbol
 // periods, unnormalised (the form whose square-root spectrum is the raised
-// cosine with roll-off a). Spec 2.1.1 §1.3 names the filter but not the
-// formula (F-018).
+// cosine with roll-off a). Spec 2.2.0 §1.3 bounds the filter's magnitude
+// response but gives no formula (F-018).
 func rrc(t, a float64) float64 {
 	switch {
 	case t == 0:

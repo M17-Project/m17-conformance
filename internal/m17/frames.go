@@ -3,7 +3,7 @@ package m17
 import "errors"
 
 // Type holds the LSF TYPE subfields.
-// Spec 2.1.1 §3.1.2 "TYPE", Table "LSF TYPE Layout". As a 16-bit value,
+// Spec 2.2.0 §3.1.2 "TYPE", Table "LSF TYPE Layout". As a 16-bit value,
 // MSB first:
 //
 //	bits 15..12 reserved, 11 Signed Stream, 10..7 CAN,
@@ -49,7 +49,7 @@ func UnpackType(v uint16) Type {
 }
 
 // LSD is the Link Setup Data: DST, SRC, TYPE, META (224 bits).
-// Spec 2.1.1 §2.5.1 "Link Setup Data".
+// Spec 2.2.0 §2.5.1 "Link Setup Data".
 type LSD struct {
 	Dst, Src uint64
 	Type     uint16
@@ -67,7 +67,7 @@ func (l LSD) Bytes() []byte {
 }
 
 // LSFBytes returns the 30-byte LSF: the LSD followed by its CRC, big-endian.
-// Spec 2.1.1 §2.5.2 "Link Setup Frame", §2.6 "CRC".
+// Spec 2.2.0 §2.5.2 "Link Setup Frame", §2.6 "CRC".
 func (l LSD) LSFBytes() []byte {
 	b := l.Bytes()
 	c := CRC16(b)
@@ -109,7 +109,7 @@ func finish(s *Stages, preInterleave []byte, sync uint16) {
 }
 
 // EncodeLSF runs the LSF through FEC and the physical layer.
-// Spec 2.1.1 §2.7 "LSF Contents ECC/FEC": 240 Type 1 bits + 4 flush bits,
+// Spec 2.2.0 §2.7 "LSF Contents ECC/FEC": 240 Type 1 bits + 4 flush bits,
 // rate 1/2 -> 488 Type 2, P1 -> 368 Type 3, interleave -> Type 4, randomize,
 // prepend LSF sync burst.
 func EncodeLSF(lsf []byte) Stages {
@@ -123,14 +123,14 @@ func EncodeLSF(lsf []byte) Stages {
 
 // LICH builds the 48-bit Link Information Channel for chunk cnt (0..5):
 // LSF bytes 5*cnt .. 5*cnt+4, then LICH_CNT in the top 3 bits of byte 5 with
-// the 5 reserved bits zero. Spec 2.1.1 §2.8.1, "Link Information Channel".
+// the 5 reserved bits zero. Spec 2.2.0 §2.8.1, "Link Information Channel".
 func LICH(lsf []byte, cnt int) []byte {
 	b := append(Clone(lsf[5*cnt:5*cnt+5]), byte(cnt)<<5)
 	return BytesToBits(b)
 }
 
 // GolayEncodeBits encodes a bit sequence 12 bits at a time, first 12 bits
-// first (spec 2.1.1 §2.8.1 "LICH Contents ECC/FEC").
+// first (spec 2.2.0 §2.8.1 "LICH Contents ECC/FEC").
 func GolayEncodeBits(in []byte) []byte {
 	var out []byte
 	for i := 0; i+12 <= len(in); i += 12 {
@@ -141,13 +141,13 @@ func GolayEncodeBits(in []byte) []byte {
 }
 
 // StreamContents returns the 144 Type 1 bits: FN (16) then STREAM (128).
-// Spec 2.1.1 §2.8.1 "Stream Contents".
+// Spec 2.2.0 §2.8.1 "Stream Contents".
 func StreamContents(fn uint16, payload []byte) []byte {
 	return Concat(UintToBits(uint64(fn), 16), BytesToBits(payload))
 }
 
 // EncodeStreamFrame builds a stream frame from the LSF, LICH counter, frame
-// number and 16-byte payload. Spec 2.1.1 §2.8.1: LICH -> 4x Golay(24,12) ->
+// number and 16-byte payload. Spec 2.2.0 §2.8.1: LICH -> 4x Golay(24,12) ->
 // 96 bits; contents + 4 flush -> 296 Type 2 -> P2 -> 272 Type 3; combine
 // LICH then contents; interleave; randomize; prepend stream sync burst.
 func EncodeStreamFrame(lsf []byte, lichCnt int, fn uint16, payload []byte) Stages {

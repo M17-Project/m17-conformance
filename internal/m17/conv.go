@@ -1,15 +1,15 @@
 package m17
 
 // Convolutional code, rate 1/2, constraint length K=5.
-// Spec 2.1.1 Appendix §C "Convolutional Encoder":
+// Spec 2.2.0 Appendix §C "Convolutional Encoder":
 //
 //	G1(D) = 1 + D^3 + D^4
 //	G2(D) = 1 + D + D^2 + D^4
 //
 // "The output from the encoder must be read alternately": G1 then G2 for each
-// input bit. The spec does not state the initial register contents or the
-// value of the 4 flush (tail) bits; this implementation uses zero for both
-// (see FINDINGS.md).
+// input bit. §C: "the encoder's shift register shall hold all zeros before
+// the first bit, and the 4 tail bits (called flush bits in the Data Link
+// Layer) shall be zero" (FINDINGS F-002).
 
 // FlushBits is the number of tail bits appended before encoding
 // (§2.7, §2.8.1, Appendix §C).
@@ -53,7 +53,7 @@ const Erased = 2
 // path (the number of bits the decoder changed).
 //
 // The decoder starts in state 0 and ends in state 0 (zero start state and
-// zero flush bits; see FINDINGS.md F-002). Ties are broken toward the lower
+// zero flush bits, spec 2.2.0 Appendix §C). Ties are broken toward the lower
 // predecessor state, so results are deterministic. Vectors only require an
 // exact output when ViterbiClosestPaths shows the closest path is unique.
 func ViterbiDecode(type2 []byte) (info []byte, distance int) {

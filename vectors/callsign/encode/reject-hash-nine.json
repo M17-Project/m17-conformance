@@ -1,39 +1,33 @@
 {
   "format": 1,
-  "id": "callsign/encode/only-space",
+  "id": "callsign/encode/reject-hash-nine",
   "layer": 1,
   "mode": "encode",
   "op": "callsign_encode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "A.1 The M17 alphabet",
-    "A.2 Callsign Encoding",
-    "A.3 Encoded Addresses"
+    "A.2 Callsign Encoding"
   ],
-  "description": "A callsign of only spaces encodes to address 0, which is reserved (Appendix A.2).",
+  "description": "Nine characters after #, more than eight: rejected (spec 2.2.0 Appendix A.2).",
   "tags": [
     "boundary",
     "callsign",
-    "spaces"
+    "hash",
+    "reject"
   ],
   "inputs": {
-    "callsign": " "
+    "callsign": "#ABCDEFGHI"
   },
   "expected": {
-    "address": {
-      "hex": "000000000000",
-      "bits": 48
-    }
+    "rejected": true
   },
   "stages": [
-    "address"
+    "rejected"
   ],
   "required": [
-    "address"
+    "rejected"
   ],
-  "annotations": {
-    "address_decimal": "0"
-  },
   "cross_checked_with": [
     {
       "implementation": "github.com/jancona/m17",
@@ -46,14 +40,6 @@
     {
       "implementation": "github.com/thombles/m17rt",
       "version": "m17core@3fde2966"
-    },
-    {
-      "implementation": "github.com/M17-Project/MMDVMHost",
-      "version": "c6d0a9f7"
-    },
-    {
-      "implementation": "github.com/OpenRTX/OpenRTX",
-      "version": "95f7c420"
     },
     {
       "implementation": "github.com/M17-Project/pyM17",

@@ -1,5 +1,5 @@
 {
-  "description": "Root-raised-cosine taps used by the generator (spec 2.1.1 §1.3, alpha 0.5), centred, normalised so that the sum of squares equals the samples per symbol: the transmitter's filter followed by the receiver's, scaled by 1/(samples per symbol), is a raised cosine with peak 1. Rounded to 12 decimals. See FINDINGS.md F-017 and F-018.",
+  "description": "Root-raised-cosine taps used by the generator (spec 2.2.0 §1.3, alpha 0.5), centred, normalised so that the sum of squares equals the samples per symbol: the transmitter's filter followed by the receiver's, scaled by 1/(samples per symbol), is a raised cosine with peak 1. Rounded to 12 decimals. Every table meets the magnitude response limits of spec 2.2.0 §1.3 (within 0.5 dB of the ideal RRC to 2.4 kHz, at least 40 dB down from 4.8 kHz). See FINDINGS.md F-017 and F-018.",
   "alpha": 0.5,
   "tables": [
     {

@@ -1,7 +1,7 @@
 # The M17 specification these vectors are generated from.
 # Change only with N1ADJ's agreement (see CLAUDE.md).
-version=2.1.1
+version=2.2.0
 repository=https://github.com/M17-Project/M17_spec
 branch=main
-commit=9ae2874d8bd44e2d32fae85f7650a23f6bcee5d3
+commit=02ea095dfb87112cf12aa0a24d6f20b8b8430719
 published=https://spec.m17project.org

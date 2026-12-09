@@ -4,11 +4,11 @@
   "layer": 1,
   "mode": "decode",
   "op": "callsign_decode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "A.3 Encoded Addresses"
   ],
-  "description": "Highest extended (application use) address. The spec leaves decoding of extended addresses to the developer, so the decoder's output is recorded, not judged.",
+  "description": "Highest extended (application use) address. The spec leaves decoding of Extended addresses other than hash addresses to the developer, so the decoder's output is recorded, not judged.",
   "tags": [
     "address-space",
     "callsign"
