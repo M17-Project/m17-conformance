@@ -2,7 +2,7 @@ package m17
 
 // CRC16 computes the M17 CRC: polynomial 0x5935, initial value 0xFFFF, no
 // input or output reflection and no final XOR.
-// Spec 2.1.1 §2.6 "CRC".
+// Spec 2.2.0 §2.6 "CRC".
 //
 // Written bit by bit from the polynomial definition, for clarity rather than
 // speed.

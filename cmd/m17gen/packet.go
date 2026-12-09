@@ -65,7 +65,7 @@ func smsCases() []smsCase {
 	}
 }
 
-// smsData: an SMS as Application Packet Data (spec 2.1.1 §3.3.2).
+// smsData: an SMS as Application Packet Data (spec 2.2.0 §3.3.2).
 func (g *generator) smsData() {
 	for _, c := range smsCases() {
 		d, err := m17.SMSPacketData(c.text)
@@ -119,7 +119,7 @@ func packetCases() []packetCase {
 	return cs
 }
 
-// packetFrames: Layer 2 packet frames (spec 2.1.1 §2.9, §2.9.1).
+// packetFrames: Layer 2 packet frames (spec 2.2.0 §2.9, §2.9.1).
 func (g *generator) packetFrames() {
 	secs := []string{secPacketMode, secPacket, secCRC, secConv, secPuncture, secInterleave, secRandomizer, secSync, secFrame}
 	for _, c := range packetCases() {
@@ -233,7 +233,7 @@ func (g *generator) prbs9() {
 	})
 }
 
-// bertFrames: BERT frames (spec 2.1.1 §2.10, §2.10.1).
+// bertFrames: BERT frames (spec 2.2.0 §2.10, §2.10.1).
 func (g *generator) bertFrames() {
 	secs := []string{secBERTMode, secBERT, secConv, secPuncture, secInterleave, secRandomizer, secSync, secFrame}
 	p := m17.NewPRBS9()

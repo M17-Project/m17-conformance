@@ -2,7 +2,7 @@ package m17
 
 import "fmt"
 
-// Transmissions. Spec 2.1.1 §1.4 "Transmission": a preamble, then one or more
+// Transmissions. Spec 2.2.0 §1.4 "Transmission": a preamble, then one or more
 // sync bursts each followed by a payload, then the EoT marker. Every frame
 // (sync burst + payload) is 384 bits, 192 symbols; so are the preamble and
 // the EoT marker.
@@ -11,7 +11,7 @@ import "fmt"
 const FrameSymbols = 192
 
 // StreamTransmission builds the symbols of a Stream Mode transmission:
-// preamble, LSF, one stream frame per payload, EoT. Spec 2.1.1 §2.8
+// preamble, LSF, one stream frame per payload, EoT. Spec 2.2.0 §2.8
 // "Stream Mode" and §2.8.1: FN counts from 0 and the last frame has the
 // end-of-stream bit (bit 15) set; LICH_CNT starts at 0 and counts modulo 6.
 // firstFN lets a transmission start at another frame number; the LICH
@@ -39,7 +39,7 @@ func StreamFramesSymbols(lsf []byte, payloads [][]byte, firstFN uint16, firstCnt
 }
 
 // PacketTransmission builds a Packet Mode transmission: preamble, LSF, the
-// packet frames, EoT. Spec 2.1.1 §2.9 "Packet Mode".
+// packet frames, EoT. Spec 2.2.0 §2.9 "Packet Mode".
 func PacketTransmission(lsf, data []byte) ([]int, error) {
 	frames, err := PacketContents(data)
 	if err != nil {
@@ -54,7 +54,7 @@ func PacketTransmission(lsf, data []byte) ([]int, error) {
 }
 
 // BERTTransmission builds a BERT Mode transmission: the BERT preamble,
-// n BERT frames from a PRBS9 in its initial state, EoT. Spec 2.1.1 §2.10
+// n BERT frames from a PRBS9 in its initial state, EoT. Spec 2.2.0 §2.10
 // "BERT Mode" (no LSF) and §2.10.1 (the generator is not reset between
 // frames).
 func BERTTransmission(n int) []int {

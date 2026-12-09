@@ -4,13 +4,13 @@
 //
 // Bit sequences are []byte slices holding one bit (0 or 1) per element, in
 // transmission order. The spec sends the most significant bit first
-// (spec 2.1.1 §2.3 "Modes", NOTE on big-endian order; §1.2 "Dibit, Symbol, and Frequency-shift").
+// (spec 2.2.0 §2.3 "Modes", NOTE on big-endian order; §1.2 "Dibit, Symbol, and Frequency-shift").
 package m17
 
 import "fmt"
 
 // SpecVersion is the version of the M17 specification this package follows.
-const SpecVersion = "2.1.1"
+const SpecVersion = "2.2.0"
 
 // BytesToBits unpacks bytes into bits, most significant bit first.
 func BytesToBits(b []byte) []byte {

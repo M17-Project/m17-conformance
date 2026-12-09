@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Spec 2.1.1 §2.6, Table "CRC Test Vectors".
+// Spec 2.2.0 §2.6, Table "CRC Test Vectors".
 func TestCRCPublishedValues(t *testing.T) {
 	all := make([]byte, 256)
 	for i := range all {

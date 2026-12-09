@@ -31,12 +31,12 @@ func (p *PRBS9) Bits(n int) []byte {
 	return out
 }
 
-// BERTBits is the number of PRBS9 bits in one BERT frame. Spec 2.1.1
+// BERTBits is the number of PRBS9 bits in one BERT frame. Spec 2.2.0
 // §2.10.1 "BERT Contents".
 const BERTBits = 197
 
 // EncodeBERTFrame runs 197 Type 1 bits through FEC and the physical layer.
-// Spec 2.1.1 §2.10.1 "BERT Contents ECC/FEC": 197 + 4 flush bits, rate 1/2
+// Spec 2.2.0 §2.10.1 "BERT Contents ECC/FEC": 197 + 4 flush bits, rate 1/2
 // -> 402 Type 2, P2 -> 369 bits of which the last is discarded -> 368 Type 3,
 // interleave, randomize, prepend the BERT sync burst.
 func EncodeBERTFrame(type1 []byte) Stages {

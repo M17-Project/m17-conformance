@@ -4,7 +4,9 @@ Reference test vectors and a test harness for the M17 digital radio protocol.
 Any M17 implementation can use them to check that it encodes and decodes the
 RF layer the same way as every other implementation.
 
-- **Spec:** M17 2.1.1 (`spec/PIN`), https://spec.m17project.org
+- **Spec:** M17 2.2.0 (`spec/PIN`), https://spec.m17project.org. Vectors
+  follow the current pin only; the last vectors for 2.1.1 are at the tag
+  `spec-2.1.1`.
 - **Status:** Phase 1 (Layer 1 building blocks; Layer 2 LSF, stream frames,
   preambles and EoT). Packet and BERT frames, whole transmissions, decoder
   robustness and baseband samples follow in later phases.
@@ -402,7 +404,7 @@ Projects with any licence must be able to use these vectors safely. So:
 
 1. **Written from the spec only.** The generator (`internal/m17`,
    `cmd/m17gen`) was written from the text, tables and equations of M17 spec
-   2.1.1 (commit `9ae2874d`). Every constant and algorithm carries a comment
+   2.1.1 (commit `9ae2874d`) and updated for 2.2.0 (commit `02ea095d`). Every constant and algorithm carries a comment
    naming its spec section, and every vector lists the sections it depends on.
 2. **No GPL code.** The spec's own code listings are GPLv2; none was copied or
    transliterated. No code from libm17, OpenRTX, Codec 2 or any other

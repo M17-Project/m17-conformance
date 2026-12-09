@@ -4,7 +4,7 @@
   "layer": 5,
   "mode": "encode",
   "op": "baseband_encode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "1.1 4-level Frequency-shift Keying Modulation",
     "1.2 Dibit, Symbol, and Frequency-shift",

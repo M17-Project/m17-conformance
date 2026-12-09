@@ -4,7 +4,7 @@
   "layer": 3,
   "mode": "encode",
   "op": "tx_encode",
-  "spec_version": "2.1.1",
+  "spec_version": "2.2.0",
   "spec_sections": [
     "2.10 BERT Mode",
     "2.10.1 BERT Frames",

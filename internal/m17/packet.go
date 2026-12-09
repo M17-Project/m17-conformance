@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// Packet Mode limits. Spec 2.1.1 §2.9 "Packet Mode": up to 823 bytes of
+// Packet Mode limits. Spec 2.2.0 §2.9 "Packet Mode": up to 823 bytes of
 // Application Packet Data plus a 2-byte CRC, 25 to 825 (33 x 25) bytes in
 // 1 to 33 Packet Frames.
 const (
@@ -33,7 +33,7 @@ func EncodeDataTypeSpecifier(v uint32) ([]byte, error) {
 	return nil, fmt.Errorf("data type specifier %d is not below 2^21", v)
 }
 
-// Packet protocol identifiers. Spec 2.1.1 §3.3.2, Table "Reserved Packet
+// Packet protocol identifiers. Spec 2.2.0 §3.3.2, Table "Reserved Packet
 // Protocol Identifiers".
 const (
 	ProtocolRAW     = 0x00
@@ -46,7 +46,7 @@ const (
 )
 
 // SMSPacketData returns the Application Packet Data for an SMS: the data type
-// specifier 0x05, the UTF-8 text, and a terminating null byte. Spec 2.1.1
+// specifier 0x05, the UTF-8 text, and a terminating null byte. Spec 2.2.0
 // §3.3.2 (SMS: "null-terminated, UTF-8 encoded string") and §2.9.1 (the CRC
 // covers "the terminating null-byte in the case of text").
 func SMSPacketData(text string) ([]byte, error) {
@@ -59,14 +59,14 @@ func SMSPacketData(text string) ([]byte, error) {
 }
 
 // SinglePacket appends the CRC (big-endian) to the Application Packet Data.
-// Spec 2.1.1 §2.9 Table "Single Packet", §2.6 "CRC".
+// Spec 2.2.0 §2.9 Table "Single Packet", §2.6 "CRC".
 func SinglePacket(data []byte) []byte {
 	c := CRC16(data)
 	return append(Clone(data), byte(c>>8), byte(c))
 }
 
 // PacketMetadata returns the 6-bit packet metadata: the EOF bit then the
-// 5-bit Packet Frame/Byte Counter. Spec 2.1.1 §2.9.1, Table "Packet Layout"
+// 5-bit Packet Frame/Byte Counter. Spec 2.2.0 §2.9.1, Table "Packet Layout"
 // (byte 25, bits 7..2).
 func PacketMetadata(eof bool, counter int) []byte {
 	v := uint64(counter & 0x1F)
@@ -77,7 +77,7 @@ func PacketMetadata(eof bool, counter int) []byte {
 }
 
 // PacketContents splits the Application Packet Data into the 206-bit Type 1
-// contents of each Packet Frame. Spec 2.1.1 §2.9.1 "Packet Contents": the
+// contents of each Packet Frame. Spec 2.2.0 §2.9.1 "Packet Contents": the
 // data with its CRC is cut into 25-byte chunks; the last chunk is padded with
 // null bytes; every frame but the last carries EOF = 0 and the frame counter
 // (from 0); the last carries EOF = 1 and its number of valid bytes (1..25).
@@ -103,7 +103,7 @@ func PacketContents(data []byte) ([][]byte, error) {
 }
 
 // EncodePacketFrame runs 206 Type 1 bits through FEC and the physical layer.
-// Spec 2.1.1 §2.9.1 "Packet Contents ECC/FEC": 206 + 4 flush bits, rate 1/2
+// Spec 2.2.0 §2.9.1 "Packet Contents ECC/FEC": 206 + 4 flush bits, rate 1/2
 // -> 420 Type 2, P3 -> 368 Type 3, interleave, randomize, prepend the Packet
 // sync burst.
 func EncodePacketFrame(type1 []byte) Stages {
@@ -149,7 +149,7 @@ var (
 )
 
 // ReassemblePacket joins decoded packet frames into the Application Packet
-// Data and checks the CRC. Spec 2.1.1 §2.9.1 and §2.9.2 "Packet
+// Data and checks the CRC. Spec 2.2.0 §2.9.1 and §2.9.2 "Packet
 // Superframes". It returns the data without its CRC, whether the CRC is
 // valid, and an error if the frames do not form a complete packet.
 func ReassemblePacket(frames []DecodedPacketFrame) (data []byte, crcOK bool, err error) {
