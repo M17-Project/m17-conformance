@@ -1232,5 +1232,18 @@
     },
     "type_value": "0x0065"
   },
-  "cross_checked_with": []
+  "cross_checked_with": [
+    {
+      "implementation": "github.com/jancona/m17",
+      "version": "v0.10.6"
+    },
+    {
+      "implementation": "github.com/OpenRTX/OpenRTX",
+      "version": "95f7c420"
+    },
+    {
+      "implementation": "github.com/M17-Project/pyM17",
+      "version": "0.3.1+3c00348"
+    }
+  ]
 }
