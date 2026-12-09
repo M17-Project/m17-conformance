@@ -389,7 +389,7 @@ Found while reading; these areas get vectors in Phase 2.
   this.
 - **Next step (N1ADJ, 2026-12-03):** fix it in the library, moving
   callsign-shape checks to the gateway and apps where they belong. Prompt:
-  `investigations/F-101-callsign.md`.
+  `investigations/F-101-callsign.md` (removed 2026-12-09; in the history).
 - **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #30, commits `5cc1e18`,
   `b884188`).** `EncodeCallsign` keeps its name and encodes any string of up
   to 9 alphabet characters after uppercasing, plus `@ALL` and the `#` room
@@ -616,7 +616,8 @@ Found while reading; these areas get vectors in Phase 2.
   imported without the workaround.
 - **Decided (N1ADJ, 2026-12-07):** give the fork its own module path,
   `github.com/jancona/alsa`, depend on that, and remove the `replace`.
-  Prompt: `investigations/F-108-109-modem.md`.
+  Prompt: `investigations/F-108-109-modem.md` (removed 2026-12-09; in the
+  history).
 - **Fixed in v0.10.6 (`a484597`, 2026-12-07; PR #30, commit `6107ea2`).**
   The fork has its own module path, `github.com/jancona/alsa` v0.1.0, and the
   library requires it with no `replace`. The adapter's copy of the `replace`
@@ -738,7 +739,8 @@ Found while reading; these areas get vectors in Phase 2.
 - **Decision (N1ADJ, 2026-12-04):** the adapter maps a result above `0xFFF`
   to `uncorrectable: true` and `lich_cnt > 5` to `lich_ok: false`, from
   observed behaviour. N1ADJ asked SP5WWP to document the values
-  (`investigations/F-204-libm17-doc-request.md`). If the documentation says
+  (`investigations/F-204-libm17-doc-request.md`, removed 2026-12-09; in the
+  history). If the documentation says
   otherwise, change the adapter and re-run.
 - **After mapping:** 11 of the 13 vectors pass. The other two,
   `golay/decode/fff-4err-1` and `-2`, are F-206.
@@ -779,8 +781,8 @@ Found while reading; these areas get vectors in Phase 2.
 - Cause not investigated (source not read). The pattern suggests the
   uncorrectable check and the top four data bits interact, but that is a
   guess from outside.
-- **Reported:** `investigations/F-206-libm17-golay-report.md`, sent to
-  SP5WWP by N1ADJ.
+- **Reported:** `investigations/F-206-libm17-golay-report.md` (removed
+  2026-12-09; in the history), sent to SP5WWP by N1ADJ.
 - **Fixed in `6da6f3d` (libm17 1.4.4):** the same exhaustive check flags all
   43,524,096 four-error patterns and still corrects every 0-3 error pattern.
   Both `fff-4err` vectors pass.

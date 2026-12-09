@@ -245,20 +245,11 @@ Stop for review with N1ADJ at the end of each phase.
    and move to the M17-Project organization at the first release. Keep paths, module names and
    links easy to change; avoid hard-coding the owner where you can.
    *Done (2026-12-09): the repo is `M17-Project/m17-conformance` and the Go
-   module path is `github.com/M17-Project/m17-conformance`; see
-   `investigations/move-to-m17-project.md`.*
+   module path is `github.com/M17-Project/m17-conformance`. The plan,
+   `investigations/move-to-m17-project.md`, was removed when done and is in
+   the history.*
 2. **Licences:** CC0 for vector data, MIT for generator and harness code.
 3. **Target spec:** the current released specification. Work on 2.x is under
    way; its additions go in the optional V2.x profile until released.
 4. **libm17 cross-checking:** allowed, under rule 4: run it as a separate
    program, never read its source. Record this in the provenance section.
-5. **Reviewers of `FINDINGS.md` before it goes public:** N1ADJ first, then
-   likely SP5WWP, IU2KWO, and Ryan (turnrye) from OpenRTX. Do not publish
-   findings or open issues on other projects without N1ADJ's approval.
-
-## 12. Open questions
-
-1. Deferred: whether to invite outside implementers (for example the
-   RadioFoundry M17 efforts) to run the harness before the first release.
-   N1ADJ will decide when Phase 2 is done. Until then, the harness is used
-   only with the reference adapters.

@@ -1,7 +1,7 @@
 # Findings
 
-**Not public.** N1ADJ reviews this file before anyone else sees it
-(REQUIREMENTS.md §11.5). Do not open issues on other projects from it.
+**Not public.** N1ADJ reviews this file before anyone else sees it. Do not
+open issues on other projects from it.
 
 Spec: M17 2.2.0, `M17_spec` commit `02ea095d`, from 2026-12-09; before
 that 2.1.1, `9ae2874d`. Section numbers are those of the built PDF of the
@@ -306,7 +306,8 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
 - **Standalone repro (2026-12-05):** `FrameEncoder` and `FrameDecoder`
   alone, with a stream frame corrupted after its sync word, show the same
   thing: `STREAM` returned, previous frame repeated. Report drafted in
-  `investigations/F-305-openrtx-report.md` for N1ADJ to send.
+  `investigations/F-305-openrtx-report.md` for N1ADJ to send (removed
+  2026-12-09; in the history).
 
 ## F-306: OpenRTX `@`, `#` and Extended addresses
 
