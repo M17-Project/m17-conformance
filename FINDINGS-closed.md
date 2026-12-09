@@ -366,7 +366,7 @@ Found while reading; these areas get vectors in Phase 2.
 - **Vectors:** none until the PR is merged and the spec re-pinned. Then:
   hash encodes and decodes, the rejections above, and hash addresses as
   source addresses.
-- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.2 and A.3 specify `@ALL` and hash addresses. How each implementation differs is now F-111 (go-m17), F-207 (libm17), F-306 (OpenRTX), F-403 (pyM17), F-502 (m17rt) and F-607 (MMDVMHost).
+- **Closed (2026-12-09):** fixed in spec 2.2.0 (M17_spec PR 185, merge `02ea095`): spec 2.2.0 A.2 and A.3 specify `@ALL` and hash addresses. How each implementation differs is now F-111 (go-m17), F-306 (OpenRTX), F-502 (m17rt) and F-607 (MMDVMHost). libm17 1.4.5 and pyM17 0.3.2 follow 2.2.0.
 
 ## F-101: go-m17 `EncodeCallsign` rejects strings the spec encodes
 

@@ -40,7 +40,7 @@ run-go: harness
 ## tree). The source is unpacked in bin/libm17-src, built, and deleted; only
 ## libm17.a and the public header m17.h are kept, in bin/libm17/<commit>/.
 LIBM17_SRC ?= $(HOME)/projects/libm17
-LIBM17_REV ?= HEAD
+LIBM17_REV ?= c749bb409c624baf3c189156c1c930630e981db1
 LIBM17_COMMIT = $(shell git -C $(LIBM17_SRC) rev-parse --short=7 $(LIBM17_REV))
 LIBM17_DIR = $(BIN)/libm17/$(LIBM17_COMMIT)
 LIBM17_TMP = $(BIN)/libm17-src
@@ -72,7 +72,7 @@ run-libm17: harness adapter-libm17
 ## bin/openrtx/<commit>/src and compiled, unread, into libopenrtx-m17.a; the
 ## unpacked tree stays because the adapter's shim includes its headers.
 OPENRTX_SRC ?= $(HOME)/projects/openrtx/OpenRTX
-OPENRTX_REV ?= 95f7c420e4ee274872951dbd51c275cd1917762c
+OPENRTX_REV ?= 571f2d84ded0f916d08976d98deb7c60d70d5fd1
 OPENRTX_COMMIT = $(shell git -C $(OPENRTX_SRC) rev-parse --short=8 $(OPENRTX_REV))
 OPENRTX_DIR = $(CURDIR)/$(BIN)/openrtx/$(OPENRTX_COMMIT)
 OPENRTX_INC = -I$(OPENRTX_DIR)/src/openrtx/include -I$(OPENRTX_DIR)/src/platform \
@@ -106,7 +106,7 @@ run-openrtx: harness adapter-openrtx
 ## working tree, which may hold other changes) into a venv, and write
 ## bin/adapter-pym17, which runs the AGPL adapter with that venv's Python.
 PYM17_SRC ?= $(HOME)/projects/pyM17
-PYM17_REV ?= 3c00348a3c6a0950aabf1b49f9253c31f59d6fe1
+PYM17_REV ?= aefb444ced33b7b6d89fe756ca2478b0be277211
 PYM17_COMMIT = $(shell git -C $(PYM17_SRC) rev-parse --short=8 $(PYM17_REV))
 PYM17_DIR = $(CURDIR)/$(BIN)/pym17/$(PYM17_COMMIT)
 PYTHON3 ?= python3

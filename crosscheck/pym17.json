@@ -23,6 +23,7 @@
     "callsign/decode/published-n0call",
     "callsign/decode/published-w1aw",
     "callsign/decode/reflector-module",
+    "callsign/decode/reserved-40-9",
     "callsign/decode/reserved-zero",
     "callsign/decode/shortest-a",
     "callsign/decode/ssid-style",
@@ -36,6 +37,7 @@
     "callsign/encode/alphabet-punct",
     "callsign/encode/alphabet-s-z-0",
     "callsign/encode/broadcast-all",
+    "callsign/encode/broadcast-all-lowercase",
     "callsign/encode/echo",
     "callsign/encode/embedded-space",
     "callsign/encode/hash-abc",
@@ -49,7 +51,17 @@
     "callsign/encode/published-n0call",
     "callsign/encode/published-w1aw",
     "callsign/encode/reflector-module",
+    "callsign/encode/reject-all-suffix",
+    "callsign/encode/reject-empty",
+    "callsign/encode/reject-hash-empty",
+    "callsign/encode/reject-hash-hash",
+    "callsign/encode/reject-hash-invalid",
     "callsign/encode/reject-hash-nine",
+    "callsign/encode/reject-hash-space",
+    "callsign/encode/reject-invalid-char",
+    "callsign/encode/reject-invalid-middle",
+    "callsign/encode/reject-nine-spaces",
+    "callsign/encode/reject-only-space",
     "callsign/encode/reject-ten-chars",
     "callsign/encode/shortest-a",
     "callsign/encode/ssid-style",
@@ -401,5 +413,5 @@
     "viterbi/stream-isolated-4",
     "viterbi/stream-isolated-8"
   ],
-  "version": "0.3.1+3c00348"
+  "version": "0.3.2+aefb444"
 }

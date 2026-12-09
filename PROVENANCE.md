@@ -12,8 +12,8 @@ another implementation is run.
 | M17 specification 2.2.0, `M17-Project/M17_spec` commit `02ea095dfb87112cf12aa0a24d6f20b8b8430719` (`spec/PIN` from 2026-12-09) | GFDL 1.3 (text), GPLv2 (code listings) | The 2.2.0 changes to constants, algorithms and expected values | As for 2.1.1. The changes came from M17_spec PR 185, written by N1ADJ with Claude from this project's findings and reviewed by SP5WWP; the generator follows the merged text, not the drafts |
 | `REQUIREMENTS.md` | Project document | What to cover | Its numbers were treated as hints, never as values |
 | `github.com/jancona/m17` v0.10.3 (commit `8059410`), then v0.10.4 (`ce1aa7b`) | Apache-2.0 | Reference adapter `adapters/go-m17` only | Source read to write the adapter, **after** the generator was committed; run as a separate program |
-| libm17 (`M17-Project/libm17`) commit `5b3ea2f` (local clone), then upstream `master` `49c3010` (fetched into the clone 2026-12-03) | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
-| pyM17 (`M17-Project/pyM17`) commit `3d9e47e4` (pyM17 0.3.0), cloned 2026-12-05, then `3c00348a` (0.3.1, fetched 2026-12-06; nothing re-read, only run) | AGPL-3.0 | `adapters/pym17` only (AGPL, own `LICENSE`) | `README.md` and `python -m pydoc` output for the public modules (signatures, docstrings, constants) read; no `.py` file, test, example or tool opened. Installed from `git archive` of the commit into a venv (`make adapter-pym17`); run only by the adapter |
+| libm17 (`M17-Project/libm17`) commit `5b3ea2f` (local clone), then upstream `master` `49c3010` (fetched into the clone 2026-12-03), `6da6f3d` and `c749bb4` (1.4.5, 2026-12-09) | GPL-2.0-or-later | `adapters/libm17` only (GPL, own module) | `README.md` and the public header `m17.h` read for signatures; no `.c` file, internal header, test or example opened. Built from the commit with `git archive` (`make libm17`), linked only by the adapter |
+| pyM17 (`M17-Project/pyM17`) commit `3d9e47e4` (pyM17 0.3.0), cloned 2026-12-05, then `3c00348a` (0.3.1, fetched 2026-12-06) and `aefb444c` (0.3.2, fetched 2026-12-09); nothing re-read, only run | AGPL-3.0 | `adapters/pym17` only (AGPL, own `LICENSE`) | `README.md` and `python -m pydoc` output for the public modules (signatures, docstrings, constants) read; no `.py` file, test, example or tool opened. Installed from `git archive` of the commit into a venv (`make adapter-pym17`); run only by the adapter |
 | MMDVMHost (`M17-Project/MMDVMHost`) commit `c6d0a9f7`, in N1ADJ's clone `~/projects/m17-MMDVM-workspace/MMDVMHost` (updated by N1ADJ 2026-12-07) | GPLv2 (some files version 2 only) | `adapters/mmdvmhost` only (GPL-2.0-only, own `LICENSE`) | With `git show c6d0a9f7:<path>`: `README.md`, `M17CRC.h`, `Golay24128.h`, `M17Utils.h`, `M17Convolution.h`, `Defines.h`, `M17Defines.h`, `M17Control.h`, `M17Network.h` and `M17LSF.h` read. No `.cpp` file, other header or file of the working tree opened. Unpacked with `git archive` into `bin/mmdvmhost/`, compiled unread in the bookworm VM (`adapters/mmdvmhost/build.sh`); run only by the adapter |
 | m17rt (`thombles/m17rt`) commit `3fde2966`, cloned 2026-12-05 | MIT | `adapters/m17rt` only | `README.TXT`, `m17core/README.md`, `m17app/README.md`, the workspace `Cargo.toml` and the `cargo doc` pages of `m17core` (signatures and doc comments; the generated source pages not opened) read; no `.rs` file opened. Fetched by Cargo at that `rev` |
 
@@ -149,22 +149,28 @@ No listing text was copied or transliterated into this repository.
 | `github.com/jancona/m17` | v0.10.3 | `adapters/go-m17` (separate executable, JSON over stdin/stdout) | 604 pass, 24 fail, 12 skip, 9 info of 649 | First run; disagreements in `FINDINGS.md` |
 | `github.com/jancona/m17` | v0.10.3 | same | 603 pass, 21 fail, 12 skip, 11 info of 647 | After N1ADJ's decisions on F-001, F-004, F-007 (generator changes made on spec grounds and recorded in `FINDINGS.md`, not to make the library pass). Superseded |
 | `github.com/jancona/m17` | v0.10.4 | same | 613 pass, 11 fail (all F-101), 12 skip, 11 info of 647 | F-102 and F-103 fixes released. Superseded by Phase 2 |
-| `github.com/jancona/m17` | v0.10.4 | same, adapter extended to packets and transmissions | 729 pass, 13 fail (F-101 ×11, F-104 ×2), 58 skip, 17 info of 817 | Phase 2. `crosscheck/go-m17.json` |
+| `github.com/jancona/m17` | v0.10.4 | same, adapter extended to packets and transmissions | 729 pass, 13 fail (F-101 ×11, F-104 ×2), 58 skip, 17 info of 817 | Phase 2. Superseded |
 | libm17 | `1.0.9+5b3ea2f` | `adapters/libm17` (cgo, static `libm17.a`, separate executable) | 637 pass, 15 fail, 42 error, 112 skip, 11 info of 817 | F-201..F-204. Superseded |
 | libm17 | `1.4.3+49c3010` | same | 681 pass, 13 fail (F-204), 0 error, 112 skip, 11 info of 817 | F-201..F-203 and F-205 fixed upstream. Superseded |
 | libm17 | `1.4.3+49c3010` | same, adapter maps the F-204 sentinels | 692 pass, 2 fail (F-206), 0 error, 112 skip, 11 info of 817 | Superseded |
-| libm17 | `1.4.4+6da6f3d` | same, adapter uses the documented constants | 694 pass, 0 fail, 0 error, 112 skip, 11 info of 817 | `crosscheck/libm17.json` |
-| OpenRTX | `95f7c420` | `adapters/openrtx` (cgo, M17 sources built from `git archive`, separate executable); baseband input at 4 s16 per Hz | 298 pass, 3 fail (F-305), 0 error, 629 skip, 10 info of 940 | Phase 3. `crosscheck/openrtx.json` |
-| `github.com/jancona/m17` | v0.10.5 | `adapters/go-m17`, now with Layer 5 through the library's baseband API (`replace` for its alsa fork, F-108) | 826 pass, 24 fail (F-101 ×11, F-104 ×2, F-021/F-110 ×11), 0 error, 71 skip, 19 info of 940 | Phase 3. `crosscheck/go-m17.json` |
-| `github.com/jancona/m17` | v0.10.5 | same, after F-021 (`no_wrong_data` for interop vectors) | 837 pass, 13 fail (F-101 ×11, F-104 ×2), 0 error, 71 skip, 19 info of 940 | `crosscheck/go-m17.json` |
-| OpenRTX | `95f7c420` | same, after F-021 | 297 pass, 4 fail (F-305), 0 error, 629 skip, 10 info of 940 | `crosscheck/openrtx.json` |
-| libm17 | `1.4.4+6da6f3d` | same, after F-021 (no Layer 5) | 694 pass, 0 fail, 0 error, 235 skip, 11 info of 940 | `crosscheck/libm17.json` |
+| libm17 | `1.4.4+6da6f3d` | same, adapter uses the documented constants | 694 pass, 0 fail, 0 error, 112 skip, 11 info of 817 | Superseded |
+| OpenRTX | `95f7c420` | `adapters/openrtx` (cgo, M17 sources built from `git archive`, separate executable); baseband input at 4 s16 per Hz | 298 pass, 3 fail (F-305), 0 error, 629 skip, 10 info of 940 | Phase 3. Superseded |
+| `github.com/jancona/m17` | v0.10.5 | `adapters/go-m17`, now with Layer 5 through the library's baseband API (`replace` for its alsa fork, F-108) | 826 pass, 24 fail (F-101 ×11, F-104 ×2, F-021/F-110 ×11), 0 error, 71 skip, 19 info of 940 | Phase 3. Superseded |
+| `github.com/jancona/m17` | v0.10.5 | same, after F-021 (`no_wrong_data` for interop vectors) | 837 pass, 13 fail (F-101 ×11, F-104 ×2), 0 error, 71 skip, 19 info of 940 | Superseded |
+| OpenRTX | `95f7c420` | same, after F-021 | 297 pass, 4 fail (F-305), 0 error, 629 skip, 10 info of 940 | Superseded |
+| libm17 | `1.4.4+6da6f3d` | same, after F-021 (no Layer 5) | 694 pass, 0 fail, 0 error, 235 skip, 11 info of 940 | Superseded |
 | pyM17 | `0.3.0+3d9e47e` | `adapters/pym17` (Python, separate executable via `bin/adapter-pym17`) | 385 pass, 8 fail (F-401 ×2, F-402 ×6), 0 error, 528 skip, 19 info of 940 | Superseded |
-| pyM17 | `0.3.1+3c00348` | same | 387 pass, 6 fail (F-402), 0 error, 528 skip, 19 info of 940 | F-401 fixed upstream. `crosscheck/pym17.json` |
-| m17rt | `m17core@3fde2966` | `adapters/m17rt` (Rust, separate executable); baseband input at 3739/800 s16 per Hz | 120 pass, 0 fail, 0 error, 816 skip, 4 info of 940 | `crosscheck/m17rt.json` |
+| pyM17 | `0.3.1+3c00348` | same | 387 pass, 6 fail (F-402), 0 error, 528 skip, 19 info of 940 | F-401 fixed upstream. Superseded |
+| m17rt | `m17core@3fde2966` | `adapters/m17rt` (Rust, separate executable); baseband input at 3739/800 s16 per Hz | 120 pass, 0 fail, 0 error, 816 skip, 4 info of 940 | Superseded |
 | MMDVMHost | `c6d0a9f7` | `adapters/mmdvmhost` (cgo, built and run in the bookworm VM over ssh); Layer 1 units only | 134 pass, 4 fail (F-601 ×3, F-602), 0 error, 791 skip, 11 info of 940 | Superseded |
-| MMDVMHost | `c6d0a9f7` | same, plus Layer 2 encoding through `CM17Control` and `CM17Network` | 182 pass, 6 fail (F-601 ×3, F-602, F-603 ×2), 0 error, 741 skip, 11 info of 940 | `crosscheck/mmdvmhost.json` |
-| `github.com/jancona/m17` | v0.10.6 | `adapters/go-m17`, no `replace` (F-108); packet data split with the library's `DecodePacketType` | 850 pass, 0 fail, 0 error, 71 skip, 19 info of 940 | F-101, F-104, F-106, F-108, F-109, F-110 fixed. `crosscheck/go-m17.json` |
+| MMDVMHost | `c6d0a9f7` | same, plus Layer 2 encoding through `CM17Control` and `CM17Network` | 182 pass, 6 fail (F-601 ×3, F-602, F-603 ×2), 0 error, 741 skip, 11 info of 940 | Superseded |
+| `github.com/jancona/m17` | v0.10.6 | `adapters/go-m17`, no `replace` (F-108); packet data split with the library's `DecodePacketType` | 850 pass, 0 fail, 0 error, 71 skip, 19 info of 940 | F-101, F-104, F-106, F-108, F-109, F-110 fixed. Superseded |
+| `github.com/jancona/m17` | v0.10.6 | same; spec 2.2.0 vectors | 869 pass, 6 fail (F-111 ×5, F-112), 0 error, 95 skip, 16 info of 986 | `crosscheck/go-m17.json` |
+| libm17 | `1.4.5+c749bb4` | same; spec 2.2.0 vectors | 716 pass, 0 fail, 0 error, 259 skip, 11 info of 986 | `crosscheck/libm17.json` |
+| pyM17 | `0.3.2+aefb444` | same; spec 2.2.0 vectors | 411 pass, 7 fail (F-402 ×6, F-404), 0 error, 552 skip, 16 info of 986 | `crosscheck/pym17.json` |
+| m17rt | `m17core@3fde2966` | same; spec 2.2.0 vectors | 122 pass, 20 fail (F-502), 0 error, 840 skip, 4 info of 986 | `crosscheck/m17rt.json` |
+| OpenRTX | `571f2d84` (0.5.0) | same; spec 2.2.0 vectors | 298 pass, 28 fail (F-305 ×4, F-306 ×23, F-307), 0 error, 653 skip, 7 info of 986 | `crosscheck/openrtx.json` |
+| MMDVMHost | `c6d0a9f7` | same; spec 2.2.0 vectors | 187 pass, 23 fail (F-601 ×3, F-602, F-603 ×2, F-607 ×17), 0 error, 765 skip, 11 info of 986 | `crosscheck/mmdvmhost.json` |
 
 ## Later changes
 
@@ -294,3 +300,13 @@ No listing text was copied or transliterated into this repository.
   - The probes also found F-603 to F-605 and that `CM17Control` refuses
     packet frames without an LSF.
 
+- **Latest versions for spec 2.2.0 (2026-12-09).** Before re-running
+  against the 2.2.0 vectors, the newest upstream commit of each
+  implementation was checked with `git ls-remote`. go-m17 (v0.10.6), m17rt
+  (`3fde2966`) and MMDVMHost (`c6d0a9f7`) were current. libm17 (1.4.5,
+  `c749bb4`), OpenRTX (0.5.0, `571f2d84`) and pyM17 (0.3.2, `aefb444`)
+  were newer and replaced the pinned commits in the `Makefile`. Read for
+  the update, as `git diff` between the old and new commits: libm17's
+  `README.md` and `m17.h` (callsign rules and return values; no signature
+  changed); OpenRTX's `openrtx/include/core/crc.h` (adds `crc_oneWire`,
+  not used). OpenRTX's M17 headers and pyM17's README did not change.

@@ -38,7 +38,7 @@
     },
     {
       "implementation": "github.com/M17-Project/libm17",
-      "version": "1.4.4+6da6f3d"
+      "version": "1.4.5+c749bb4"
     }
   ]
 }

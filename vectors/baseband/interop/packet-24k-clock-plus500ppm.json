@@ -70,7 +70,7 @@
     },
     {
       "implementation": "github.com/OpenRTX/OpenRTX",
-      "version": "95f7c420"
+      "version": "571f2d84"
     }
   ]
 }

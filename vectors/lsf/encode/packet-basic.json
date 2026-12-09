@@ -297,7 +297,7 @@
     },
     {
       "implementation": "github.com/M17-Project/libm17",
-      "version": "1.4.4+6da6f3d"
+      "version": "1.4.5+c749bb4"
     },
     {
       "implementation": "github.com/M17-Project/MMDVMHost",
@@ -305,11 +305,11 @@
     },
     {
       "implementation": "github.com/OpenRTX/OpenRTX",
-      "version": "95f7c420"
+      "version": "571f2d84"
     },
     {
       "implementation": "github.com/M17-Project/pyM17",
-      "version": "0.3.1+3c00348"
+      "version": "0.3.2+aefb444"
     }
   ]
 }

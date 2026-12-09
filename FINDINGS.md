@@ -27,7 +27,6 @@ implementation changed and the vectors pass) are in
 | F-021 | Vector design | Interop vectors counted "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | decided: `no_wrong_data` |
 | F-111 | go-m17 vs spec | Blank callsigns encode to 0, and `# ` to the Reserved `0xEE6B28000000`, which decodes as `#` | open |
 | F-112 | go-m17 vs spec | A Packet Mode transmission whose Encryption Type is AES is delivered, not discarded | open |
-| F-207 | libm17 vs spec | Characters outside the alphabet encode as spaces; `@all` is not broadcast; blank callsigns and malformed `#` forms are not rejected | open |
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
 | F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
@@ -35,7 +34,6 @@ implementation changed and the vectors pass) are in
 | F-306 | OpenRTX vs spec | `@`, `#` and lowercase encode as spaces; nothing is rejected and long input is truncated; hash addresses decode as Standard callsign text | open |
 | F-307 | OpenRTX vs spec | A Packet Mode transmission whose Encryption Type is AES is delivered, not discarded | open |
 | F-402 | pyM17 vs spec | Data type specifiers of 128 and up are written as one raw byte, not UTF-8; 256 and up raise | open |
-| F-403 | pyM17 vs spec | Callsign encoding differs from 2.2.0 exactly as libm17's does (F-207) | open |
 | F-404 | pyM17 vs spec | A Packet Mode transmission whose Encryption Type is AES is delivered, not discarded | open |
 | F-501 | m17rt receiver | Decodes nothing at ±1000 Hz frequency offset or more; loses voice frames at −500 Hz | open |
 | F-502 | m17rt vs spec | `Callsign` drops characters outside the alphabet, so `#ABC` encodes as ABC and `@ALL` as ALL; nothing is rejected; hash addresses decode with no text | open |
@@ -183,43 +181,18 @@ all fixed, are in FINDINGS-closed.md.
 - **Vector:** `robust/type/packet-encrypted`: a complete SMS packet whose
   TYPE says AES encryption.
 - **Seen (2026-12-09):** delivered: `packet_complete` true, CRC good, the
-  data returned. pyM17 (F-404) and OpenRTX (F-307) do the same.
+  data returned. pyM17 0.3.2 (F-404) and OpenRTX 0.5.0 (F-307) do the same.
 - **Spec 2.2.0 §3.1.2:** "A receiver shall discard a Packet Mode
   transmission whose Encryption Type is not None."
 - **Reading:** the rule is new in 2.2.0. Whether the library or the
   application built on it should apply it is open: the adapter calls the
   library's packet decoder, which may leave TYPE to its caller.
 
-## libm17 (F-207; F-201 to F-206 closed or fixed)
-
-libm17 1.4.4, `M17-Project/libm17` commit `6da6f3d`. The adapter links it
-and was written from its README and public header (PROVENANCE.md).
-Earlier findings are in FINDINGS-closed.md.
-
-## F-207: libm17 callsign encoding differs from spec 2.2.0
-
-- **Vectors:** `callsign/encode/reject-*` (all but `reject-ten-chars` and
-  `reject-hash-nine`, which pass), `broadcast-all-lowercase`;
-  `callsign/decode/reserved-40-9`.
-- **Seen (2026-12-09):**
-  - Characters outside the alphabet encode as spaces: `N0CALL!` gives
-    `0x00004B13D106` (N0CALL), `A@B` `0x000000000C81` ("A B"), `@ALLX`
-    `0x000003B58328`.
-  - `@all` gives `0x0000000C0328` (" ALL"), not BROADCAST. `@ALL` and
-    `n0call` pass.
-  - Blank input ("", " ", nine spaces) gives `0x000000000000`; `#` and `# `
-    give `0xEE6B28000000`; `##A` gives `0xEE6B28000028`, `#AB!`
-    `0xEE6B28000051`.
-  - `0xEE6B28000000` decodes as `#`.
-- **Spec 2.2.0:** A.1 no longer maps "any invalid character" to space; A.2
-  requires rejection of characters outside the alphabet and of blank
-  callsigns, conversion of lowercase, and `@ALL` for BROADCAST; A.3 makes
-  `0xEE6B28000000` Reserved.
-- **Reading:** libm17 follows the 2.1.1 table note. The spec.
-
 ## OpenRTX (F-301 to F-307)
 
-OpenRTX upstream `95f7c420` (2026-12-05). The M17 sources were built from
+OpenRTX upstream `95f7c420` (2026-12-05); against spec 2.2.0, 0.5.0,
+`571f2d84` (2026-12-08), whose results are the same vector for vector. The
+M17 sources were built from
 `git archive` of that commit and not read. The adapter was written from the
 M17 headers and the interface survey (PROVENANCE.md). The baseband input
 scale is the adapter's default of 4 s16 units per Hz, with `invertPhase`
@@ -375,10 +348,11 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
 - **Reading:** as F-112: the spec, though the adapter drives the frame
   decoder, which may leave TYPE to its caller.
 
-## pyM17 (F-402 to F-404; F-401 fixed)
+## pyM17 (F-402, F-404; F-401 fixed)
 
 pyM17 0.3.0, `M17-Project/pyM17` commit `3d9e47e4` (2026-11-18), AGPL-3.0;
-retested at 0.3.1, `3c00348a` (2026-12-06).
+retested at 0.3.1, `3c00348a` (2026-12-06), and at 0.3.2, `aefb444c`
+(2026-12-09), against spec 2.2.0.
 Installed from `git archive` of that commit into a venv (`make
 adapter-pym17`). The adapter was written from the README and `pydoc` output
 only (PROVENANCE.md).
@@ -388,8 +362,9 @@ libm17 and gr-m17" and that its tests compare it with libm17's output. A
 pass by both says less than a pass by two separate implementations, and
 F-401 is libm17's F-206 again.
 
-Results at 0.3.1: 387 pass, 6 fail, 528 skipped, 19 recorded. The failures
-are F-402 (6). At 0.3.0 there were 8, with F-401 (2).
+Results at 0.3.2 against spec 2.2.0: 411 pass, 7 fail, 552 skipped, 16
+recorded. The failures are F-402 (6) and F-404 (1). At 0.3.1 against 2.1.1:
+387 pass, 6 fail (F-402); at 0.3.0, 8, with F-401 (2).
 - **Layers 2 to 4:** no failures. Frame decoding goes through
   `decode_lsf`, `decode_stream` and `decode_packet`, and whole
   transmissions through `Receiver`.
@@ -417,13 +392,6 @@ are F-402 (6). At 0.3.0 there were 8, with F-401 (2).
   specifier-4byte`).
 - **Reading:** follow §3.3.2, or limit the API to 0 to 127 and say so.
   Compare F-104 (go-m17) and F-015.
-
-## F-403: pyM17 callsign encoding differs from spec 2.2.0
-
-- **Vectors and outputs:** the same as libm17's (F-207), vector for vector
-  and value for value, on 2026-12-09 with pyM17 0.3.1 (`3c00348`). pyM17
-  is not independent of libm17 (see above).
-- **Reading:** the spec, as F-207.
 
 ## F-404: pyM17 delivers an encrypted packet
 
@@ -667,8 +635,11 @@ and 17 of 19 stream encode vectors.
     `0xEE6B28000000`, which decodes as `#`.
   - Long input is truncated: `ABCDEFGHIJ` gives ABCDEFGHI
     (`0x36DCE8624B11`), `#ABCDEFGHI` gives `#ABCDEFGH` (`0xEFA327624B11`).
-- **Spec 2.2.0:** A.1 and A.2 as in F-207; A.3 makes `0xEE6B28000000`
-  Reserved.
+- **Spec 2.2.0:** A.1 no longer maps "any invalid character" to space; A.2
+  requires rejection of characters outside the alphabet, of blank
+  callsigns and of callsigns over nine characters (eight after `#`),
+  conversion of lowercase, and `@ALL` for BROADCAST; A.3 makes
+  `0xEE6B28000000` Reserved.
 - **Reading:** the spec.
 
 ## Not findings
