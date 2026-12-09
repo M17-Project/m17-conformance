@@ -1,4 +1,4 @@
-module github.com/jancona/m17-conformance
+module github.com/M17-Project/m17-conformance
 
 go 1.24
 

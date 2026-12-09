@@ -83,8 +83,10 @@ move) is not public until N1ADJ has reviewed it. Don't open issues,
 PRs or comments on other projects, and don't post findings anywhere, without
 N1ADJ's approval.
 
-The remote is the **private** GitHub repo `jancona/m17-conformance`
-(N1ADJ, 2026-12-05). Push to it only when N1ADJ asks. Don't add other
+The remote `origin` is the **private** GitHub repo
+`M17-Project/m17-conformance` (N1ADJ, 2026-12-09; it was
+`jancona/m17-conformance`, now the remote `jancona`, which is not pushed
+to). Push to it only when N1ADJ asks. Don't add other
 remotes, make the repo public, or open PRs until N1ADJ says so. N1ADJ
 decides who gets access, and may share `FINDINGS.md` with them.
 
@@ -116,9 +118,8 @@ LICENSE (MIT)  vectors/LICENSE (CC0)
 
 ## Generator
 
-- Go module path `github.com/jancona/m17-conformance`. The repo will move to
-  the M17-Project org. Keep the owner in `go.mod` and a single README constant.
-  Don't hard-code it elsewhere.
+- Go module path `github.com/M17-Project/m17-conformance`. Keep the owner in
+  `go.mod` and a single README constant. Don't hard-code it elsewhere.
 - The generator has its own clean-room implementation and does not import
   `github.com/jancona/m17`. That library is tested only through its adapter.
   Sharing code would make its pass prove nothing.

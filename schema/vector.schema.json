@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/jancona/m17-conformance/schema/vector.schema.json",
+  "$id": "https://github.com/M17-Project/m17-conformance/schema/vector.schema.json",
   "title": "M17 conformance test vector",
   "description": "One test vector. See README.md, 'Vector format'.",
   "type": "object",

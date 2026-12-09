@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/jancona/m17-conformance/internal/m17"
-	"github.com/jancona/m17-conformance/internal/vector"
+	"github.com/M17-Project/m17-conformance/internal/m17"
+	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
 // prepareInputs returns the inputs to send to the adapter. Baseband decode

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/jancona/m17-conformance/schema/manifest.schema.json",
+  "$id": "https://github.com/M17-Project/m17-conformance/schema/manifest.schema.json",
   "title": "M17 conformance vector manifest",
   "type": "object",
   "additionalProperties": false,

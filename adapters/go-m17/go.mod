@@ -1,4 +1,4 @@
-module github.com/jancona/m17-conformance/adapters/go-m17
+module github.com/M17-Project/m17-conformance/adapters/go-m17
 
 go 1.26.0
 

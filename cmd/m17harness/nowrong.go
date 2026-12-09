@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/jancona/m17-conformance/internal/vector"
+	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
 // judgeNoWrongData judges a vector whose decoder_expectation is

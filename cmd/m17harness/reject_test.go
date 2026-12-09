@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/jancona/m17-conformance/internal/vector"
+	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
 // A vector expecting rejection passes on any "rejected" reason and fails

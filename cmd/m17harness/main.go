@@ -26,7 +26,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jancona/m17-conformance/internal/vector"
+	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
 const protocolVersion = 1
