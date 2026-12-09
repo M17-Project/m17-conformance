@@ -11,6 +11,9 @@ RF layer the same way as every other implementation.
   preambles and EoT). Packet and BERT frames, whole transmissions, decoder
   robustness and baseband samples follow in later phases.
 - **Licences:** vector data CC0 (`vectors/LICENSE`); code MIT (`LICENSE`).
+- **Maintainer:** started by N1ADJ (Jim Ancona) in 2026 and maintained by him
+  in the M17 Project. Issues and pull requests are welcome here; see
+  [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## What the vectors cover
 
@@ -455,4 +458,5 @@ vectors/            the vectors (CC0) and manifest.json
 FINDINGS.md         disagreements and spec ambiguities
 FINDINGS-closed.md  findings that were closed or fixed
 PROVENANCE.md       provenance log
+CONTRIBUTING.md     clean-room rules for contributors
 ```
