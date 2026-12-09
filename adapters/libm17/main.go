@@ -337,7 +337,7 @@ func handle(req request) (map[string]any, error) {
 		case cs == "":
 			return map[string]any{"category": "reserved"}, nil
 		case strings.HasPrefix(cs, "#"):
-			return map[string]any{"category": "extended", "library_text": cs}, nil
+			return map[string]any{"category": "extended", "callsign": cs}, nil
 		}
 		return map[string]any{"category": "standard", "callsign": cs}, nil
 

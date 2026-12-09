@@ -457,6 +457,15 @@ func matchesAll(want, got map[string]any) bool {
 func compare(stage string, want, got any) *Mismatch {
 	// Normalise both through JSON so types match (numbers become float64).
 	want, got = norm(want), norm(got)
+	// A vector that requires the input to be refused expects "rejected":
+	// true. Adapters report a refusal as "rejected" with the reason, so any
+	// non-empty reason (or true) matches.
+	if stage == "rejected" && want == true {
+		if s, ok := got.(string); (ok && s != "") || got == true {
+			return nil
+		}
+		return &Mismatch{Stage: stage, Detail: "expected the input to be rejected", Index: -1, Expected: want, Got: got}
+	}
 	if wb, ok := asBits(want); ok {
 		gb, ok := asBits(got)
 		if !ok {

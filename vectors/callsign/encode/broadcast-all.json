@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "callsign/encode/broadcast-all",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "The string @ALL encodes to the BROADCAST address 0xFFFFFFFFFFFF (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "broadcast",
+    "callsign"
+  ],
+  "inputs": {
+    "callsign": "@ALL"
+  },
+  "expected": {
+    "address": {
+      "hex": "ffffffffffff",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "281474976710655"
+  },
+  "cross_checked_with": []
+}

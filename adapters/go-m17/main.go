@@ -271,14 +271,15 @@ func handle(req request) (map[string]any, error) {
 		}
 		// Map the library's conventions to the vector's address categories:
 		// "@ALL" is broadcast, a leading "#" marks the library's room range
-		// in the extended addresses, "" is address 0.
+		// in the extended addresses (hash addresses in spec 2.2.0, whose text
+		// is the callsign), "" is address 0.
 		switch {
 		case cs == m17.DestinationAll:
 			return map[string]any{"category": "broadcast"}, nil
 		case cs == "":
 			return map[string]any{"category": "reserved"}, nil
 		case cs[0] == '#':
-			return map[string]any{"category": "extended", "library_text": cs}, nil
+			return map[string]any{"category": "extended", "callsign": cs}, nil
 		}
 		return map[string]any{"category": "standard", "callsign": cs}, nil
 

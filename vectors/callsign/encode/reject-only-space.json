@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "callsign/encode/reject-only-space",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "A callsign of only spaces would encode to the reserved address 0: rejected (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "callsign",
+    "reject",
+    "spaces"
+  ],
+  "inputs": {
+    "callsign": " "
+  },
+  "expected": {
+    "rejected": true
+  },
+  "stages": [
+    "rejected"
+  ],
+  "required": [
+    "rejected"
+  ],
+  "cross_checked_with": []
+}

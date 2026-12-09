@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "callsign/encode/hash-min",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Hash address: the characters after # are encoded as a Standard callsign and 40^9 is added. #A is the lowest, 0xEE6B28000001 (spec 2.2.0 Appendix A.2, A.3).",
+  "tags": [
+    "boundary",
+    "callsign",
+    "hash"
+  ],
+  "inputs": {
+    "callsign": "#A"
+  },
+  "expected": {
+    "address": {
+      "hex": "ee6b28000001",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "262144000000001"
+  },
+  "cross_checked_with": []
+}

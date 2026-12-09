@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "callsign/decode/reserved-40-9",
+  "layer": 1,
+  "mode": "decode",
+  "op": "callsign_decode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Address 0xEE6B28000000 (40^9) is Reserved, for future use (spec 2.2.0 Appendix A.3, Table \"Address Space\"). Decoders report the address category.",
+  "tags": [
+    "address-space",
+    "callsign"
+  ],
+  "inputs": {
+    "address": {
+      "hex": "ee6b28000000",
+      "bits": 48
+    }
+  },
+  "expected": {
+    "category": "reserved"
+  },
+  "stages": [
+    "category"
+  ],
+  "required": [
+    "category"
+  ],
+  "decoder_expectation": "exact",
+  "cross_checked_with": []
+}

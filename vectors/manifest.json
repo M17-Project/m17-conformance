@@ -2,7 +2,7 @@
   "format": 1,
   "spec_version": "2.2.0",
   "spec_commit": "02ea095dfb87112cf12aa0a24d6f20b8b8430719",
-  "count": 940,
+  "count": 962,
   "vectors": [
     {
       "id": "baseband/decode/bert-24k-span16-p000",
@@ -1666,6 +1666,41 @@
       ]
     },
     {
+      "id": "callsign/decode/hash-abc",
+      "path": "callsign/decode/hash-abc.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/decode/hash-max",
+      "path": "callsign/decode/hash-max.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/decode/hash-min",
+      "path": "callsign/decode/hash-min.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
+      ]
+    },
+    {
       "id": "callsign/decode/longest-9-chars",
       "path": "callsign/decode/longest-9-chars.json",
       "layer": 1,
@@ -1729,6 +1764,17 @@
       "tags": [
         "callsign",
         "special"
+      ]
+    },
+    {
+      "id": "callsign/decode/reserved-40-9",
+      "path": "callsign/decode/reserved-40-9.json",
+      "layer": 1,
+      "mode": "decode",
+      "op": "callsign_decode",
+      "tags": [
+        "address-space",
+        "callsign"
       ]
     },
     {
@@ -1864,6 +1910,29 @@
       ]
     },
     {
+      "id": "callsign/encode/broadcast-all",
+      "path": "callsign/encode/broadcast-all.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "broadcast",
+        "callsign"
+      ]
+    },
+    {
+      "id": "callsign/encode/broadcast-all-lowercase",
+      "path": "callsign/encode/broadcast-all-lowercase.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "broadcast",
+        "callsign",
+        "case"
+      ]
+    },
+    {
       "id": "callsign/encode/echo",
       "path": "callsign/encode/echo.json",
       "layer": 1,
@@ -1883,6 +1952,53 @@
       "tags": [
         "callsign",
         "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-abc",
+      "path": "callsign/encode/hash-abc.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-lowercase",
+      "path": "callsign/encode/hash-lowercase.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "case",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-max",
+      "path": "callsign/encode/hash-max.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
+      ]
+    },
+    {
+      "id": "callsign/encode/hash-min",
+      "path": "callsign/encode/hash-min.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash"
       ]
     },
     {
@@ -1908,15 +2024,14 @@
       ]
     },
     {
-      "id": "callsign/encode/only-space",
-      "path": "callsign/encode/only-space.json",
+      "id": "callsign/encode/lowercase",
+      "path": "callsign/encode/lowercase.json",
       "layer": 1,
       "mode": "encode",
       "op": "callsign_encode",
       "tags": [
-        "boundary",
         "callsign",
-        "spaces"
+        "case"
       ]
     },
     {
@@ -1961,6 +2076,150 @@
       "tags": [
         "callsign",
         "special"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-all-suffix",
+      "path": "callsign/encode/reject-all-suffix.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "broadcast",
+        "callsign",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-empty",
+      "path": "callsign/encode/reject-empty.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-empty",
+      "path": "callsign/encode/reject-hash-empty.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-hash",
+      "path": "callsign/encode/reject-hash-hash.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-invalid",
+      "path": "callsign/encode/reject-hash-invalid.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-nine",
+      "path": "callsign/encode/reject-hash-nine.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "hash",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-hash-space",
+      "path": "callsign/encode/reject-hash-space.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "hash",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-invalid-char",
+      "path": "callsign/encode/reject-invalid-char.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-invalid-middle",
+      "path": "callsign/encode/reject-invalid-middle.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-nine-spaces",
+      "path": "callsign/encode/reject-nine-spaces.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-only-space",
+      "path": "callsign/encode/reject-only-space.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "callsign",
+        "reject",
+        "spaces"
+      ]
+    },
+    {
+      "id": "callsign/encode/reject-ten-chars",
+      "path": "callsign/encode/reject-ten-chars.json",
+      "layer": 1,
+      "mode": "encode",
+      "op": "callsign_encode",
+      "tags": [
+        "boundary",
+        "callsign",
+        "reject"
       ]
     },
     {

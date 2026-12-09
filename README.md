@@ -150,9 +150,11 @@ Rules:
   otherwise a pass says nothing about your code.
 - Return as many stages as you can. Only the vector's `required` outputs must
   be present; the others are compared when given and help locate failures.
-- Extra output keys are ignored. A decoder that rejects its input can say so in
-  an extra key (for example `"rejected": "reason"`), which shows up in the
-  JSON report.
+- Extra output keys are ignored. An implementation that refuses its input
+  says so with `"rejected": "reason"`, which shows up in the JSON report.
+  Vectors whose input the spec says must be refused (for example a callsign
+  with a character outside the alphabet) expect `"rejected": true` and pass on
+  any non-empty reason.
 
 ### Values
 
@@ -168,8 +170,8 @@ Rules:
 | Op | Inputs | Outputs (stages, in order; **required** in bold) |
 | --- | --- | --- |
 | `crc16` | `data` bits | **`crc`** (16 bits) |
-| `callsign_encode` | `callsign` string | **`address`** (48 bits) |
-| `callsign_decode` | `address` (48 bits) | **`category`** (`reserved`, `standard`, `extended`, `broadcast`), **`callsign`** (standard addresses only, no trailing spaces) |
+| `callsign_encode` | `callsign` string | **`address`** (48 bits), or **`rejected`** for input the spec says to refuse |
+| `callsign_decode` | `address` (48 bits) | **`category`** (`reserved`, `standard`, `extended`, `broadcast`), **`callsign`** (Standard and hash addresses only, no trailing spaces; a hash address as `#` and its characters) |
 | `golay24_encode` | `data` (12 bits) | **`codeword`** (24 bits: data, 11 check bits, parity) |
 | `golay24_decode` | `codeword` (24 bits) | `data` (12 bits), `uncorrectable` (bool); which are required depends on the vector |
 | `conv_encode` | `type1` bits | **`type2`**: the encoder appends the 4 flush bits itself |

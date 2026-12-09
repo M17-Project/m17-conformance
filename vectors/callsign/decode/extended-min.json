@@ -8,14 +8,14 @@
   "spec_sections": [
     "A.3 Encoded Addresses"
   ],
-  "description": "Lowest extended (application use) address. The spec leaves decoding of extended addresses to the developer, so the decoder's output is recorded, not judged.",
+  "description": "Lowest extended (application use) address, 0xF46109000000 (spec 2.2.0 Appendix A.3). The spec leaves decoding of Extended addresses other than hash addresses to the developer, so the decoder's output is recorded, not judged.",
   "tags": [
     "address-space",
     "callsign"
   ],
   "inputs": {
     "address": {
-      "hex": "ee6b28000000",
+      "hex": "f46109000000",
       "bits": 48
     }
   },

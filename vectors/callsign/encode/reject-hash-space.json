@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "callsign/encode/reject-hash-space",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "# followed only by a space: rejected, like a blank Standard callsign (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "callsign",
+    "hash",
+    "reject",
+    "spaces"
+  ],
+  "inputs": {
+    "callsign": "# "
+  },
+  "expected": {
+    "rejected": true
+  },
+  "stages": [
+    "rejected"
+  ],
+  "required": [
+    "rejected"
+  ],
+  "cross_checked_with": []
+}

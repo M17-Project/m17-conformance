@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "callsign/encode/hash-lowercase",
+  "layer": 1,
+  "mode": "encode",
+  "op": "callsign_encode",
+  "spec_version": "2.2.0",
+  "spec_sections": [
+    "A.1 The M17 alphabet",
+    "A.2 Callsign Encoding",
+    "A.3 Encoded Addresses"
+  ],
+  "description": "Lowercase after # is converted to uppercase: same address as #A (spec 2.2.0 Appendix A.2).",
+  "tags": [
+    "callsign",
+    "case",
+    "hash"
+  ],
+  "inputs": {
+    "callsign": "#a"
+  },
+  "expected": {
+    "address": {
+      "hex": "ee6b28000001",
+      "bits": 48
+    }
+  },
+  "stages": [
+    "address"
+  ],
+  "required": [
+    "address"
+  ],
+  "annotations": {
+    "address_decimal": "262144000000001"
+  },
+  "cross_checked_with": []
+}
