@@ -16,9 +16,11 @@ jobs:
       # validation, and committed vectors == fresh generation
       - run: make check
       - run: make harness
-      # go-m17 passes every judged vector, so any failure is a regression.
+      # Vectors go-m17 fails are findings (FINDINGS.md), not CI failures. A
+      # vector recorded as passing in crosscheck/go-m17.json that fails now
+      # is a regression.
       - name: harness (go-m17)
-        run: ./bin/m17harness run -adapter ./bin/adapter-go-m17 -json harness-go-m17.json
+        run: ./ci/no-regressions.sh go-m17
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -26,12 +28,10 @@ jobs:
           path: harness-*.json
 
   # libm17 is GPL-2.0-or-later; only adapters/libm17 links it. The commit is
-  # pinned so a libm17 change cannot alter results without a commit here;
-  # bump it together with crosscheck/libm17.json.
+  # LIBM17_REV in the Makefile, so a libm17 change cannot alter results
+  # without a commit here; bump it together with crosscheck/libm17.json.
   libm17:
     runs-on: ubuntu-latest
-    env:
-      LIBM17_COMMIT: 6da6f3dfdda7f38d4b7f31f4ceca11f38ca1817b
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -39,14 +39,16 @@ jobs:
           go-version: "1.26"
       - name: fetch libm17
         run: |
+          LIBM17_COMMIT=$(sed -n 's/^LIBM17_REV ?= //p' Makefile)
           git init -q "$RUNNER_TEMP/libm17"
           git -C "$RUNNER_TEMP/libm17" fetch -q --depth 1 https://github.com/M17-Project/libm17.git "$LIBM17_COMMIT"
           git -C "$RUNNER_TEMP/libm17" checkout -q FETCH_HEAD
       - run: make libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
       - run: make harness adapter-libm17 LIBM17_SRC="$RUNNER_TEMP/libm17"
-      # libm17 passes every vector it runs, so any failure is a regression.
+      # As for go-m17: a failure of a vector in crosscheck/libm17.json is a
+      # regression.
       - name: harness (libm17)
-        run: ./bin/m17harness run -adapter ./bin/adapter-libm17 -json harness-libm17.json
+        run: ./ci/no-regressions.sh libm17
       - uses: actions/upload-artifact@v7
         if: always()
         with:

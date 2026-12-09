@@ -118,6 +118,10 @@ CI. `-json` writes the full report, including the first mismatch for each
 failure. `-record` writes the list of passing vector IDs to a cross-check
 file (see `crosscheck/`).
 
+This project's CI runs go-m17 and libm17 with `ci/no-regressions.sh`, which
+fails only if a vector recorded as passing in `crosscheck/<name>.json` fails
+now. Vectors an implementation already fails are findings, not CI failures.
+
 ## Writing an adapter
 
 An adapter is a small program, in any language, that connects the harness to
