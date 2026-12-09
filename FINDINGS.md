@@ -40,7 +40,7 @@ implementation changed and the vectors pass) are in
 | F-019 | Spec gap | No receiver requirements: noise, frequency or timing tolerance, polarity | open |
 | F-020 | Spec inconsistency | Preamble "shall consist of 40 ms" in one place, "≥ 40 ms" in another | decided: ≥ 40 ms is the intent; raise with spec |
 | F-021 | Vector design | Interop vectors counted "received nothing" (packet) and "lost some frames, none wrong" (stream) as failures | decided: `no_wrong_data` |
-| F-022 | Spec gap | `@ALL` and `#` text forms are not in the spec; three implementations share them, two do not | decided: specify `@ALL`; `#` stays for application use |
+| F-022 | Spec gap | `@ALL` and `#` text forms are not in the spec; three implementations share them, two do not | decided: specify `@ALL` and hash addresses (M17_spec PR 185) |
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
 | F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
@@ -429,6 +429,30 @@ Found while reading; these areas get vectors in Phase 2.
   characters outside the alphabet and over-long input) then apply to
   Standard callsigns only. Vectors: none until the spec change is merged
   and re-pinned; Extended decodes stay `unspecified` (F-007).
+- **Revised (SP5WWP's review of M17_spec PR 185, accepted by N1ADJ,
+  2026-12-09):** the PR now specifies hash addresses too:
+  - `#` and up to eight characters encode as a Standard callsign plus
+    40^9, `0xEE6B28000001` to `0xF46108FFFFFF`; a decoder returns `#` and
+    the decoded characters. This is the go-m17, libm17 and pyM17 mapping.
+  - A hash address shall not be a source address.
+  - `0xEE6B28000000` becomes Reserved; the rest of the Extended range,
+    `0xF46109000000` to `0xFFFFFFFFFFFE`, stays for application use.
+  - An encoder rejects a Standard callsign with no character other than
+    space, so blank input, and `#` with nothing but spaces after it, are
+    rejected.
+- **Seen against the PR text (black-box, 2026-12-09):**
+  - go-m17, libm17 and pyM17 encode "" and "   " to `0x000000000000`
+    instead of rejecting them.
+  - libm17 and pyM17 encode `#` to `0xEE6B28000000`; go-m17 rejects it.
+    All three encode `# ` and `#   ` to `0xEE6B28000000` and decode that
+    address as `#`. Under the PR these inputs are rejected and the
+    address is Reserved.
+  - All three reject `#ABCDEFGHI` (nine characters after `#`), as the PR
+    requires, and encode `#a` as `#A`.
+  - m17rt and OpenRTX: see F-502 and F-306.
+- **Vectors:** none until the PR is merged and the spec re-pinned. Then:
+  hash encodes and decodes, the rejections above, and hash addresses as
+  source addresses.
 
 ## OpenRTX (F-301 to F-306)
 
@@ -570,6 +594,12 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
   allowed unless the spec adds "a decoder shall not present an Extended
   address as a Standard callsign". Shown that way, a `#` room and the
   station of the same name look the same.
+- **Against M17_spec PR 185 (2026-12-09):** hash addresses are specified,
+  so OpenRTX would not conform for them. `#ABC` would have to encode to
+  `0xEE6B28001311`, not " ABC", and `0xEE6B28001311` would have to decode
+  as `#ABC`, not "ABC". Seen 2026-12-09: `#`, `# ` and `#a` encode to
+  `0x000000000000` (blank, which the PR rejects); `#ABCDEFGHI` is
+  truncated to " ABCDEFGH" (`0x30BFE75BBAA8`) instead of rejected.
 
 ## pyM17 (F-402; F-401 fixed)
 
@@ -671,6 +701,12 @@ Results: 120 pass, 0 fail, 816 skipped, 4 recorded.
   station ABC. `@ALL` becomes the station ALL, not broadcast; m17rt's own
   way to address broadcast is `Address::Broadcast`. Under the P-12
   proposal all of these would be rejected.
+- **Against M17_spec PR 185 (2026-12-09):** `#ABC` would have to encode to
+  the hash address `0xEE6B28001311`, and hash addresses would have to
+  decode as `#` and the characters; m17rt decodes the whole Extended range
+  to `Address::Reserved(value)`. Seen 2026-12-09: `#` and `# ` encode to
+  `0x000000000000` (blank, which the PR rejects), `#a` to
+  `0x000000000001` (A), and `#ABCDEFGH` to `0x0137FF624B11` (ABCDEFGH).
 
 ## MMDVMHost (F-601 to F-606)
 
