@@ -7,9 +7,11 @@ RF layer the same way as every other implementation.
 - **Spec:** M17 2.2.0 (`spec/PIN`), https://spec.m17project.org. Vectors
   follow the current pin only; the last vectors for 2.1.1 are at the tag
   `spec-2.1.1`.
-- **Status:** Phase 1 (Layer 1 building blocks; Layer 2 LSF, stream frames,
-  preambles and EoT). Packet and BERT frames, whole transmissions, decoder
-  robustness and baseband samples follow in later phases.
+- **Status:** 986 vectors in five layers: building blocks, frames (LSF,
+  stream, packet, BERT), whole transmissions, decoder robustness, and
+  baseband samples. They are cross-checked against go-m17, libm17, OpenRTX,
+  pyM17, m17rt and MMDVMHost (below). Not covered yet: the reflector
+  protocol and the proposed V2.x additions.
 - **Licences:** vector data CC0 (`vectors/LICENSE`); code MIT (`LICENSE`).
 - **Maintainer:** started by N1ADJ (Jim Ancona) in 2026 and maintained by him
   in the M17 Project. Issues and pull requests are welcome here; see
@@ -371,7 +373,7 @@ every file against them.
 | `expected` | Outputs to compare |
 | `stages` | `expected` keys in processing order |
 | `required` | Keys the adapter must return |
-| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good), `no_wrong_data` (deliver all, part or none of it, but everything delivered must be right: interop vectors, F-021) or `unspecified` |
+| `decoder_expectation` | Decode vectors: `exact`, `corrected`, `flag_error`, `reject`, `corrected_or_reject` (either recover the data or reject it, but never return wrong data as good), `no_wrong_data` (deliver all, part or none of it, but everything delivered must be right; in a voice stream a repeat of the frame before counts as concealment: interop vectors, F-021, F-305) or `unspecified` |
 | `alternatives` | Optional list of other acceptable results; the vector passes if every key of one alternative matches |
 | `tolerances` | For measured results (`baseband_encode`): accepted `min`/`max` per measurement |
 | `seed` | Seed for any randomized part (error positions, random data, noise) |

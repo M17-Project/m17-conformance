@@ -58,6 +58,36 @@ func TestJudgeNoWrongData(t *testing.T) {
 		}
 	}
 
+	// In a voice-only stream (TYPE 0x0005) a repeat of the previous item is
+	// concealment (spec 2.2.0 §3.2.4, F-305); elsewhere it is wrong data.
+	lsf := func(typ string) map[string]any { return b(strings.Repeat("00", 12) + typ + strings.Repeat("00", 16)) }
+	for _, c := range []struct {
+		name, typ string
+		out       map[string]any
+		pass      bool
+		msg       string
+	}{
+		{"voice repeat", "0005", map[string]any{"fns": []any{0, 1, 1, 2}, "payloads": []any{b("10"), b("20"), b("20"), b("30")}},
+			true, "complete; concealment: fns+payloads 1 repeated"},
+		{"voice repeat after gap", "0005", map[string]any{"fns": []any{0, 0, 2}, "payloads": []any{b("10"), b("10"), b("30")}},
+			true, "2 of 3; concealment: fns+payloads 1 repeated"},
+		{"voice cleared start", "0005", map[string]any{"fns": []any{0, 0}, "payloads": []any{b("00"), b("00")}}, false, "item 0"},
+		{"voice repeat of a different fn", "0005", map[string]any{"fns": []any{0, 1}, "payloads": []any{b("10"), b("10")}}, false, "item 1"},
+		{"voice+data repeat", "0007", map[string]any{"fns": []any{0, 0}, "payloads": []any{b("10"), b("10")}}, false, "item 1"},
+		{"data repeat", "0003", map[string]any{"fns": []any{0, 0}, "payloads": []any{b("10"), b("10")}}, false, "item 1"},
+	} {
+		vv := &vector.Vector{
+			DecoderExpectation: "no_wrong_data",
+			Stages:             []string{"lsf", "fns", "payloads"},
+			Expected:           map[string]any{"lsf": lsf(c.typ), "fns": []any{0, 1, 2}, "payloads": []any{b("10"), b("20"), b("30")}},
+		}
+		c.out["lsf"] = lsf(c.typ)
+		r := judge(vv, c.out, Result{})
+		if (r.Status == Pass) != c.pass || !strings.Contains(r.Message, c.msg) {
+			t.Errorf("%s: %s %q, want pass=%v and %q", c.name, r.Status, r.Message, c.pass, c.msg)
+		}
+	}
+
 	// A packet transmission expects no stream frames and says so.
 	pk := &vector.Vector{
 		DecoderExpectation: "no_wrong_data",

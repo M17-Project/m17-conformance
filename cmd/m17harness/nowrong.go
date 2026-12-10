@@ -1,10 +1,12 @@
 package main
 
 import (
+	"encoding/hex"
 	"fmt"
 	"sort"
 	"strings"
 
+	"github.com/M17-Project/m17-conformance/internal/m17"
 	"github.com/M17-Project/m17-conformance/internal/vector"
 )
 
@@ -15,6 +17,12 @@ import (
 //   - Expected lists of equal length (fns and payloads) are taken together
 //     as items. The delivered items must appear among the expected ones in
 //     the same order, with none repeated or invented: a subsequence.
+//   - In a voice-only stream, an item identical to the one delivered just
+//     before it is taken as concealment, not data: spec 2.2.0 §3.2.4 "Lost
+//     Frames" lets a receiver repeat the previous voice frame in place of
+//     one it lost (F-305). A real stream never sends the same FN twice.
+//     The first item cannot be one, since a receiver "shall not start a
+//     stream from a frame it could not decode".
 //   - A boolean may be false, which claims nothing; true must be expected.
 //   - Any other value must equal the expected value.
 //
@@ -22,8 +30,9 @@ import (
 // says how much was delivered.
 func judgeNoWrongData(v *vector.Vector, outputs map[string]any, r Result) Result {
 	r.ExpectationNote = "no_wrong_data"
-	var missing, partial []string
+	var missing, partial, concealed []string
 	done := map[string]bool{}
+	conceal := voiceOnly(v)
 
 	// Parallel lists, grouped by length.
 	groups := map[int][]string{}
@@ -69,8 +78,12 @@ func judgeNoWrongData(v *vector.Vector, outputs map[string]any, r Result) Result
 			}
 		}
 		// Greedy subsequence match of delivered items against expected ones.
-		j := 0
+		j, rep := 0, 0
 		for i := 0; i < m; i++ {
+			if conceal && i > 0 && sameAsPrevious(present, got, i) {
+				rep++
+				continue
+			}
 			for ; j < n; j++ {
 				if itemEqual(v, present, got, i, j) {
 					break
@@ -82,8 +95,11 @@ func judgeNoWrongData(v *vector.Vector, outputs map[string]any, r Result) Result
 			}
 			j++
 		}
-		if m < n || len(present) < len(keys) {
-			partial = append(partial, fmt.Sprintf("%s %d of %d", strings.Join(present, "+"), m, n))
+		if rep > 0 {
+			concealed = append(concealed, fmt.Sprintf("%s %d repeated", strings.Join(present, "+"), rep))
+		}
+		if m-rep < n || len(present) < len(keys) {
+			partial = append(partial, fmt.Sprintf("%s %d of %d", strings.Join(present, "+"), m-rep, n))
 		}
 	}
 
@@ -130,7 +146,38 @@ func judgeNoWrongData(v *vector.Vector, outputs map[string]any, r Result) Result
 		}
 		r.Message = "no wrong data; " + strings.Join(parts, "; ")
 	}
+	if len(concealed) > 0 {
+		r.Message += "; concealment: " + strings.Join(concealed, ", ")
+	}
 	return r
+}
+
+// voiceOnly reports whether the vector's expected LSF is a voice-only
+// stream: Packet/Stream 1 and Data Type 10b (spec 2.2.0 §3.1.2 "TYPE",
+// §3.2.1). Concealment applies only to voice payloads (§3.2.4), and in a
+// Voice+Data stream only to its voice half, so a repeated whole payload
+// there would repeat data.
+func voiceOnly(v *vector.Vector) bool {
+	lsf, ok := norm(v.Expected["lsf"]).(map[string]any)
+	if !ok {
+		return false
+	}
+	h, _ := lsf["hex"].(string)
+	b, err := hex.DecodeString(h)
+	if err != nil || len(b) < 14 {
+		return false
+	}
+	t := m17.UnpackType(uint16(b[12])<<8 | uint16(b[13])) // TYPE follows DST and SRC, 6 bytes each (§3.1)
+	return t.Stream && t.DataType == 2
+}
+
+func sameAsPrevious(keys []string, got [][]any, i int) bool {
+	for n, k := range keys {
+		if compare(k, got[n][i-1], got[n][i]) != nil {
+			return false
+		}
+	}
+	return true
 }
 
 func itemEqual(v *vector.Vector, keys []string, got [][]any, i, j int) bool {

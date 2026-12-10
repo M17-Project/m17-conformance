@@ -315,3 +315,14 @@ No listing text was copied or transliterated into this repository.
   specifier, so `python -m pydoc m17.packet` was read again: it documents
   `encode_protocol` and `decode_protocol`. The adapter now uses the first
   to rebuild packet data and the second for `data_type_specifier_decode`.
+- **F-305 repro at OpenRTX 0.5.0 (2026-12-09).** The standalone program in
+  the F-305 report (written from OpenRTX's M17 headers only) was compiled
+  against `bin/openrtx/571f2d84/libopenrtx-m17.a`, built unread by
+  `make openrtx`, with `adapters/openrtx/stubs.c`. Its output was the same
+  as at `95f7c420`. No OpenRTX source was opened.
+- **F-305 concealment rule (2026-12-09).** After N1ADJ's decision, the
+  OpenRTX adapter (0.5.0 `571f2d84`) was run again on
+  `baseband/interop/*` with the changed harness: the same 4 fail. Its JSON
+  outputs for the two clock vectors were judged again without their leading
+  cleared frames, to see what fixing only the stream start would leave. No
+  OpenRTX source was opened.

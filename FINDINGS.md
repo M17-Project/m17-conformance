@@ -1,8 +1,5 @@
 # Findings
 
-**Not public.** N1ADJ reviews this file before anyone else sees it. Do not
-open issues on other projects from it.
-
 Spec: M17 2.2.0, `M17_spec` commit `02ea095d`, from 2026-12-09; before
 that 2.1.1, `9ae2874d`. Section numbers are those of the built PDF of the
 version an entry names. The spec findings 2.2.0 resolved are in
@@ -30,7 +27,7 @@ implementation changed and the vectors pass) are in
 | F-301 | OpenRTX API | `Callsign` text for broadcast and zero addresses is "ALL" and "INVALID", the same as the standard callsigns ALL and INVALID | noted |
 | F-303 | OpenRTX transmitter | The last 4 symbols of the EoT marker are not in the `Modulator` output | open |
 | F-304 | OpenRTX | `Modulator` output and `Demodulator` input use opposite signs for the same symbol | open |
-| F-305 | OpenRTX API | `FrameDecoder` reports a stream frame it did not decode; the caller gets the previous frame again | open |
+| F-305 | OpenRTX API | A stream can start from a frame that was not decoded (FN 0, zero payload), against 2.2.0's "Lost Frames"; later repeats of the previous frame are allowed concealment | decided: repeats judged as concealment; reported |
 | F-306 | OpenRTX vs spec | `@`, `#` and lowercase encode as spaces; nothing is rejected and long input is truncated; hash addresses decode as Standard callsign text | open |
 | F-307 | OpenRTX vs spec | A Packet Mode transmission whose Encryption Type is AES is delivered, not discarded | open |
 | F-501 | m17rt receiver | Decodes nothing at ±1000 Hz frequency offset or more; loses voice frames at −500 Hz | open |
@@ -152,6 +149,11 @@ implementation changed and the vectors pass) are in
     zero payload), which the old `lsf_crc_ok: false` alternative let
     through.
 
+  Amended (N1ADJ, 2026-12-09, F-305): in a voice-only stream, an item
+  identical to the one delivered just before it is concealment, not wrong
+  data. The message counts them, for example "concealment: fns+payloads 10
+  repeated".
+
 ---
 
 ## go-m17 (F-111, F-112; F-101 to F-110 fixed)
@@ -267,7 +269,7 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
 - **Not the survey's flagged issue**, which concerns audio stream IDs in
   the Linux emulator (see the note above F-301).
 
-## F-305: OpenRTX `FrameDecoder` repeats the previous stream frame
+## F-305: OpenRTX `FrameDecoder` can start a stream from a frame it did not decode
 
 - **Vectors failing:**
   - `baseband/interop/voice-24k-clock-plus2000ppm`: FNs 0, 1, 1, 1, …;
@@ -297,17 +299,56 @@ it, 298 and 3). The 4 failures are all `baseband/interop` vectors at
   `STREAM` result with `getStreamFrame()`. It also reports
   `openrtx_repeated_stream_frames` as a diagnostic. Dropping the repeats in
   the adapter would make OpenRTX look better than its API is.
-- **Spec:** silent on receiver behaviour (F-019). The vectors' only demand is
-  no wrong data.
-- **Effect on interoperability:** a radio receiving a weak or off-frequency
-  signal could play a voice frame twice, or play a frame that never
-  arrived, instead of a gap. Clean signals, ±1000 ppm and every frequency
-  offset up to ±2 kHz decode correctly.
-- **Standalone repro (2026-12-05):** `FrameEncoder` and `FrameDecoder`
-  alone, with a stream frame corrupted after its sync word, show the same
-  thing: `STREAM` returned, previous frame repeated. Report drafted in
-  `investigations/F-305-openrtx-report.md` for N1ADJ to send (removed
-  2026-12-09; in the history).
+- **Spec:** 2.1.1 was silent on receiver behavior (F-019). 2.2.0 adds the
+  following:
+  - **Stream Mode, end of a stream:** a frame "counts as received when its
+    Stream Sync Burst is detected, even if its contents cannot be decoded".
+    So returning `STREAM` is consistent with the spec.
+  - **Stream Mode, "Lost Frames":** a receiver "may replace a lost or
+    uncorrectable voice frame with substitute audio, for example by
+    repeating … the previous frame". Substitution "applies only to voice
+    payloads". A receiver "shall not present a substitute frame as a
+    received frame (e.g. to a relay, recorder or data consumer), and shall
+    not start a stream from a frame it could not decode".
+
+  OpenRTX is radio firmware. The decoded frames are only played to the
+  radio's user, and there is no relay, recorder or data consumer (N1ADJ,
+  2026-12-09). For OpenRTX, then, repeating the previous frame is allowed
+  concealment. The cleared frame is not: when no stream frame has been
+  decoded yet, the radio starts a stream from a frame it could not decode.
+- **Effect on interoperability:** a radio receiving a marginal signal, or
+  an inverted packet transmission, plays a frame of zero payload as the
+  start of a stream. Repeats later in a stream are concealment. Clean
+  signals, ±1000 ppm and every frequency offset up to ±2 kHz decode
+  correctly.
+- **Vectors and concealment:** all four failing vectors start with the
+  cleared frame, so each fails on the spec's "shall not start a stream"
+  sentence. The clock vectors also repeat frames, which for OpenRTX are
+  allowed concealment. The options were:
+  - (a) keep judging repeats as wrong data, since the API marks nothing;
+  - (b) have the harness treat a frame identical to the one before it (same
+    FN and payload, which a real stream never sends) as concealed;
+  - (c) wait until OpenRTX's API marks undecoded frames, then have the
+    adapter report those as lost.
+- **Decided (N1ADJ, 2026-12-09): (b) now, then (c) if OpenRTX marks
+  undecoded frames.** `no_wrong_data` (`cmd/m17harness/nowrong.go`) skips a
+  delivered item identical to the one before it, but only in a voice-only
+  stream (LSF Data Type Voice), because "Lost Frames" limits substitution
+  to voice payloads. The first item can never be a repeat. No vector
+  changed. The OpenRTX 0.5.0 results are unchanged (4 fail, each on the
+  cleared first frame). Replaying the clock vectors' outputs without
+  their leading cleared frames: plus2000ppm passes (1 of 12 frames,
+  10 repeats). minus2000ppm passes only if all four leading cleared frames
+  go: they are the cleared frame and its three repeats.
+- **Reported (2026-12-09):** N1ADJ sent the report to the OpenRTX
+  developers, and may follow it with a pull request.
+- **Standalone repro (2026-12-05; re-run at 0.5.0 `571f2d84` on
+  2026-12-09, same output):** `FrameEncoder` and `FrameDecoder` alone, with
+  a stream frame corrupted after its sync word, show the same thing:
+  `STREAM` returned, previous frame repeated. The report was redrafted for
+  spec 2.2.0 on 2026-12-09 and sent
+  (`investigations/F-305-openrtx-report.md`; the first draft is in the
+  history).
 
 ## F-306: OpenRTX `@`, `#` and Extended addresses
 
