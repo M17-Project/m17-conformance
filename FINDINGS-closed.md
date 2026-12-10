@@ -1,8 +1,5 @@
 # Closed and fixed findings
 
-**Not public**, like FINDINGS.md: N1ADJ reviews it before anyone else sees
-it. Do not open issues on other projects from it.
-
 Findings moved here from [FINDINGS.md](FINDINGS.md) once they were
 **closed** (no action needed) or **fixed** (the implementation changed and
 the vectors pass). The entries are kept as they were, with the fix recorded
@@ -335,9 +332,9 @@ Found while reading; these areas get vectors in Phase 2.
   - go-m17 rejects `#` alone but encodes `# ` to `0xEE6B28000000`, which it
     decodes as `#`. It rejects Extended addresses above `0xF46108FFFFFF`.
   - m17rt and OpenRTX support neither form (F-502, F-306).
-- **SP5WWP (issue 1 on this repo, P-12):** `#` valid only as the first
+- **SP5WWP (in discussion with N1ADJ):** `#` valid only as the first
   character, selecting the Extended range; `@ALL` the broadcast case.
-- **Decision (N1ADJ, 2026-12-08):** the spec proposal (P-12) specifies
+- **Decision (N1ADJ, 2026-12-08):** the spec proposal (later M17_spec PR 185) specifies
   `@ALL` and leaves the `#` mapping to applications, within the Extended
   range "for application use". The encoder rules (uppercase; reject
   characters outside the alphabet and over-long input) then apply to

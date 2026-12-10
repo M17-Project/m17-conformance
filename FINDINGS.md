@@ -565,7 +565,8 @@ and 17 of 19 stream encode vectors.
   one closest path; without it, two paths are equally close (F-002). The
   result fits the decoder not forcing the zero start state. Not checked
   from the source. The other 23 Viterbi vectors agree.
-- **Spec:** the start state is not stated (F-002; proposal P-05).
+- **Spec:** 2.1.1 did not state the start state (F-002). 2.2.0 does,
+  in Appendix C: the shift register holds all zeros before the first bit.
 
 ## F-603: MMDVMHost clears the end-of-stream bit when transmitting network streams
 
@@ -597,9 +598,10 @@ and 17 of 19 stream encode vectors.
   transmitted as an RF stream frame, including the last frame indicator at
   (FN & 0x8000)". So the eighth datagram should carry `0x8107`, and the
   ninth should not exist: it was never received, its FN breaks the
-  sequence, and in a Data or Voice+Data stream silence is wrong data. This
-  is the case proposal P-01's last sentence is about: a relay presenting a
-  frame as received when it was not. The draft is not part of 2.1.1, and is
+  sequence, and in a Data or Voice+Data stream silence is wrong data. Spec
+  2.2.0's "Lost Frames" covers this case: a receiver "shall not present a
+  substitute frame as a received frame (e.g. to a relay, recorder or data
+  consumer)". The Internet Interface draft is not part of 2.2.0, and is
   marked as a draft.
 - **Also seen:** the stream datagrams carry a zero CRC (F-606). Packets are
   forwarded whole, with the LSF and packet CRCs, as the draft's "Packet
