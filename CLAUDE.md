@@ -76,20 +76,6 @@ covers how to work here.
   `spec_version` and `spec_sections`. Append to `PROVENANCE.md` (feeds the
   README section) whenever you use a new source or run a new implementation.
 
-## Privacy of findings
-
-`FINDINGS.md` (and `FINDINGS-closed.md`, where closed and fixed findings
-move) is not public until N1ADJ has reviewed it. Don't open issues,
-PRs or comments on other projects, and don't post findings anywhere, without
-N1ADJ's approval.
-
-The remote `origin` is the **private** GitHub repo
-`M17-Project/m17-conformance` (N1ADJ, 2026-12-09; it was
-`jancona/m17-conformance`, now the remote `jancona`, which is not pushed
-to). Push to it only when N1ADJ asks. Don't add other
-remotes, make the repo public, or open PRs until N1ADJ says so. N1ADJ
-decides who gets access, and may share `FINDINGS.md` with them.
-
 ## Layout
 
 ```
@@ -154,4 +140,16 @@ make harness     # build bin/m17harness and bin/adapter-go-m17
   tune toward.
 - When the spec is silent or ambiguous about decoder behaviour, set
   `decoder_expectation: "unspecified"`, write a finding, and keep going.
-- Commit in small steps on local branches and merge to `main` locally.
+- Commit in small steps on a branch. Changes reach `main` only through a
+  pull request to `M17-Project/m17-conformance`, and CI (`check`,
+  `libm17`) must pass first. Don't push to `main` directly.
+
+## Remotes, pull requests and other projects
+
+- Push, and open or update pull requests, only when the person you are
+  working with asks. Before pushing, check `git remote -v` and push only to
+  the remote they named. Don't add remotes.
+- Don't open issues, pull requests or comments on other projects
+  (implementations or the spec) on anyone's behalf. A disagreement with
+  another implementation goes into `FINDINGS.md` in a pull request here. The
+  maintainer (N1ADJ) decides whether and how to report it upstream.
